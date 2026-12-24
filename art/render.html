@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Dev-only harness: renders frames of the opening so they can be checked and the still image made. -->
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html, body { margin: 0; height: 100%; }
+      html:not(.transparent) { background: #000; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script type="module">
+      import { createScene, loadEarthMaps } from '/src/intro/scene.ts';
+      const query = new URLSearchParams(location.search);
+      if (query.has('only')) document.documentElement.classList.add('transparent');
+      const home = {
+        lat: Number(query.get('lat') ?? 22), lon: Number(query.get('lon') ?? 79), marker: query.get('marker') !== 'off',
+        only: query.get('only') ?? undefined, stars: query.has('only') ? false : undefined,
+      };
+      const scene = createScene(document.getElementById('c'), home, new Date(query.get('now') ?? Date.now()), false);
+      scene.setMaps(await loadEarthMaps('/', query.get('tier') ?? '2k'));
+      window.draw = (t) => scene.render(t, window.devicePixelRatio);
+      window.draw(Number(query.get('t') ?? 0));
+      window.ready = true;
+    </script>
+  </body>
+</html>

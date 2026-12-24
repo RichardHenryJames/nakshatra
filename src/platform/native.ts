@@ -1,0 +1,99 @@
+import { App } from '@capacitor/app';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { Share } from '@capacitor/share';
+
+export const isNative = Capacitor.isNativePlatform();
+export const isElectron = typeof navigator !== 'undefined' && navigator.userAgent.includes('Electron');
+
+/** Where links people share should point: the website, also from inside the installed apps. */
+export const shareOrigin = () => (isNative || isElectron ? __SITE_URL__ : location.origin);
+
+export async function shareText(title: string, text: string): Promise<'shared' | 'copied' | 'failed'> {
+  try {
+    if (isNative) {
+      await Share.share({ title, text });
+      return 'shared';
+    }
+    if (!isElectron && typeof navigator.share === 'function') {
+      await navigator.share({ title, text });
+      return 'shared';
+    }
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  } catch (error) {
+    // Closing the share sheet is not a failure.
+    return /abort|cancel/i.test(String(error)) ? 'shared' : 'failed';
+  }
+}
+
+export function initBackButton(): () => void {
+  if (!isNative) return () => {};
+  const listener = App.addListener('backButton', ({ canGoBack }) => {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+    if (dialog) {
+      dialog.close();
+    } else if (location.hash === '' || location.hash === '#/') {
+      void App.minimizeApp();
+    } else if (canGoBack) {
+      history.back();
+    } else {
+      location.replace('#/');
+    }
+  });
+  return () => void listener.then((l) => l.remove());
+}
+
+export function setSystemBars(dark: boolean): void {
+  if (!isNative) return;
+  void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
+}
+
+export async function requestReminderPermission(): Promise<boolean> {
+  if (!isNative) return false;
+  const current = await LocalNotifications.checkPermissions();
+  if (current.display === 'granted') return true;
+  return (await LocalNotifications.requestPermissions()).display === 'granted';
+}
+
+export async function notificationsAllowed(): Promise<boolean> {
+  return !isNative || (await LocalNotifications.checkPermissions()).display === 'granted';
+}
+
+/** Runs when a reminder is tapped, including a tap that started the app. */
+export function onReminderOpened(open: () => void): () => void {
+  if (!isNative) return () => {};
+  const listener = LocalNotifications.addListener('localNotificationActionPerformed', () => open());
+  return () => void listener.then((l) => l.remove());
+}
+
+export interface Reminder {
+  id: number;
+  at: Date;
+  title: string;
+  body: string;
+  /** Shown when the notification is expanded. */
+  details?: string;
+}
+
+const CHANNEL = 'daily-guidance';
+
+export async function replaceReminders(reminders: Reminder[], channelName: string): Promise<void> {
+  if (!isNative) return;
+  const { notifications } = await LocalNotifications.getPending();
+  if (notifications.length) await LocalNotifications.cancel({ notifications });
+  if (!reminders.length || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
+  await LocalNotifications.createChannel({ id: CHANNEL, name: channelName, importance: 3 });
+  await LocalNotifications.schedule({
+    notifications: reminders.map((r) => ({
+      id: r.id,
+      title: r.title,
+      body: r.body,
+      largeBody: r.details,
+      channelId: CHANNEL,
+      schedule: { at: r.at, allowWhileIdle: true },
+      // Inexact is fine for a morning note and avoids the special exact-alarm permission.
+      isExactNotification: false,
+    })),
+  });
+}

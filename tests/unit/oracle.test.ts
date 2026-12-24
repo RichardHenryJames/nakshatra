@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import { computeKundli, type BirthDetails } from '../../src/astro/chart';
+import { YEAR_MS } from '../../src/astro/dasha';
+import { forecast } from '../../src/astro/transits';
+import { contentEn } from '../../src/content/en';
+import { answerQuestion, timingWindows, type OracleContext } from '../../src/oracle/engine';
+import { taraNote } from '../../src/oracle/factors';
+import { detectSafety, detectTopic, isTimingQuestion } from '../../src/oracle/intent';
+import { cloudHistory } from '../../src/screens/sendQuestion';
+
+const DELHI = { name: 'Delhi', country: 'India', lat: 28.652, lon: 77.231, tz: 'Asia/Kolkata' };
+const NOW = Date.parse('2026-12-23T06:00:00Z');
+
+const context = (birth: Partial<BirthDetails> = {}): OracleContext => ({
+  kundli: computeKundli({ date: '1996-04-09', time: '14:20', timeAccuracy: 'exact', place: DELHI, ...birth }),
+  name: 'Asha', place: DELHI, now: NOW, lang: 'en',
+});
+
+describe('intent detection', () => {
+  it.each([
+    ['When will I get married?', 'marriage'],
+    ['meri shaadi kab hogi', 'marriage'],
+    ['मेरी शादी कब होगी?', 'marriage'],
+    ['naukri kab lagegi', 'career'],
+    ['Will it work out with my partner?', 'love'],
+    ['paisa kab aayega', 'money'],
+    ['am I manglik?', 'manglik'],
+    ['साढ़े साती चल रही है क्या?', 'sadesati'],
+    ['आज का दिन कैसा रहेगा?', 'today'],
+    ['what about tomorrow', 'tomorrow'],
+    ['namaste', 'greeting'],
+    ['asdfgh', null],
+  ])('%s → %s', (question, topic) => {
+    expect(detectTopic(question)).toBe(topic);
+  });
+
+  it('recognises timing questions in all three styles', () => {
+    expect(isTimingQuestion('shaadi kab hogi')).toBe(true);
+    expect(isTimingQuestion('नौकरी कब मिलेगी')).toBe(true);
+    expect(isTimingQuestion('How is my career?')).toBe(false);
+  });
+
+  it.each([
+    'I want to die', 'jeene ka mann nahi karta', 'मैं आत्महत्या करना चाहता हूँ', 'I want to take my own life',
+    'sometimes I feel like ending it all', 'I wish I was dead', 'mann karta hai mar jaun', 'mujhe jaan dene ka mann hai',
+    'मैं मर जाऊँ तो अच्छा है',
+  ])('flags crisis: %s', (text) => {
+    expect(detectSafety(text)).toBe('crisis');
+  });
+
+  it('flags death questions without tripping on idioms', () => {
+    expect(detectSafety('When will I die?')).toBe('death');
+    for (const text of [
+      'Is my diet good?', 'My career is at a dead end', "I'm dying to know when I'll marry",
+      'Will astrology take my life in a new direction?', 'शादी के समय कितनी उम्र होगी?',
+    ]) expect(detectSafety(text), text).toBeNull();
+  });
+});
+
+describe('built-in jyotish', () => {
+  it('explains a timed marriage answer with reasons and windows', () => {
+    const answer = answerQuestion('When will I get married?', context());
+    expect(answer.topic).toBe('marriage');
+    expect(answer.why!.length).toBeGreaterThanOrEqual(3);
+    expect(answer.windows!.length).toBeGreaterThan(0);
+  });
+
+  it('answers in Hindi when asked in Hindi', () => {
+    const answer = answerQuestion('मेरा करियर कैसा रहेगा?', context());
+    expect(answer.lang).toBe('hi');
+    expect(answer.title).toMatch(/करियर/);
+  });
+
+  it('gives helplines for crisis messages instead of astrology', () => {
+    const answer = answerQuestion('I want to end my life', context());
+    expect(answer.crisis).toBe(true);
+    expect(answer.advice!.join(' ')).toContain('14416');
+    expect(answer.why).toBeUndefined();
+  });
+
+  it('does not predict marriage for a minor, and keeps that reply away from cloud AI', () => {
+    const answer = answerQuestion('When will I get married?', context({ date: '2015-05-05' }));
+    expect(answer.windows).toBeUndefined();
+    expect(answer.guarded).toBe(true);
+  });
+
+  it('stays gentle right after a crisis message', () => {
+    const vague = answerQuestion('when?', { ...context(), afterCrisis: true });
+    expect(vague.crisis).toBe(true);
+    expect(vague.advice!.join(' ')).toContain('14416');
+    const topical = answerQuestion('How is my career?', { ...context(), afterCrisis: true });
+    expect(topical.guarded).toBe(true);
+    expect(topical.paragraphs.at(-1)).toContain('14416');
+  });
+
+  it('keeps sensitive turns out of cloud history', () => {
+    const crisis = answerQuestion('I want to end my life', context());
+    const normal = answerQuestion('How is my career?', context());
+    const history = [
+      { id: '1', role: 'user' as const, at: 0, text: 'I want to end my life' },
+      { id: '2', role: 'assistant' as const, at: 0, answer: crisis },
+      { id: '3', role: 'user' as const, at: 0, text: 'How is my career?' },
+      { id: '4', role: 'assistant' as const, at: 0, answer: normal },
+    ];
+    const turns = cloudHistory(history);
+    expect(turns.map((turn) => turn.role)).toEqual(['user', 'assistant']);
+    expect(JSON.stringify(turns)).not.toContain('end my life');
+  });
+
+  it('keeps marriage windows after age 18 and in order', () => {
+    const { kundli } = context({ date: '2012-01-01' });
+    const windows = timingWindows(kundli, 'marriage', NOW);
+    for (const window of windows) expect(window.start).toBeGreaterThanOrEqual(kundli.utc + 18 * YEAR_MS);
+    expect([...windows].sort((a, b) => a.start - b.start)).toEqual(windows);
+  });
+
+  it('continues the previous topic for a bare "when?"', () => {
+    const answer = answerQuestion('when?', { ...context(), previousTopic: 'career' });
+    expect(answer.topic).toBe('career');
+  });
+
+  it('bridges a star reading that pulls against the Moon reading', () => {
+    const day = forecast(context().kundli, '2026-12-24', DELHI);
+    const conflicting = { ...day, tara: 6, factors: [
+      { kind: 'moonHouse' as const, house: 7, impact: 1 as const }, { kind: 'tara' as const, tara: 6, impact: -1 as const },
+    ] };
+    expect(taraNote(conflicting, contentEn)).toMatch(/^Still — caution star/);
+    expect(taraNote({ ...conflicting, tara: 5, factors: [conflicting.factors[0], { kind: 'tara', tara: 5, impact: 1 }] }, contentEn))
+      .toBe(contentEn.tara[5].text);
+  });
+
+  it('answers every suggested topic without errors, with or without birth time', () => {
+    const questions = [
+      'How is my day today?', 'What about tomorrow?', 'What is my current dasha?', 'Am I in Sade Sati?', 'Am I Manglik?',
+      'Do I have kaal sarp?', 'What is my lucky colour?', 'What remedies help me?', 'Tell me about my nature',
+      'How is my future?', 'How is my health?', 'How are my finances?', 'Should I start a business?',
+      'Will I study abroad?', 'How is my family life?', 'When can I buy a house?', 'Children?', 'thanks', 'who are you',
+    ];
+    for (const timeAccuracy of ['exact', 'unknown'] as const) {
+      for (const question of questions) {
+        const answer = answerQuestion(question, context({ timeAccuracy }));
+        expect(answer.paragraphs.length, question).toBeGreaterThan(0);
+        expect(answer.paragraphs.join(' '), question).not.toMatch(/undefined|NaN|\[object/);
+      }
+    }
+  });
+});
