@@ -71,7 +71,7 @@ export function Onboarding() {
 
   return (
     <main className="welcome onboarding">
-      <div className={`onboarding-card${step === 'details' ? ' panel' : ''}`} key={step}>
+      <div className={`onboarding-card ${step === 'details' ? 'panel' : 'onboarding-welcome'}`} key={step}>
         {step === 'welcome' ? (
           <>
             <Logo size={84} />

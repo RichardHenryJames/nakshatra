@@ -20,13 +20,14 @@ decisions taken and what is still open. Last updated: 24 December 2026 (version 
 |---|---|
 | Website | Live: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.1.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git) |
-| Desktop | `release/Nakshatra-Setup-1.1.0.exe` (unsigned; no auto-update) |
+| Android | `release/Nakshatra-1.1.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: onboarding, 60 reminders, card sharing, data kept after restart |
+| Desktop | `release/Nakshatra-Setup-1.1.0.exe` (unsigned; no auto-update), launch-tested |
 | Play Store | Not uploaded yet |
 | Domain | Not bought yet; `nakshatrasky.in` recommended (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: unit tests (`npm test`), Playwright phone/desktop/layout/contrast/sharpness/backup/Electron (`npm run test:e2e`).
+Tests: 106 unit tests (`npm test`) and 51 Playwright phone/desktop/layout/contrast/sharpness/backup/Electron tests
+(`npm run test:e2e`) passed on 24 December 2026.
 
 ## What is built
 
@@ -113,7 +114,9 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 - Azure's `trailingSlash` rewrites `.html` URLs, which the service worker then answers with the app: keep it unset.
 - Only one `vite preview` can run per project (pass `--bypass-lock`).
 - Capacitor push `register()` crashes without `google-services.json`; it is gated by the `__PUSH__` build flag.
-- Android release builds are R8-shrunk: smoke-test the release APK after adding plugins.
+- Android release builds are R8-shrunk: smoke-test the release APK after adding plugins. Its WebView is not debuggable,
+  so drive it with `adb shell uiautomator dump` and `input tap`; set the emulator's animation scales to 0, because the
+  software-GPU emulator on this PC otherwise hangs.
 
 ## Open items
 

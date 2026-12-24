@@ -507,6 +507,19 @@ a.list-item:hover, button.list-item:hover { transform: translateX(3px); }
 .onboarding-card { display: flex; flex-direction: column; gap: 16px; width: min(460px, 100%); margin: auto 0; text-align: center; animation: page-in 0.7s var(--ease-out) both; }
 .onboarding-card > img { align-self: center; }
 .onboarding-card.panel { padding: 24px 20px; border: 1px solid var(--border); border-radius: 28px; background: var(--card-bg); box-shadow: var(--shadow); }
+/* The installed apps' first screen: the words fit one view and the Earth takes the height that is left. */
+.onboarding-welcome { gap: 12px; }
+.onboarding-welcome > img { width: 64px; height: 64px; }
+.onboarding-welcome ~ picture { flex: 1 1 0; min-height: clamp(150px, 24dvh, 400px); max-height: 55dvh; }
+.onboarding-welcome ~ picture .hero-earth { object-position: center 88%; }
+@media (max-height: 950px) { .onboarding-welcome .features li:nth-child(n+4) { display: none; } }
+@media (min-width: 900px) {
+  .onboarding-welcome { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; width: min(940px, 100%); }
+  .onboarding-welcome > img, .onboarding-welcome > .link-btn { justify-self: center; }
+  .onboarding-welcome .features { grid-column: 2; grid-row: 1 / span 6; align-self: center; }
+  .onboarding-welcome .features li:nth-child(n+4) { display: flex; }
+  .onboarding-welcome .consent { grid-column: 1 / -1; }
+}
 .wordmark { font-size: clamp(2rem, 9vw, 2.7rem); font-weight: 300; letter-spacing: 0.3em; text-indent: 0.3em; text-transform: uppercase; }
 .lead { font-size: 1.12rem; color: var(--muted); }
 .features { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; text-align: left; }
