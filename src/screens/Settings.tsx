@@ -1,6 +1,6 @@
 import { Download, Play, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { cloudAvailable } from '../ai/cloud';
+import { forgetInstallId, useCloudReady } from '../ai/cloud';
 import { backupAvailable, backupContent, deleteBackup } from '../cloud/backup';
 import { BackupCard } from '../components/BackupCard';
 import { Dialog } from '../components/Dialog';
@@ -8,7 +8,8 @@ import { Page } from '../components/Page';
 import { PlaceSearch } from '../components/PlaceSearch';
 import { Segmented } from '../components/Segmented';
 import { useToast } from '../components/Toast';
-import { prefersReducedMotion, REPLAY_EVENT } from '../intro/opening';
+import { REPLAY_EVENT } from '../intro/opening';
+import { deviceReducesMotion, holdsStill } from '../platform/motion';
 import { isNative, notificationsAllowed, requestReminderPermission, shareText } from '../platform/native';
 import { disablePush, pushAvailable } from '../platform/push';
 import type { Settings as SettingsData } from '../state/model';
@@ -26,6 +27,7 @@ export function Settings() {
   const { settings } = data;
   const update = (patch: Partial<SettingsData>) => dispatch({ type: 'settings', patch });
   const [blocked, setBlocked] = useState(false);
+  const cloudIsReady = useCloudReady();
   const notifying = settings.reminder.enabled || !!settings.announcements;
 
   // Android lets people switch notifications off outside the app; say so instead of failing silently.
@@ -83,6 +85,7 @@ export function Settings() {
     setConfirmDelete(false);
     if (settings.announcements) void disablePush().catch(() => {});
     dispatch({ type: 'reset' });
+    forgetInstallId();
     void clearBackup();
     if (isNative) void import('../platform/shareCard').then((m) => m.clearSharedCards()).catch(() => {});
   };
@@ -100,10 +103,16 @@ export function Settings() {
         </section>
 
         <section className="card form">
+          <Segmented label={t.settings.motion} value={settings.motion ?? 'auto'} onChange={(motion) => update({ motion })}
+            options={(['auto', 'on', 'off'] as const).map((value) => ({ value, label: t.settings.motionModes[value] }))} />
+          {(settings.motion ?? 'auto') === 'auto' && deviceReducesMotion() && <p className="field-hint">{t.settings.motionHint}</p>}
+        </section>
+
+        <section className="card form">
           <Segmented label={t.intro.setting} value={settings.opening} onChange={(opening) => update({ opening, openingChosen: true })}
             options={(['full', 'short', 'off'] as const).map((value) => ({ value, label: t.intro.modes[value] }))} />
           <p className="field-hint">
-            {prefersReducedMotion() && !settings.openingChosen && settings.opening !== 'full' ? t.intro.reducedHint : t.intro.hint}
+            {holdsStill(settings.motion) && !settings.openingChosen && settings.opening !== 'full' ? t.intro.reducedHint : t.intro.hint}
           </p>
           <button type="button" className="btn btn-ghost" onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}>
             <Play aria-hidden />{t.intro.replay}
@@ -144,10 +153,11 @@ export function Settings() {
           </section>
         )}
 
-        {cloudAvailable && (
+        {/* Stays visible while on, so it can always be turned off. */}
+        {(cloudIsReady || settings.cloudAi) && (
           <section className="card form">
             <label className="switch">
-              <input type="checkbox" checked={settings.cloudAi} onChange={(e) => update({ cloudAi: e.target.checked })} />
+              <input type="checkbox" checked={settings.cloudAi} onChange={(e) => update({ cloudAi: e.target.checked, aiChoice: true })} />
               <span>{t.settings.cloudAi}<small>{t.settings.cloudAiHint}</small></span>
             </label>
           </section>

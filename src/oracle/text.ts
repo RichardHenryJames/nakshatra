@@ -11,6 +11,8 @@ export interface OracleText {
   crisis: { title: string; paragraphs: string[]; helplines: string[]; checkIn: string; followUp: string };
   death: { title: string; paragraphs: string[] };
   minor: string;
+  /** Said to requests that are not astrology. */
+  offTopic: string;
   verdict: Record<'strong' | 'mixed' | 'patience', (topic: string) => string>;
   verdictLine: Record<'strong' | 'mixed' | 'patience', string>;
   houseIn: (house: string, theme: string, sign: string, lord: string) => string;
@@ -95,7 +97,7 @@ export const oracleEn: OracleText = {
       'Please talk to someone right now: a person you trust, or one of these free helplines. If you are in immediate danger, call your local emergency number (112 in India).',
     ],
     helplines: [
-      'India: Tele-MANAS 14416 or 1-800-891-4416 (24x7)', 'India: KIRAN 1800-599-0019', 'US and Canada: call or text 988',
+      'India: Tele-MANAS 14416 or 1-800-891-4416 (24x7)', 'US and Canada: call or text 988',
       'UK and Ireland: Samaritans 116 123', 'Elsewhere: findahelpline.com',
     ],
     checkIn: 'I am still here with you. You do not have to carry this alone: please reach out to someone you trust or one of these helplines now.',
@@ -109,6 +111,7 @@ export const oracleEn: OracleText = {
     ],
   },
   minor: 'This question belongs to adult life. For now, studies, friendships and family are what your chart can best support.',
+  offTopic: 'I only help with astrology and your kundli: marriage, love, career, money, health, studies, good timing and matching. Ask me about any of these.',
   verdict: {
     strong: (t) => `${t}: your chart is supportive`,
     mixed: (t) => `${t}: a mixed picture, effort pays off`,
@@ -247,7 +250,7 @@ export const oracleHi: OracleText = {
       'कृपया अभी किसी अपने से या नीचे दी गई मुफ़्त हेल्पलाइन पर बात करें। अगर तुरंत खतरा हो तो 112 पर फ़ोन करें।',
     ],
     helplines: [
-      'भारत: Tele-MANAS 14416 या 1-800-891-4416 (24 घंटे)', 'भारत: किरण (KIRAN) 1800-599-0019', 'अमेरिका/कनाडा: 988 पर कॉल या मैसेज',
+      'भारत: Tele-MANAS 14416 या 1-800-891-4416 (24 घंटे)', 'अमेरिका/कनाडा: 988 पर कॉल या मैसेज',
       'यूके/आयरलैंड: Samaritans 116 123', 'अन्य देश: findahelpline.com',
     ],
     checkIn: 'मैं अभी भी आपके साथ हूँ। यह बोझ अकेले मत उठाइए। किसी अपने से या इनमें से किसी हेल्पलाइन पर अभी बात कीजिए।',
@@ -261,6 +264,7 @@ export const oracleHi: OracleText = {
     ],
   },
   minor: 'यह सवाल बड़े होने के बाद का है। अभी आपकी कुंडली पढ़ाई, दोस्ती और परिवार के मामलों में सबसे अच्छा साथ देती है।',
+  offTopic: 'मैं सिर्फ़ ज्योतिष और आपकी कुंडली से जुड़े सवालों में मदद कर सकती हूँ, जैसे शादी, प्रेम, करियर, धन, सेहत, पढ़ाई, शुभ समय या कुंडली मिलान। इनमें से कुछ भी पूछिए।',
   verdict: {
     strong: (t) => `${t}: कुंडली आपके पक्ष में है`,
     mixed: (t) => `${t}: मिले-जुले योग, मेहनत रंग लाएगी`,

@@ -131,6 +131,17 @@ test('explores the live sky, tarot and numerology from Today', async ({ page }) 
   await page.getByRole('slider', { name: 'Travel through time' }).fill('200');
   await expect(page.getByText('200 days ahead')).toBeVisible();
   await page.getByRole('button', { name: 'Now' }).click();
+  // Typing a year passes through 0001, 0019 and 0194 before 1947; only the full date moves the sky.
+  await page.getByLabel('Time', { exact: true }).fill('00:00');
+  await page.getByLabel('Date', { exact: true }).focus();
+  await page.keyboard.type('08151947'); // the test browser takes month, day, year
+  await expect(page.getByText('Sidereal positions on 15 Aug 1947, 12:00 am')).toBeVisible();
+  // India's independence chart: Sun and Moon in Cancer, Jupiter in Libra.
+  await expect(page.getByRole('button', { name: /^Sun Cancer/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Moon Cancer/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Jupiter Libra/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Now' }).click();
+  await expect(page.getByText('15 Aug 1947')).toHaveCount(0);
   await page.getByRole('button', { name: /^Saturn/ }).click();
   await expect(page.getByRole('heading', { name: 'Saturn' })).toBeVisible();
   await expect(page.getByText(/enters|turns/).first()).toBeVisible();
@@ -148,6 +159,45 @@ test('explores the live sky, tarot and numerology from Today', async ({ page }) 
   await expect(page.getByText('Life path', { exact: true })).toBeVisible();
   await expect(page.getByText('Name number', { exact: true })).toBeVisible();
   await expectAccessible(page);
+});
+
+test('names the next fast on Today and lists the month with moonrise times', async ({ page }) => {
+  // The day before Karwa Chauth 2027.
+  await page.clock.setFixedTime(new Date('2027-10-17T09:00:00+05:30'));
+  await onboard(page);
+  const next = page.getByRole('link', { name: /Tomorrow.*Karwa Chauth/ });
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'October 2027' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Karwa Chauth' }).getByText(/Moonrise \d/)).toBeVisible();
+  // Past dates of the current month stay folded until asked for.
+  await expect(page.getByText('Papankusha Ekadashi')).toHaveCount(0);
+  await page.getByRole('button', { name: /earlier date/ }).click();
+  await expect(page.getByText('Papankusha Ekadashi')).toBeVisible();
+  await page.getByRole('radio', { name: 'Festivals' }).check({ force: true });
+  await expect(page.getByText('Diwali', { exact: true })).toBeVisible();
+  await expect(page.getByText('Papankusha Ekadashi')).toHaveCount(0);
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(page.getByText('Chhath Puja')).toBeVisible();
+  await go(page, 'Panchang');
+  await expect(page.getByText('Ravi Pradosh')).toHaveCount(0);
+  await page.getByLabel('Date', { exact: true }).fill('2027-10-29');
+  await expect(page.getByRole('link', { name: /Diwali/ })).toBeVisible();
+});
+
+test('downloads the kundli as a PDF to share', async ({ page }) => {
+  // Headless browsers have no share sheet, so force the download path.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'canShare', { value: () => false }));
+  await onboard(page);
+  await go(page, 'Kundli');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download kundli as PDF' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('nakshatra-kundli-Asha.pdf');
+  const pdf = (await readFile(await file.path())).toString('latin1');
+  expect(pdf.startsWith('%PDF-1.4')).toBe(true);
+  expect(Number(/\/Count (\d+)/.exec(pdf)![1])).toBeGreaterThanOrEqual(2);
+  await expect(page.getByText('PDF saved')).toBeVisible();
 });
 
 test('shares today as a picture', async ({ page }) => {

@@ -1,7 +1,9 @@
-// Test-only: serves the backup-enabled build and the real backup service with an in-memory store.
+// Test-only: serves the build with cloud features, the real backup and Ask services (with an in-memory store
+// and a fake model).
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
+import { createAskService } from '../../api/src/lib/ask.mjs';
 import { createBackupService, memoryStore } from '../../api/src/lib/backup.mjs';
 
 const root = join(import.meta.dirname, '..', '..', 'dist-sync');
@@ -13,19 +15,33 @@ const types = {
 const store = memoryStore();
 const handle = createBackupService({ store, limitPerMinute: 1000 });
 
+const prompts = [];
+const askService = createAskService({
+  env: { GROQ_API_KEY: 'test', AI_PER_MINUTE: '1000' },
+  fetchImpl: async (_url, init) => {
+    prompts.push(JSON.parse(init.body).messages);
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'Your seventh house says the next two years are good for marriage.' } }] }));
+  },
+});
+
 createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
-  if (url.pathname === '/__backups') {
-    response.writeHead(200, { 'Content-Type': 'application/json' });
-    return response.end(JSON.stringify([...store.items.values()].map((i) => i.record.version)));
+  const json = (status, body) => {
+    response.writeHead(status, { 'Content-Type': 'application/json' });
+    response.end(body ? JSON.stringify(body) : undefined);
+  };
+  if (url.pathname === '/__backups') return json(200, [...store.items.values()].map((i) => i.record.version));
+  if (url.pathname === '/__prompts') return json(200, prompts);
+  let body = '';
+  if (url.pathname.startsWith('/api/')) for await (const chunk of request) body += chunk;
+  if (url.pathname === '/api/ask') {
+    const reply = request.method === 'GET' ? { status: 200, body: { ready: askService.ready() } } : await askService.ask({ text: body, client: 'test' });
+    return json(reply.status, reply.body);
   }
   const match = url.pathname.match(/^\/api\/backup\/(.+)$/);
   if (match) {
-    let body = '';
-    for await (const chunk of request) body += chunk;
     const reply = await handle({ method: request.method, id: match[1], key: request.headers['x-backup-key'], body });
-    response.writeHead(reply.status, { 'Content-Type': 'application/json' });
-    return response.end(reply.body ? JSON.stringify(reply.body) : undefined);
+    return json(reply.status, reply.body);
   }
   const path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, '');
   let file = join(root, path);

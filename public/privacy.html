@@ -12,12 +12,12 @@
   </head>
   <body>
     <h1>Nakshatra privacy policy</h1>
-    <p>Effective 23 December 2026. This policy covers the Nakshatra app on Android, web and desktop.</p>
+    <p>Effective 24 December 2026. This policy covers the Nakshatra app on Android, web and desktop.</p>
 
     <h2>What stays on your device</h2>
     <p>Your name, birth date, birth time, birth place, saved profiles, chats and settings are stored on your device.
-      There is no account and no sign-up. Nothing is uploaded unless you turn on cloud backup or Cloud AI. On Android, your
-      phone’s own backup (for example Google’s backup) may include this data under your Google account.</p>
+      There is no account, no sign-up and no database of users. Nothing is uploaded unless you turn on cloud backup or AI
+      answers. On Android, your phone’s own backup (for example Google’s backup) may include this data under your Google account.</p>
     <p>Kundli, daily guidance, matching, panchang and the standard chat are calculated on your device. Reminders are created on your device.</p>
 
     <h2>Optional cloud backup</h2>
@@ -30,16 +30,23 @@
     <p>“Delete cloud backup” in Settings removes the copy from our service, as does “Delete all data” with that option ticked.
       Your IP address is used briefly to limit abuse and may appear in short-lived server logs.</p>
 
-    <h2>Optional Cloud AI</h2>
-    <p>Cloud AI is available only in builds where it is enabled, and is <strong>off until you turn it on</strong> in Settings.
-      When it is on, we send your question, the planetary placements and dasha from your chart, whether the person is over 18,
-      your app language and your
-      last few chat messages to our server, which passes them to an AI model provider (such as OpenAI or Microsoft Azure
-      OpenAI) to write the answer. Your name, birth date, birth time and birth place are not sent. Anything you type in a
-      message is sent as typed.</p>
-    <p>We do not keep these messages, except answers you report with the “Report” button (the question and answer), which we
-      review to improve safety. Your IP address is used briefly to limit abuse. Crisis messages, and the app’s safety replies
-      to them, are answered on your device and are not sent, including as chat history.</p>
+    <h2>Optional AI answers</h2>
+    <p>Ask can answer with an AI model. This is <strong>off until you turn it on</strong>: the app offers it before your first
+      question, and you can change it in Settings at any time. While it is on, each question is sent with:</p>
+    <ul>
+      <li>the birth date, time and place of the profile you are asking about, and the age;</li>
+      <li>the chart calculated from them (planet positions, dasha, transits, yogas and doshas);</li>
+      <li>your last few messages in that chat, the app language, and a random ID for this installation, used to share the free
+        daily limit fairly.</li>
+    </ul>
+    <p>Your name is not sent, unless you type it in a message; messages are sent as typed. Our server on Microsoft Azure passes
+      the question to an AI service, <a href="https://console.groq.com/docs/your-data">Groq</a>, or
+      <a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">Cloudflare Workers AI</a> when Groq is busy,
+      which writes the answer. Neither uses it to train models; Groq may keep it for up to 30 days only to look into errors or abuse.</p>
+    <p>We do not keep your questions or answers, except an answer you report with the “Report” button (the question and the
+      answer), which we review to improve safety and delete after 180 days. Your IP address is used briefly to limit abuse and may
+      appear in short-lived server logs. Crisis messages, and the app’s safety replies to them, are answered on your device and are
+      never sent, including as chat history.</p>
 
     <h2>Festival and update alerts</h2>
     <p>On Android builds that offer them, alerts are <strong>off until you turn them on</strong>. Google’s Firebase Cloud Messaging then
@@ -57,7 +64,7 @@
     <h2>Permissions</h2>
     <ul>
       <li><strong>Notifications</strong> (optional): for the daily reminder and alerts you switch on.</li>
-      <li><strong>Internet</strong>: to load the web app and, if you enable it, Cloud AI.</li>
+      <li><strong>Internet</strong>: to load the web app and, if you turn them on, AI answers and cloud backup.</li>
     </ul>
 
     <h2>Your choices</h2>

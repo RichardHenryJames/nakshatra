@@ -728,7 +728,7 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 .sky-wheel .orbit-line { fill: none; stroke: var(--border); stroke-width: 0.7; }
 .sky-wheel .body { cursor: pointer; transition: transform 0.55s var(--ease-out); }
 .sky-wheel .halo { fill: none; stroke: #b0a2ff; stroke-width: 1.4; }
-.sky-wheel .label { fill: var(--text); font-size: 8.5px; font-weight: 700; text-anchor: middle; }
+.sky-wheel .label { fill: var(--text); font-size: 8.5px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; stroke-linejoin: round; }
 .sky-wheel .hit { fill: transparent; }
 .travel { display: grid; gap: 2px; width: 100%; max-width: 520px; }
 .travel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
@@ -847,6 +847,21 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 .muhurats small { display: block; color: var(--muted); }
 .quality-excellent { color: var(--good); }
 .quality-fair { color: var(--muted); }
+.month-title { flex: 1; min-width: 0; margin: 0; font-size: 1.1rem; text-align: center; }
+.observances { margin: 0; padding: 0; list-style: none; }
+.observances li { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.observances li:last-child { border-bottom: 0; }
+.observances time { display: grid; flex: none; width: 48px; padding: 6px 0; border: 1px solid var(--border); border-radius: var(--r-md); text-align: center; line-height: 1.15; }
+.observances time strong { font-family: var(--font-display); font-size: 1.2rem; }
+.observances time small { color: var(--muted); font-size: 0.72rem; }
+.observances .grow > small { display: block; color: var(--muted); }
+.observances .grow > small.when { color: var(--text); }
+.observances .festival time { border-color: var(--accent); }
+.observances .past strong { color: var(--muted); }
+.observances [aria-current='date'] time { border-color: var(--primary); background: var(--surface-2); box-shadow: 0 0 0 1px var(--primary); }
+.observance-card { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.observance-card small { display: block; color: var(--muted); }
+.observance-card > svg { flex: none; width: 20px; height: 20px; color: var(--muted); }
 .about-brand { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
 .about-brand h2, .about-brand p { margin: 0; }
 .about-brand > p { grid-column: 1 / -1; }
@@ -872,6 +887,18 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 .chat-head h1 { font-size: 1.3rem; }
 .chat-head p { margin: 2px 0 0; }
 .messages { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; padding: 14px 2px; overflow-y: auto; overscroll-behavior: contain; }
+/* The first questions, before there is a profile. */
+.first-chat { display: flex; flex-direction: column; width: min(720px, 100%); height: 100dvh; margin: 0 auto; padding: calc(12px + var(--sat)) 16px calc(8px + var(--sab)); }
+.first-chat .consent { margin: 0; }
+.bubble.plain, .ai-offer { padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px 20px 20px 20px; background: var(--card-bg); }
+.bubble.plain p, .bubble.user p { margin: 0; }
+.bubble.plain p + p { margin-top: 6px; }
+.ai-offer h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.ai-offer p { margin: 0 0 12px; }
+.ai-offer .link-btn { align-self: flex-start; min-height: 36px; margin-top: 4px; font-size: 0.85rem; }
+.quick-replies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quick-replies input { width: auto; min-width: 0; flex: 1 1 160px; max-width: 220px; }
+.quick-replies .chip { white-space: normal; text-align: left; }
 .chat-empty { margin: auto; padding: 16px; text-align: center; }
 .chat-empty img { width: 108px; height: 108px; margin-bottom: 8px; animation: float 7s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-8px); } }
@@ -904,10 +931,23 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 
 .boot-error { max-width: 420px; margin: 20vh auto; padding: 28px; text-align: center; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .meteor { display: none; }
+/* "data-motion" follows the device's setting unless chosen in Settings (platform/motion.ts). :where keeps these
+   weak, so the opening still flies when it was chosen or replayed. */
+:where(:root[data-motion='reduced']) *, :where(:root[data-motion='reduced']) *::before, :where(:root[data-motion='reduced']) *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }
+:root[data-motion='reduced'] .meteor { display: none; }
+
+/* No graphics card (platform/graphics.ts): drop only what redraws the whole screen. Phones and computers with a
+   graphics card are not affected. */
+:root[data-gpu='none'] .topbar { backdrop-filter: none; background: color-mix(in srgb, var(--bg) 95%, transparent); }
+:root[data-gpu='none'] .tabbar { backdrop-filter: none; background: color-mix(in srgb, var(--surface-solid) 97%, transparent); }
+:root[data-gpu='none'] :is(.twinkle, .meteor) { display: none; }
+:root[data-gpu='none'] .reveal { animation: none; }
+/* Endless spins repaint the screen 60 times a second for as long as it is open. */
+:root[data-gpu='none'] :is(.orbit-ring, .numbers-head img, .chat-empty img) { animation: none; }
+/* Soft black shadows are invisible on the black sky but slow to draw. */
+:root[data-gpu='none'][data-theme='dark'] { --shadow: inset 0 1px 0 rgb(255 255 255 / 5%); --bar-shadow: none; }
 
 @media print {
   .starfield, .topbar, .tabbar, .sidebar { display: none !important; }

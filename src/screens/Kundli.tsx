@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, FileDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { houseFrom, type Kundli as KundliData, type PlanetInfo } from '../astro/chart';
@@ -8,10 +8,12 @@ import { NAME_SYLLABLES } from '../astro/naming';
 import { saturnStatus } from '../astro/transits';
 import { zonedDate, zonedToUtc } from '../astro/time';
 import { findYogas, hasKaalSarp, manglik } from '../astro/yogas';
-import { KundliChart, type ChartPlanet } from '../components/KundliChart';
+import type { ChartPlanet } from '../components/chartLayout';
+import { KundliChart } from '../components/KundliChart';
 import { Page } from '../components/Page';
 import { PlanetArt } from '../components/Art';
 import { Segmented } from '../components/Segmented';
+import { useToast } from '../components/Toast';
 import { formatClock, formatDate, formatDegree, formatMonth, placeName } from '../i18n/format';
 import type { Profile } from '../state/model';
 import { kundliOf, useI18n, useStore } from '../state/store';
@@ -231,7 +233,11 @@ function InsightsTab({ kundli, tz }: { kundli: KundliData; tz: string }) {
 }
 
 export function Kundli({ profile }: { profile: Profile }) {
-  const { t, lang } = useI18n();
+  const i18n = useI18n();
+  const { t, lang } = i18n;
+  const { data } = useStore();
+  const toast = useToast();
+  const [making, setMaking] = useState(false);
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
   const tab: Tab = requested === 'planets' || requested === 'dasha' || requested === 'insights' ? requested : 'chart';
@@ -241,8 +247,30 @@ export function Kundli({ profile }: { profile: Profile }) {
     placeName(profile.place, lang),
   ].filter(Boolean).join(' · ');
 
+  const downloadPdf = async () => {
+    setMaking(true);
+    try {
+      const [{ kundliReport }, { renderKundliPdf }, { shareFile }] = await Promise.all([
+        import('./kundliReport'), import('../platform/kundliPdf'), import('../platform/shareCard'),
+      ]);
+      const report = kundliReport(profile, kundli, data.settings.chartStyle, i18n, Date.now());
+      const outcome = await shareFile(await renderKundliPdf(report), report.file, report.title, report.message);
+      if (outcome === 'saved') toast(t.kundli.pdfSaved);
+      else if (outcome === 'failed') toast(t.kundli.pdfFailed);
+    } catch {
+      toast(t.kundli.pdfFailed);
+    } finally {
+      setMaking(false);
+    }
+  };
+
   return (
-    <Page title={t.kundli.title} subtitle={`${profile.name} · ${born}`}>
+    <Page title={t.kundli.title} subtitle={`${profile.name} · ${born}`}
+      action={(
+        <button type="button" className="btn btn-ghost" onClick={downloadPdf} disabled={making} aria-label={t.kundli.pdfLabel}>
+          {making ? <span className="loader" aria-hidden /> : <FileDown aria-hidden />}{t.kundli.pdf}
+        </button>
+      )}>
       {kundli.useMoonChart && <p className="notice">{t.kundli.unknownNotice}</p>}
       {kundli.timeAccuracy === 'approx' && <p className="notice">{t.kundli.approxNotice}</p>}
       {(kundli.moonSignUncertain || kundli.moonNakshatraUncertain) && <p className="notice">{t.kundli.moonUncertain}</p>}

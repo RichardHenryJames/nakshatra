@@ -106,18 +106,32 @@ describe('built-in jyotish', () => {
     expect(topical.paragraphs.at(-1)).toContain('14416');
   });
 
-  it('keeps sensitive turns out of cloud history', () => {
+  it('keeps sensitive turns and the person’s name out of cloud history', () => {
     const crisis = answerQuestion('I want to end my life', context());
     const normal = answerQuestion('How is my career?', context());
+    const greeting = answerQuestion('Namaste', context());
+    const self = answerQuestion('What is my nature?', context());
     const history = [
       { id: '1', role: 'user' as const, at: 0, text: 'I want to end my life' },
       { id: '2', role: 'assistant' as const, at: 0, answer: crisis },
       { id: '3', role: 'user' as const, at: 0, text: 'How is my career?' },
       { id: '4', role: 'assistant' as const, at: 0, answer: normal },
+      { id: '5', role: 'assistant' as const, at: 0, answer: greeting },
+      { id: '6', role: 'assistant' as const, at: 0, answer: self },
     ];
     const turns = cloudHistory(history);
-    expect(turns.map((turn) => turn.role)).toEqual(['user', 'assistant']);
+    expect(turns.map((turn) => turn.role)).toEqual(['user', 'assistant', 'assistant']);
     expect(JSON.stringify(turns)).not.toContain('end my life');
+    expect([greeting.topic, self.topic]).toEqual(['greeting', 'self']);
+    expect(JSON.stringify(turns)).not.toContain('Asha');
+
+    // A later message that got the crisis check-in stays home too, though no filter recognises it by itself.
+    const checkIn = answerQuestion('nobody would even notice if I was gone', { ...context(), afterCrisis: true });
+    const followUp = cloudHistory([
+      { id: '5', role: 'user', at: 0, text: 'nobody would even notice if I was gone' },
+      { id: '6', role: 'assistant', at: 0, answer: checkIn, replyTo: '5' },
+    ]);
+    expect(followUp).toEqual([]);
   });
 
   it('keeps marriage windows after age 18 and in order', () => {

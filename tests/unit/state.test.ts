@@ -43,6 +43,10 @@ describe('daily reminders', () => {
     expect(reminders.at(-1)!.details).toBeUndefined();
     expect(reminders[0].body).toMatch(/· Rahu Kaal: .+–.+/);
     expect(reminders[0].details).toContain('Rahu Kaal');
+    // 27 December 2026 is Sankashti Chaturthi, so that morning's note leads with it.
+    const sankashti = reminders.find((r) => r.at.getDate() === 27)!;
+    expect(sankashti.body).toMatch(/^Sankashti Chaturthi · /);
+    expect(sankashti.details).toMatch(/^Sankashti Chaturthi\n/);
     expect(await buildReminders(profile, { lang: 'en', reminder: { enabled: false, time: '07:30' } }, place, now)).toEqual([]);
   });
 

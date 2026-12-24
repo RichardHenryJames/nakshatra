@@ -1,13 +1,16 @@
-# Publishes the website and the encrypted-backup API to Azure (free tier). Run `az login` first.
+# Publishes the website and its API (encrypted backup and AI Ask) to Azure (free tier). Run `az login` first.
 # Usage: ./infra/deploy.ps1 [-Subscription <id>] [-ResourceGroup rg-nakshatra] [-Location eastasia] [-Domain www.example.in]
 # -Domain connects your own domain (add a CNAME record to the site's azurestaticapps.net address first).
 # Once connected it is picked up automatically, so search pages, sitemap and share links use it.
+# AI answers need free keys once: ./infra/set-ai-keys.ps1
 param(
   [string]$Subscription = (az account show --query id --output tsv),
   [string]$ResourceGroup = 'rg-nakshatra',
   [string]$Location = 'eastasia',
   [string]$Name = 'nakshatra',
-  [string]$Domain
+  [string]$Domain,
+  # Origins of the Android and desktop apps that call the API; the website is same-origin.
+  [string]$AllowedOrigins = 'app://nakshatra,https://localhost'
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -25,6 +28,11 @@ $outputs = az deployment group create --subscription $Subscription --resource-gr
 Assert-Ok 'Creating Azure resources'
 
 $site = $outputs.siteName.value
+# Added to the existing settings, so AI keys set by set-ai-keys.ps1 stay in place.
+$connection = az storage account show-connection-string --subscription $Subscription --resource-group $ResourceGroup --name $outputs.storageAccount.value --query connectionString --output tsv
+Assert-Ok 'Reading the storage connection'
+az staticwebapp appsettings set --subscription $Subscription --resource-group $ResourceGroup --name $site --setting-names "BACKUP_STORAGE_CONNECTION=$connection" "ALLOWED_ORIGINS=$AllowedOrigins" --output none
+Assert-Ok 'Setting up the API'
 if ($Domain) {
   az staticwebapp hostname set --subscription $Subscription --resource-group $ResourceGroup --name $site --hostname $Domain --output none
   Assert-Ok "Connecting $Domain (is its CNAME record in place?)"
@@ -36,6 +44,7 @@ $siteUrl = if ($hostname) { "https://$hostname" } else { $outputs.url.value }
 
 $env:VITE_SITE_URL = $siteUrl
 $env:VITE_SYNC_ENDPOINT = '/api'
+$env:VITE_AI_ENDPOINT = '/api'
 npm run build; Assert-Ok 'Building the website'
 npm --prefix api install --omit=dev; Assert-Ok 'Installing API packages'
 $env:SWA_CLI_DEPLOYMENT_TOKEN = az staticwebapp secrets list --subscription $Subscription --name $site --resource-group $ResourceGroup --query properties.apiKey --output tsv
@@ -45,7 +54,8 @@ Assert-Ok 'Uploading'
 $env:SWA_CLI_DEPLOYMENT_TOKEN = $null
 $env:VITE_SITE_URL = $null
 $env:VITE_SYNC_ENDPOINT = $null
+$env:VITE_AI_ENDPOINT = $null
 
 $url = $outputs.url.value
 Write-Host "Website: $siteUrl"
-Write-Host "Build apps: `$env:VITE_SITE_URL = '$siteUrl'; `$env:VITE_SYNC_ENDPOINT = '$url/api'; npm run android:aab; npm run desktop:dist"
+Write-Host "Build apps: `$env:VITE_SITE_URL = '$siteUrl'; `$env:VITE_SYNC_ENDPOINT = '$url/api'; `$env:VITE_AI_ENDPOINT = '$url/api'; npm run android:aab; npm run desktop:dist"

@@ -1,23 +1,28 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { inBackground } from '../astro/background';
 import { houseFrom } from '../astro/chart';
 import { PLANETS, type Planet } from '../astro/constants';
 import { moonPhase, skyAt, type SkyEvent } from '../astro/sky';
-import { addDays, zonedDate, zonedParts, zonedToUtc } from '../astro/time';
+import { addDays, daysBetween, zonedDate, zonedParts, zonedToUtc } from '../astro/time';
 import { PlanetArt } from '../components/Art';
 import { MoonIcon } from '../components/MoonIcon';
 import { Page } from '../components/Page';
 import { SkyWheel } from '../components/SkyWheel';
-import { formatDate, formatDegree } from '../i18n/format';
+import { formatDate, formatDegree, formatTime, placeName } from '../i18n/format';
 import type { Profile } from '../state/model';
 import { kundliOf, useCurrentPlace, useI18n } from '../state/store';
 import { useNow } from '../state/useNow';
+
+/** A chosen moment on the current city's clock. A null time follows the clock, as the slider does. */
+interface Moment { date: string; time: string | null }
 
 export function Sky({ profile }: { profile: Profile }) {
   const { t, names, content, lang } = useI18n();
   const place = useCurrentPlace(profile);
   const now = useNow();
-  const [offset, setOffset] = useState(0);
+  const [picked, setPicked] = useState<Moment | null>(null);
+  // Half-typed values (a year still reading 0019) stay in the fields without moving the sky.
+  const [draft, setDraft] = useState<{ date: string; time: string } | null>(null);
   const [selected, setSelected] = useState<Planet>('moon');
   const [events, setEvents] = useState<{ key: string; list: SkyEvent[] } | null>(null);
   const kundli = kundliOf(profile);
@@ -26,8 +31,19 @@ export function Sky({ profile }: { profile: Profile }) {
   // Travel by calendar days at the same clock time, so clock changes never skip or repeat a date.
   const { hour, minute } = zonedParts(now, place.tz);
   const clock = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-  const at = offset === 0 ? now : zonedToUtc(addDays(today, offset), clock, place.tz);
-  const bodies = useMemo(() => skyAt(at), [at]);
+  const shown = { date: picked?.date ?? today, time: picked?.time ?? clock };
+  const at = picked ? zonedToUtc(shown.date, shown.time, place.tz) : now;
+  const offset = daysBetween(today, shown.date);
+  const move = (next: Moment) => {
+    setDraft(null);
+    setPicked(next.date === today && next.time === null ? null : next);
+  };
+  const enter = (next: { date: string; time: string }) => {
+    if (/^\d{4}-/.test(next.date) && next.date >= '1900-01-01' && next.date <= '2100-12-31' && next.time) {
+      move({ date: next.date, time: next.time === clock && !picked?.time ? null : next.time });
+    } else setDraft(next);
+  };
+  const bodies = skyAt(at);
   const eventsKey = `${today}|${place.tz}`;
 
   useEffect(() => {
@@ -43,22 +59,37 @@ export function Sky({ profile }: { profile: Profile }) {
   const house = houseFrom(body.sign, reference);
   const fromHouse = kundli.useMoonChart ? t.sky.fromMoon : t.sky.fromLagna;
   const phase = moonPhase(at);
-  const date = formatDate(at, lang, place.tz);
+  const dateText = formatDate(at, lang, place.tz);
   const summary = bodies.map((b) => t.sky.inSign(names.planets[b.planet], names.signs[b.sign])).join(', ');
+  const fields = draft ?? shown;
 
   return (
-    <Page title={t.sky.title} subtitle={t.sky.subtitle(date)}>
+    <Page title={t.sky.title} subtitle={t.sky.subtitle(picked ? `${dateText}, ${formatTime(at, lang, place.tz)}` : dateText)}>
       <div className="grid">
         <section className="card wheel-card span-2">
           <SkyWheel bodies={bodies} mySign={reference} selected={selected} onSelect={setSelected} label={t.sky.wheel(summary)} />
           <div className="travel">
             <div className="travel-head">
               <label htmlFor="time-travel">{t.sky.travel}</label>
-              <strong aria-live="polite">{offset === 0 ? t.sky.today : t.sky.offset(offset)}</strong>
-              <button type="button" className="btn btn-ghost" disabled={offset === 0} onClick={() => setOffset(0)}>{t.sky.now}</button>
+              <strong aria-live="polite">{offset === 0 ? t.sky.today : Math.abs(offset) <= 365 ? t.sky.offset(offset) : dateText}</strong>
+              <button type="button" className="btn btn-ghost" disabled={!picked && !draft}
+                onClick={() => { setPicked(null); setDraft(null); }}>{t.sky.now}</button>
             </div>
-            <input id="time-travel" type="range" min={-365} max={365} value={offset} aria-valuetext={date}
-              onChange={(e) => setOffset(Number(e.target.value))} />
+            <input id="time-travel" type="range" min={-365} max={365} value={Math.max(-365, Math.min(365, offset))} aria-valuetext={dateText}
+              onChange={(e) => move({ date: addDays(today, Number(e.target.value)), time: picked?.time ?? null })} />
+            <div className="field-row">
+              <div className="field">
+                <label htmlFor="sky-date">{t.sky.date}</label>
+                <input id="sky-date" type="date" min="1900-01-01" max="2100-12-31" value={fields.date}
+                  onChange={(e) => enter({ ...fields, date: e.target.value })} onBlur={() => setDraft(null)} />
+              </div>
+              <div className="field">
+                <label htmlFor="sky-time">{t.sky.time}</label>
+                <input id="sky-time" type="time" value={fields.time}
+                  onChange={(e) => enter({ ...fields, time: e.target.value })} onBlur={() => setDraft(null)} />
+              </div>
+            </div>
+            <p className="field-hint center">{t.sky.timeIn(placeName(place, lang))}</p>
           </div>
           <p className="muted small center">{t.sky.tapHint}</p>
         </section>

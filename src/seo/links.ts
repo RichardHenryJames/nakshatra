@@ -7,6 +7,7 @@ export const SEO_PAGES = [
   { slug: 'panchang-today', featured: true, label: { en: 'Panchang', hi: 'पंचांग' } },
   { slug: 'rashifal-today', featured: true, label: { en: 'Rashifal', hi: 'राशिफल' } },
   { slug: 'shubh-muhurat-2027', featured: true, label: { en: 'Muhurat 2027', hi: 'मुहूर्त 2027' } },
+  { slug: 'hindu-calendar-2027', featured: true, label: { en: 'Calendar 2027', hi: 'कैलेंडर 2027' } },
   { slug: 'rashifal-2027', featured: false, label: { en: 'Horoscope 2027', hi: 'राशिफल 2027' } },
   { slug: 'rahu-kaal-today', featured: false, label: { en: 'Rahu Kaal', hi: 'राहुकाल' } },
   { slug: 'nakshatra-baby-names', featured: false, label: { en: 'Baby names by nakshatra', hi: 'नक्षत्र से नाम' } },

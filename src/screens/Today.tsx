@@ -11,6 +11,7 @@ import { forecast, saturnPhase, type AreaKey, type ColorKey } from '../astro/tra
 import { Art, PlanetArt } from '../components/Art';
 import { Horizon } from '../components/Horizon';
 import { MoonIcon } from '../components/MoonIcon';
+import { ObservanceCard } from '../components/ObservanceCard';
 import { Page } from '../components/Page';
 import { ReminderPrompt } from '../components/ReminderPrompt';
 import { ScoreRing, scoreTone } from '../components/ScoreRing';
@@ -81,7 +82,6 @@ export function Today({ profile }: { profile: Profile }) {
         message: `${t.today.shareText(profile.name, day.overall, headline.title)}\n${shareOrigin()}/`,
       });
       if (outcome === 'saved') toast(t.today.cardSaved);
-      else if (outcome === 'copied') toast(t.common.copied);
       else if (outcome === 'failed') toast(t.today.cardFailed);
     } catch {
       toast(t.today.cardFailed);
@@ -128,6 +128,8 @@ export function Today({ profile }: { profile: Profile }) {
             </details>
           </div>
         </section>
+
+        {rest && <ObservanceCard place={place} date={today} />}
 
         <section className="card span-2">
           <h2>{t.today.now}</h2>

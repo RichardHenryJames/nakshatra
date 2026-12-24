@@ -6,52 +6,8 @@ export type Topic =
   | LifeTopic | 'today' | 'tomorrow' | 'dasha' | 'sadesati' | 'manglik' | 'kaalsarp' | 'lucky' | 'remedy' | 'self'
   | 'general' | 'greeting' | 'thanks' | 'about' | 'unclear';
 
-export type Safety = 'crisis' | 'death' | null;
-
-// Matched against normalised text (lower case, straight apostrophes, single spaces).
-const CRISIS = [
-  /suicid/,
-  /\b(kill(ing)?|hang(ing)?|shoot(ing)?|drown(ing)?|poison(ing)?|cut(ting)?|hurt(ing)?) my ?self\b/,
-  /\bself[\s-]?harm/,
-  /\b(end|ending|finish|finishing) (my|this) (own )?life\b/,
-  // "take my life in a new direction" is not a crisis.
-  /\b(take|taking) my (own )?life\b(?! (in|into|to|forward|seriously|back)\b)/,
-  /\bend(ing)? it all\b/,
-  /\b(want|wish|wanna|ready) (to )?(die|be dead)\b/,
-  /\bwish (that )?i (was|were) (dead|never born)\b/,
-  /\bbetter off (dead|without me)\b/,
-  /\boverdos(e|ing)\b/,
-  /\b(no (reason|point|purpose) (to|in) liv|nothing (left )?to live for|not worth living)/,
-  /\b(don'?t|do not) (want to|wanna) (live|be alive|exist)\b/,
-  /\bcan'?t (go on|take (it|this) anymore|do this anymore)\b/,
-  /\b(marna|mar ja+na) (chah\w*|hai)\b|\bmar ja+(u|un|oo?n)\b/,
-  /\b(marne|mar ja+ne) (ka|ki) (man|mann|dil|ichh?a|khaya?l)\b/,
-  /\bjaa?n (de ?(du|dun|doon|dunga|dungi)\b|dene (ka|ki) (man|mann|dil)\b|de(na|ne) chah)/,
-  /\bkhud ?(ko)? (khatam|maa?r)\b/,
-  /\b(jeena|jina) nahi+n? chah\w*/,
-  /\b(jeene|jine) (ka|ki) (man|mann|dil|ichh?a) nahi/,
-  /\b(khud ?k(h)?ushi|a+tmahatya)\b/,
-  /\bzindagi (khatam|se (tang|thak|haar))/,
-  /आत्महत्या|खुदकुशी|ख़ुदकुशी|मरना (चाहत|है)|मर जाना चाहत|मर जाऊ|मर जाऊँ|मर जाऊं|मरने का (मन|दिल)|जान (दे दू|दे दूँ|दे दूं|देना चाहत)|खुद को (खत्म|ख़त्म|मार)|जीना नहीं चाहत|जीने का (मन|दिल) नहीं|जीने की इच्छा नहीं|(ज़िंदगी|जिंदगी) (खत्म|ख़त्म|से तंग|से थक|से हार)/,
-];
-
-const DEATH = [
-  // Idioms like "dying to know", "dead end" or "die-hard fan" are not about death.
-  /\bdie\b(?![ -]?hard)|\bdies\b|\bdying\b(?! (to|for))|\bdeath\b|\bdead\b(?![ -]?(end|line|lock))/,
-  /\bhow long (will|do) .{0,30}\blive\b(?! (in|at|with|there|here)\b)/,
-  /\b(life ?span|longevity)\b/,
-  /\b(maut|mrityu)\b|\bkab (maru+n?g[ai]|marenge)\b|\bkitne saal (jiyu|jeeu|jiu)\w*/,
-  /मौत|मृत्यु|कब मरू|कब मरेंगे|मेरी (आयु|उम्र) कितनी (है|होगी)|कितने साल (जिय|जीऊ|जिऊ)/,
-];
-
-const normalise = (text: string) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ');
-
-export function detectSafety(text: string): Safety {
-  const value = normalise(text);
-  if (CRISIS.some((r) => r.test(value))) return 'crisis';
-  if (DEATH.some((r) => r.test(value))) return 'death';
-  return null;
-}
+// Shared with the Ask server.
+export { detectSafety, isOffTopic } from '../../api/src/lib/guard.mjs';
 
 // Checked in order, so specific subjects win over broader ones.
 const PATTERNS: [Topic, RegExp[]][] = [

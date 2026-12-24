@@ -1,10 +1,9 @@
-// Website + encrypted-backup API: a Free Static Web App (managed Functions) and a locally redundant storage account.
+// Website + API (encrypted backup and AI Ask): a Free Static Web App (managed Functions) and a locally redundant
+// storage account. App settings are set by deploy.ps1 and set-ai-keys.ps1, which keep the others in place.
 @minLength(3)
 @maxLength(16)
 param name string = 'nakshatra'
 param location string = 'eastasia'
-@description('Origins of the Android and desktop apps that call the API; the website is same-origin.')
-param allowedOrigins string = 'app://nakshatra,https://localhost'
 @description('Gets an email if this resource group costs even 1 unit of your billing currency. Empty skips it.')
 param alertEmail string = ''
 param budgetStart string = utcNow('yyyy-MM-01')
@@ -46,6 +45,26 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
       name: 'backups'
     }
   }
+
+  // Reported AI answers are reviewed, then deleted after six months.
+  resource lifecycle 'managementPolicies' = {
+    name: 'default'
+    properties: {
+      policy: {
+        rules: [
+          {
+            name: 'expire-reports'
+            type: 'Lifecycle'
+            enabled: true
+            definition: {
+              filters: { blobTypes: [ 'blockBlob' ], prefixMatch: [ 'reports/' ] }
+              actions: { baseBlob: { delete: { daysAfterModificationGreaterThan: 180 } } }
+            }
+          }
+        ]
+      }
+    }
+  }
 }
 
 resource site 'Microsoft.Web/staticSites@2024-04-01' = {
@@ -53,14 +72,6 @@ resource site 'Microsoft.Web/staticSites@2024-04-01' = {
   location: location
   sku: { name: 'Free', tier: 'Free' }
   properties: {}
-
-  resource settings 'config' = {
-    name: 'appsettings'
-    properties: {
-      BACKUP_STORAGE_CONNECTION: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
-      ALLOWED_ORIGINS: allowedOrigins
-    }
-  }
 }
 
 output siteName string = site.name

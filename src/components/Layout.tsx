@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Clock3, Ellipsis, Hash, Heart, Info, Orbit, Settings2, Sparkles, Sun, Telescope, Users, WalletCards,
+  CalendarDays, CalendarHeart, Clock3, Ellipsis, Hash, Heart, Info, Orbit, Settings2, Sparkles, Sun, Telescope, Users, WalletCards,
   ChevronsUpDown, Check, Plus,
 } from 'lucide-react';
 import { useState, type CSSProperties, type ReactNode } from 'react';
@@ -19,6 +19,7 @@ const TABS = [
 const EXPLORE = [
   { to: '/sky', key: 'sky', icon: Telescope },
   { to: '/panchang', key: 'panchang', icon: CalendarDays },
+  { to: '/calendar', key: 'calendar', icon: CalendarHeart },
   { to: '/muhurat', key: 'muhurat', icon: Clock3 },
   { to: '/tarot', key: 'tarot', icon: WalletCards },
   { to: '/numerology', key: 'numerology', icon: Hash },

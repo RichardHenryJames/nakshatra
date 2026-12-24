@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { CHOGHADIYA_QUALITY, computePanchang, type Interval, type Limb } from '../astro/panchang';
 import { addDays, zonedDate } from '../astro/time';
+import { ObservanceCard } from '../components/ObservanceCard';
 import { Page } from '../components/Page';
 import { Segmented } from '../components/Segmented';
 import { formatCalendarDate, formatDate, formatTime, placeName } from '../i18n/format';
@@ -49,6 +50,7 @@ export function Panchang({ profile }: { profile: Profile }) {
       {!p.observed && <p className="notice">{t.panchang.polar}</p>}
 
       <div className="grid">
+        <ObservanceCard place={place} date={date} onDate />
         {limbs.map((limb) => (
           <section className="card limb" key={limb.label}>
             <h2>{limb.label}</h2>

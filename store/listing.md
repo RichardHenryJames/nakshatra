@@ -22,6 +22,7 @@ Every answer lists the planets, houses and dasha behind it.
 • Ask about marriage, love, career, business, money, health, studies, family, travel or property, in English, हिन्दी or Hinglish
 • See the timing windows from your dasha and Jupiter’s transit
 • Open “Why?” to see exactly which placements were used
+• Want more detail? Turn on free AI answers (AI-generated, with a report button)
 
 🌞 Today
 • Your personal daily score with love, career, money and health
@@ -32,16 +33,18 @@ Every answer lists the planets, houses and dasha behind it.
 • North and South Indian charts, Navamsa (D9), planets, nakshatra and pada
 • Vimshottari dasha timeline
 • Yogas, Manglik, Kaal Sarp and Sade Sati
+• Save your kundli as a PDF
 
 💞 Kundli matching: all eight kootas out of 36, dosha notes, Manglik comparison, and a link your partner can open
 
-📅 Panchang and Shubh Muhurat: tithi, nakshatra, yoga, karana, choghadiya and good days for new work, vehicles, property, travel and marriage
+📅 Panchang, festival and vrat calendar (Ekadashi, Purnima, Amavasya and more) and Shubh Muhurat: tithi, nakshatra, yoga,
+karana, choghadiya and good days for new work, vehicles, property, travel and marriage
 
 🌌 Explore: live planet map, daily tarot card, numerology and shareable day cards
 
 🔒 Honest by design
 • No sign-up, no ads, no auto-pay, no per-minute charges
-• Works offline; your birth details stay on your device
+• Works offline; your birth details stay on your device unless you turn on AI answers
 • No fear-selling, no gemstone shop
 
 Astrology is for guidance, reflection and entertainment. It is not medical, legal, financial or psychological advice.
@@ -62,6 +65,7 @@ Astrology is for guidance, reflection and entertainment. It is not medical, lega
 ✨ नक्षत्र से पूछें
 • शादी, प्रेम, करियर, व्यापार, धन, सेहत, पढ़ाई, परिवार, विदेश या प्रॉपर्टी के बारे में हिन्दी, English या Hinglish में पूछें
 • दशा और गुरु के गोचर से शुभ समय जानें
+• विस्तार से जानना हो तो फ्री AI जवाब चालू करें
 
 🌞 आज का राशिफल
 • आपके दिन का भाग्य स्कोर: प्रेम, करियर, धन और सेहत
@@ -72,16 +76,17 @@ Astrology is for guidance, reflection and entertainment. It is not medical, lega
 • उत्तर और दक्षिण भारतीय कुंडली, नवमांश (D9), ग्रह, नक्षत्र और चरण
 • विंशोत्तरी महादशा और अंतर्दशा
 • योग, मांगलिक दोष, कालसर्प दोष और साढ़ेसाती
+• अपनी कुंडली की PDF डाउनलोड करें
 
 💞 कुंडली मिलान: अष्टकूट के 36 गुण, दोष और परिहार, मांगलिक मिलान, और साथी के लिए लिंक
 
-📅 पंचांग और शुभ मुहूर्त: तिथि, नक्षत्र, योग, करण, चौघड़िया और शुभ दिन
+📅 पंचांग, व्रत-त्योहार कैलेंडर (एकादशी, पूर्णिमा, अमावस्या आदि) और शुभ मुहूर्त: तिथि, नक्षत्र, योग, करण, चौघड़िया और शुभ दिन
 
 🌌 और भी: लाइव ग्रह गोचर, रोज़ का टैरो कार्ड, अंक ज्योतिष और शेयर करने वाले डे कार्ड
 
 🔒 बिना किसी झाँसे के
 • न रजिस्ट्रेशन, न विज्ञापन, न ऑटो-पे, न प्रति मिनट कोई चार्ज
-• बिना इंटरनेट भी चलता है; आपका जन्म विवरण आपके फ़ोन में ही रहता है
+• बिना इंटरनेट भी चलता है; AI जवाब चालू न करें तो आपका जन्म विवरण आपके फ़ोन में ही रहता है
 • कोई डराना नहीं, कोई रत्न बेचना नहीं
 
 ज्योतिष मार्गदर्शन, आत्मचिंतन और मनोरंजन के लिए है। यह चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है।

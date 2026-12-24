@@ -1,10 +1,12 @@
 /** Tables computed from the engine while the site is built. */
 import { siderealLongitude, toAstroTime } from '../astro/ephemeris';
+import { hinduCalendar } from '../astro/festivals';
 import { findMuhurats, type Activity } from '../astro/muhurat';
 import { NAME_SYLLABLES } from '../astro/naming';
 import { houseFrom } from '../astro/chart';
 import { saturnStatus } from '../astro/transits';
 import { contentEn } from '../content/en';
+import { describeEvent, isFestival } from '../content/festivals';
 import { contentHi } from '../content/hi';
 import { namesEn, namesHi } from '../content/names';
 import { formatTime } from '../i18n/format';
@@ -124,8 +126,34 @@ function yearly(lang: PageLang): string {
   return `<p class="index">${index}</p>${rashis}`;
 }
 
+function festivalCalendar(lang: PageLang): string {
+  const hi = lang === 'hi';
+  const events = hinduCalendar(`${YEAR}-01-01`, `${YEAR}-12-31`, DELHI);
+  const dated = (date: string) => new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long' })
+    .format(Date.parse(date));
+  const name = (e: (typeof events)[number]) => describeEvent(e, lang).name;
+  const of = (...ids: string[]) => events.filter((e) => ids.includes(e.id));
+  const date = hi ? 'तारीख' : 'Date';
+
+  const parts: [string, string, string][] = [
+    ['festivals', hi ? `${YEAR} के बड़े त्योहार` : `Festivals in ${YEAR}`,
+      table([date, hi ? 'त्योहार' : 'Festival'], events.filter(isFestival).map((e) => [dated(e.date), name(e)]))],
+    ['ekadashi', hi ? `एकादशी ${YEAR}` : `Ekadashi dates ${YEAR}`,
+      table([date, hi ? 'एकादशी' : 'Ekadashi'], of('ekadashi').map((e) => [dated(e.date), name(e)]))],
+    ['purnima', hi ? `पूर्णिमा और अमावस्या ${YEAR}` : `Purnima and Amavasya ${YEAR}`,
+      table([date, hi ? 'तिथि' : 'Day'], of('purnima', 'amavasya').map((e) => [dated(e.date), name(e)]))],
+    ['sankashti', hi ? `संकष्टी चतुर्थी ${YEAR}` : `Sankashti Chaturthi ${YEAR}`,
+      table([date, hi ? 'चंद्रोदय (दिल्ली)' : 'Moonrise (Delhi)'], of('sankashti').map((e) => [dated(e.date), e.moonrise ? clock(e.moonrise, lang) : '—']))],
+    ['pradosh', hi ? `प्रदोष व्रत ${YEAR}` : `Pradosh vrat ${YEAR}`,
+      table([date, hi ? 'व्रत' : 'Vrat'], of('pradosh').map((e) => [dated(e.date), name(e)]))],
+  ];
+  const index = parts.map(([id, title]) => `<a href="#${id}">${escapeHtml(title)}</a>`).join(' · ');
+  return `<p class="index">${index}</p>${parts.map(([id, title, body]) => panel(title, body, id)).join('')}`;
+}
+
 export function renderBlock(block: Block, lang: PageLang, now: number): string {
   switch (block) {
+    case 'calendar': return festivalCalendar(lang);
     case 'kootas': return kootas(lang);
     case 'syllables': return syllables(lang);
     case 'sadesatiTable': return sadesatiTable(lang, now);

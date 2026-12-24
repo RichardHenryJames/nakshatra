@@ -12,9 +12,9 @@ Website: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net · Project note
 - **Today**: daily score from Chandra bala, Tara bala and classical gochar, with the reasons, lucky picks, Rahu Kaal and a week view.
 - **Ask Nakshatra**: an on-device jyotish engine in English, हिन्दी and Hinglish that explains every answer and gives dasha + Jupiter
   timing windows. It refuses to predict death, shows helplines for crisis messages and never sells remedies.
-  An optional cloud AI can be switched on (see below).
-- **Match** (36-point ashtakoota) with partner invite links, **Panchang**, **Shubh Muhurat**, live sky map, tarot, numerology,
-  share cards, multiple profiles.
+  Free AI answers can be switched on (see below). New visitors can simply ask; it collects the birth details in the chat.
+- **Match** (36-point ashtakoota) with partner invite links, **Panchang**, **festival and vrat calendar**, **Shubh Muhurat**,
+  live sky map (any date and time), tarot, numerology, share cards, kundli PDF, multiple profiles.
 - Android daily notification; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account, no ads.
 - A cinematic space opening, and public search pages in English and Hindi (panchang, rashifal, kundli matching and more).
 
@@ -44,31 +44,32 @@ Bump it before every store upload.
 
 ## Web hosting
 
-`./infra/deploy.ps1 [-Subscription <id>] [-Domain www.example.in]` publishes the site and the backup API to Azure Static
-Web Apps (free tier). Run `az login` first; `-Domain` connects your own domain once its CNAME record exists.
+`./infra/deploy.ps1 [-Subscription <id>] [-Domain www.example.in]` publishes the site and its API (backup and AI Ask) to
+Azure Static Web Apps (free tier). Run `az login` first; `-Domain` connects your own domain once its CNAME record exists.
 `dist/` is also a plain static site, so any HTTPS host works for the app itself. The privacy policy is at `/privacy.html`.
 
 Android push alerts switch on when `android/app/google-services.json` (from a free Firebase project) is present.
 
-## Optional cloud AI
+## Ask with AI
 
-The model key stays on your server, never in the app.
+Ask answers on the device by default. AI answers are optional: the app offers them before the first question, and the
+website's own API (`api/`) passes each question, with the birth details and chart (never the name), to free models:
+[Groq](https://console.groq.com/keys) first, then [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
+The keys stay on the server. Add them once, after deploying:
 
 ```powershell
-# 1. Run the proxy (see server/.env.example for all settings)
-$env:OPENAI_API_KEY = '...'; $env:OPENAI_MODEL = '<model>'
-$env:ALLOWED_ORIGINS = 'https://localhost,app://nakshatra,https://<your-web-host>'
-npm run server          # or: docker build -t nakshatra-ai server
-
-# 2. Build the apps pointing at it (HTTPS in production)
-$env:VITE_AI_ENDPOINT = 'https://<your-proxy-host>'
-npm run android:aab
+./infra/set-ai-keys.ps1
 ```
 
-Users then turn on **Cloud AI answers** in Settings. Without the endpoint the toggle is hidden and nothing leaves the device.
-Azure OpenAI is supported with `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_DEPLOYMENT`.
-The proxy rate-limits each client and caps total daily calls (`DAILY_REQUEST_CAP`). An `Origin` header can be forged outside a
-browser, so also set a spending limit with your model provider.
+Without keys, the offer is not shown and nothing leaves the device. Questions that are not astrology (such as requests for
+code) are refused; crisis and death questions are answered on the device with care. Limits: 10 questions a minute and 200 a
+day per address, 25 a day per install and 1,000 a day in total (`AI_PER_MINUTE`, `AI_IP_DAILY`, `AI_DEVICE_DAILY`,
+`AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (roughly 400 AI answers a day; after that, answers come
+from the device). With no paid key there is no bill.
+
+To point the apps at the API, build with `VITE_AI_ENDPOINT=https://<site>/api` (`deploy.ps1` prints the commands).
+`GROQ_MODELS`/`CLOUDFLARE_MODELS` override the model list, and any other OpenAI-compatible service works with `AI_BASE_URL`,
+`AI_API_KEY` and `AI_MODEL`.
 
 ## Project layout
 
@@ -78,7 +79,7 @@ browser, so also set a spending limit with your model provider.
 | `src/oracle` | On-device chat engine |
 | `src/content`, `src/i18n` | English and Hindi text |
 | `src/screens`, `src/components` | UI |
-| `android/`, `electron/`, `server/` | Android project, desktop shell, AI proxy |
+| `android/`, `electron/`, `api/`, `infra/` | Android project, desktop shell, backup and AI API, Azure |
 | `store/` | Play listing, Console answers, graphics, screenshots |
 | `tests/` | Unit (positions checked against NASA JPL Horizons) and end-to-end tests |
 

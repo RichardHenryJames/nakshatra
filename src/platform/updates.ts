@@ -22,8 +22,8 @@ export function startServiceWorker() {
     if (document.visibilityState === 'hidden' && !typed && !document.querySelector('dialog[open]')) apply?.();
   });
 
+  // Registered once the page has loaded, so the offline download never competes with the first screen.
   const update = registerSW({
-    immediate: true,
     onNeedRefresh() {
       apply = () => {
         apply = null;

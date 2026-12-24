@@ -1,4 +1,5 @@
 import { intent, justUpdated } from '../platform/intent';
+import { holdsStill } from '../platform/motion';
 import type { AppData } from '../state/model';
 import { currentPlaceOf } from '../state/store';
 import type { Viewpoint } from './scene';
@@ -11,13 +12,11 @@ export function openingMode(data: AppData): 'full' | 'short' | null {
   const { opening, openingChosen, introSeen } = data.settings;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   // A device with animations turned off is respected until the person asks for the flight in Settings.
-  const reduced = !openingChosen && opening !== 'full' && prefersReducedMotion();
+  const reduced = !openingChosen && opening !== 'full' && holdsStill(data.settings.motion);
   if (opening === 'off' || saveData || reduced || justUpdated) return null;
   // Someone arriving from a search came for something specific, so keep the first flight short.
   return (!introSeen && !intent.fromSearch) || opening === 'full' ? 'full' : 'short';
 }
-
-export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The camera lands on the user's city, or for newcomers on the middle of their time zone. */
 export function openingHome(data: AppData): Viewpoint {

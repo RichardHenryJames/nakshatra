@@ -2,7 +2,7 @@
 import type { PageLang, Slug } from './links';
 
 export type Widget = 'panchang' | 'rahu' | 'rashifal' | 'names' | 'sadesati';
-export type Block = 'yearly' | 'muhurat' | 'syllables' | 'kootas' | 'sadesatiTable';
+export type Block = 'yearly' | 'muhurat' | 'syllables' | 'kootas' | 'sadesatiTable' | 'calendar';
 
 export interface Section { h: string; p?: string; list?: string[] }
 export interface PageText {
@@ -255,6 +255,43 @@ export const CONTENT: Record<Slug, PageContent> = {
         { h: 'इसे कैसे पढ़ें?', p: 'ये चंद्र राशि के अनुसार ग्रहों के गोचर के पारंपरिक फल हैं, यानी एक सामान्य मार्गदर्शन। आपकी दशा और जन्म कुंडली के हिसाब से फल बदल सकते हैं, इसलिए अपने साल के बारे में ऐप में पूछें।' },
       ],
       faq: [['क्या यह सूर्य राशि के अनुसार है?', 'नहीं, वैदिक राशिफल आपकी चंद्र (जन्म) राशि से देखा जाता है।']],
+    },
+  },
+
+  'hindu-calendar-2027': {
+    route: 'calendar',
+    block: 'calendar',
+    en: {
+      title: 'Hindu Calendar 2027 – Festivals, Ekadashi, Purnima & Vrat Dates | Nakshatra',
+      description: 'Hindu festivals and fasts of 2027: Diwali, Holi, Navratri, every Ekadashi, Purnima, Amavasya, Pradosh and Sankashti with moonrise, for New Delhi.',
+      h1: 'Hindu calendar 2027: festivals and vrats',
+      lead: 'Every festival and monthly fast of 2027, worked out for New Delhi from sunrise, sunset and moonrise. The app shows the dates for your city.',
+      cta: 'See dates for my city',
+      sections: [
+        { h: 'How the dates are fixed', p: 'A Hindu date is a tithi, which can begin at any hour, so each fast has its own rule: Ekadashi follows sunrise, Pradosh the evening, Sankashti moonrise and Diwali the evening of Amavasya. These are the common smarta (North Indian) rules.' },
+        { h: 'Your city may differ', p: 'Sunrise and moonrise change from place to place, so abroad a fast can fall a day apart. Check your city in the app, and follow your family or temple where their tradition differs.' },
+      ],
+      faq: [
+        ['When is Diwali in 2027?', 'Diwali (Lakshmi Puja) is on Friday, 29 October 2027, in the Amavasya evening.'],
+        ['When is Holi in 2027?', 'Holika Dahan is on Sunday, 21 March 2027 and Holi on Monday, 22 March 2027.'],
+        ['When is Karwa Chauth in 2027?', 'Karwa Chauth is on Monday, 18 October 2027; the Moon rises around 7:30 pm in New Delhi.'],
+      ],
+    },
+    hi: {
+      title: 'हिन्दू कैलेंडर 2027 – त्योहार, एकादशी, पूर्णिमा और व्रत की तारीखें | नक्षत्र',
+      description: '2027 के व्रत-त्योहार: दीपावली, होली, नवरात्रि, सभी एकादशी, पूर्णिमा, अमावस्या, प्रदोष और संकष्टी चतुर्थी (चंद्रोदय के साथ), नई दिल्ली के अनुसार।',
+      h1: 'हिन्दू कैलेंडर 2027: व्रत और त्योहार',
+      lead: '2027 के सभी त्योहार और मासिक व्रत, नई दिल्ली के सूर्योदय, सूर्यास्त और चंद्रोदय के हिसाब से। अपने शहर की तारीखें ऐप में देखें।',
+      cta: 'अपने शहर की तारीखें देखें',
+      sections: [
+        { h: 'तारीख कैसे तय होती है?', p: 'तिथि किसी भी समय शुरू हो सकती है, इसलिए हर व्रत का अपना नियम है: एकादशी सूर्योदय से, प्रदोष शाम से, संकष्टी चंद्रोदय से और दीपावली अमावस्या की शाम से तय होती है। ये तारीखें प्रचलित स्मार्त (उत्तर भारतीय) नियमों के अनुसार हैं।' },
+        { h: 'आपके शहर में तारीख अलग हो सकती है', p: 'सूर्योदय और चंद्रोदय हर जगह अलग होते हैं, इसलिए विदेश में कोई व्रत एक दिन आगे-पीछे हो सकता है। ऐप में अपना शहर चुनें, और जहाँ आपके परिवार या मंदिर की परंपरा अलग हो, उसी का पालन करें।' },
+      ],
+      faq: [
+        ['2027 में दीपावली कब है?', 'दीपावली (लक्ष्मी पूजन) शुक्रवार, 29 अक्टूबर 2027 को अमावस्या की शाम है।'],
+        ['2027 में होली कब है?', 'होलिका दहन रविवार, 21 मार्च 2027 को और होली सोमवार, 22 मार्च 2027 को है।'],
+        ['2027 में करवा चौथ कब है?', 'करवा चौथ सोमवार, 18 अक्टूबर 2027 को है; नई दिल्ली में चाँद शाम करीब 7:30 बजे निकलेगा।'],
+      ],
     },
   },
 

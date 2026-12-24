@@ -58,7 +58,8 @@ export function sunTimes(date: string, place: Place): SunTimes {
   return result;
 }
 
-const elongation = (utc: number) => {
+/** Degrees the Moon is ahead of the Sun; a tithi is every 12° of it. */
+export const elongation = (utc: number) => {
   const time = toAstroTime(utc);
   return norm360(tropicalLongitude('moon', time) - tropicalLongitude('sun', time));
 };

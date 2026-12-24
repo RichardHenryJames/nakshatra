@@ -167,30 +167,30 @@ const toBase64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
 
 const SHARED_PREFIX = 'nakshatra-';
 
-/** Removes card images left in the Android cache; they show the person's name. */
+/** Removes shared cards and kundlis left in the Android cache; they show the person's name. */
 export async function clearSharedCards(): Promise<void> {
   if (!isNative) return;
   const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
-  await Promise.all(files.filter((f) => f.name.startsWith(SHARED_PREFIX) && f.name.endsWith('.jpg'))
+  await Promise.all(files.filter((f) => f.name.startsWith(SHARED_PREFIX) && /\.(jpg|pdf)$/.test(f.name))
     .map((f) => Filesystem.deleteFile({ path: f.name, directory: Directory.Cache })));
 }
 
-export async function shareDayCard(card: DayCard): Promise<'shared' | 'saved' | 'copied' | 'failed'> {
-  const blob = await renderDayCard(card);
+/** Opens the share sheet with a file, or downloads it where there is none. */
+export async function shareFile(blob: Blob, name: string, title: string, message: string): Promise<'shared' | 'saved' | 'failed'> {
   if (isNative) {
     await clearSharedCards().catch(() => {});
-    const { uri } = await Filesystem.writeFile({ path: card.file, data: await toBase64(blob), directory: Directory.Cache });
+    const { uri } = await Filesystem.writeFile({ path: name, data: await toBase64(blob), directory: Directory.Cache });
     try {
-      await Share.share({ title: card.brand, text: card.message, files: [uri] });
+      await Share.share({ title, text: message, files: [uri] });
       return 'shared';
     } catch (error) {
       return /cancel/i.test(String(error)) ? 'shared' : 'failed';
     }
   }
-  const file = new File([blob], card.file, { type: 'image/jpeg' });
+  const file = new File([blob], name, { type: blob.type });
   if (!isElectron && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: card.brand, text: card.message });
+      await navigator.share({ files: [file], title, text: message });
       return 'shared';
     } catch (error) {
       if (/abort/i.test(String(error))) return 'shared';
@@ -199,8 +199,12 @@ export async function shareDayCard(card: DayCard): Promise<'shared' | 'saved' | 
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = card.file;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return 'saved';
+}
+
+export async function shareDayCard(card: DayCard): Promise<'shared' | 'saved' | 'failed'> {
+  return shareFile(await renderDayCard(card), card.file, card.brand, card.message);
 }

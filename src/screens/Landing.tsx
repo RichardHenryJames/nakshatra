@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { PLANETS } from '../astro/constants';
 import { skyAt } from '../astro/sky';
@@ -8,6 +8,7 @@ import { Logo } from '../components/Logo';
 import { Segmented } from '../components/Segmented';
 import { SkyWheel } from '../components/SkyWheel';
 import { formatDegree } from '../i18n/format';
+import { deviceReducesMotion } from '../platform/motion';
 import { isElectron, isNative } from '../platform/native';
 import { SEO_PAGES, pagePath, type PageLang } from '../seo/links';
 import { useI18n, useStore } from '../state/store';
@@ -16,6 +17,7 @@ import { useNow } from '../state/useNow';
 interface Props {
   startLabel: string;
   onStart: () => void;
+  onAsk: () => void;
   onRestore?: () => void;
   onPrivacy: () => void;
 }
@@ -34,8 +36,8 @@ function PageLinks({ lang, label, className, linkClass, featured }: {
   );
 }
 
-export function Landing({ startLabel, onStart, onRestore, onPrivacy }: Props) {
-  const { dispatch } = useStore();
+export function Landing({ startLabel, onStart, onAsk, onRestore, onPrivacy }: Props) {
+  const { data, dispatch } = useStore();
   const { t, names, lang } = useI18n();
   const now = useNow();
   const bodies = useMemo(() => skyAt(now), [now]);
@@ -59,10 +61,15 @@ export function Landing({ startLabel, onStart, onRestore, onPrivacy }: Props) {
           <p className="lead">{t.landing.lead}</p>
           <div className="landing-cta">
             <button type="button" className="btn btn-primary" onClick={onStart}>{startLabel}</button>
-            <button type="button" className="btn btn-ghost"
-              onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>{t.landing.explore}</button>
+            <button type="button" className="btn btn-ghost" onClick={onAsk}><Sparkles aria-hidden />{t.firstChat.open}</button>
           </div>
           <p className="muted small">{t.landing.platforms}</p>
+          {(data.settings.motion ?? 'auto') === 'auto' && deviceReducesMotion() && (
+            <p className="muted small">
+              {t.landing.motionOff}{' '}
+              <button type="button" className="link-btn" onClick={() => dispatch({ type: 'settings', patch: { motion: 'on' } })}>{t.landing.motionOn}</button>
+            </p>
+          )}
           {onRestore && <button type="button" className="link-btn hero-restore" onClick={onRestore}>{t.backup.have}</button>}
           <PageLinks lang={lang} label={t.landing.popular} className="chips chips-scroll landing-chips" linkClass="chip" featured />
           <Horizon className="hero-earth" eager />

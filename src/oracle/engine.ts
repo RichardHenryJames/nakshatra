@@ -11,7 +11,7 @@ import { contentHi } from '../content/hi';
 import { namesEn, namesHi } from '../content/names';
 import { formatDate, formatMonth, formatTime } from '../i18n/format';
 import { describeFactor, taraNote } from './factors';
-import { detectSafety, detectTopic, hasDevanagari, isTimingQuestion, type LifeTopic, type Topic } from './intent';
+import { detectSafety, detectTopic, hasDevanagari, isOffTopic, isTimingQuestion, type LifeTopic, type Topic } from './intent';
 import { oracleEn, oracleHi, type OracleText } from './text';
 
 export type Lang = 'en' | 'hi';
@@ -45,7 +45,7 @@ export interface Answer {
   note?: string;
   suggestions: string[];
   crisis?: boolean;
-  /** Safety and age-limit replies: never replaced or shared with cloud AI. */
+  /** Safety, age-limit and off-topic replies: never replaced or shared with cloud AI. */
   guarded?: boolean;
 }
 
@@ -386,6 +386,12 @@ export function languageFor(question: string, fallback: Lang): Lang {
   return hasDevanagari(question) ? 'hi' : fallback;
 }
 
+/** Said to anything that is not astrology, like a request for code. */
+export function offTopicAnswer(lang: Lang): Answer {
+  const t = lang === 'hi' ? oracleHi : oracleEn;
+  return { topic: 'unclear', lang, title: '', paragraphs: [t.offTopic], suggestions: t.suggestions.start, guarded: true };
+}
+
 export function answerQuestion(question: string, ctx: OracleContext): Answer {
   const lang = languageFor(question, ctx.lang);
   const t = lang === 'hi' ? oracleHi : oracleEn;
@@ -404,6 +410,7 @@ export function answerQuestion(question: string, ctx: OracleContext): Answer {
       guarded: true,
     };
   }
+  if (isOffTopic(question)) return offTopicAnswer(lang);
 
   const timing = isTimingQuestion(question);
   let topic = detectTopic(question);

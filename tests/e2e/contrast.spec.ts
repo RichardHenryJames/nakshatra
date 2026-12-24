@@ -16,7 +16,7 @@ const data = (theme: string) => ({
   chats: {},
 });
 const ROUTES = ['', 'kundli', 'kundli?tab=planets', 'kundli?tab=insights', 'ask', 'match', 'sky', 'tarot', 'numerology',
-  'panchang', 'muhurat', 'profiles', 'settings', 'about', 'welcome'];
+  'panchang', 'calendar', 'muhurat', 'profiles', 'settings', 'about', 'welcome'];
 
 interface Sample { text: string; rect: { x: number; y: number; w: number; h: number }; colors: number[][]; large: boolean }
 
@@ -59,6 +59,9 @@ const textOnScreen = (page: Page) => page.evaluate(() => {
       // Skip text hidden behind the tab bar, a flipped card face and the like.
       const top = document.elementFromPoint(x + w / 2, y + h / 2);
       if (!top || !(element.contains(top) || top.contains(element))) continue;
+      // Text scrolled partly under a bar (or its raised button) is read after scrolling on.
+      const bars = '.topbar, .tabbar';
+      if (!element.closest(bars) && [0.15, 0.85].some((part) => document.elementFromPoint(x + w / 2, y + h * part)?.closest(bars))) continue;
       const large = svg ? r.height >= 30 : size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66);
       found.push({ text: text.slice(0, 40), rect: { x, y, w, h }, colors, large });
     }

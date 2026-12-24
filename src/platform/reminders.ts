@@ -1,8 +1,10 @@
+import { inBackground } from '../astro/background';
 import type { Place } from '../astro/chart';
 import { rahuKaal } from '../astro/panchang';
 import { addDays, zonedDate } from '../astro/time';
 import { forecast } from '../astro/transits';
 import { contentEn } from '../content/en';
+import { describeEvent } from '../content/festivals';
 import { contentHi } from '../content/hi';
 import { uiEn } from '../i18n/en';
 import { formatTime } from '../i18n/format';
@@ -24,6 +26,8 @@ export async function buildReminders(profile: Profile, settings: ReminderSetting
   const kundli = kundliOf(profile);
   const reminders: Reminder[] = [];
   const today = zonedDate(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  // Fasts and festivals lead the note on their day.
+  const calendar = await inBackground({ type: 'calendar', place, from: today, to: addDays(today, REMINDER_DAYS) });
 
   for (let i = 0; reminders.length < REMINDER_DAYS && i <= REMINDER_DAYS; i++) {
     // Yield between batches so building two months of notes never freezes the screen.
@@ -39,12 +43,13 @@ export async function buildReminders(profile: Profile, settings: ReminderSetting
     const rahuText = rahu
       ? `${t.notification.rahu}: ${formatTime(rahu.start, settings.lang, place.tz)}–${formatTime(rahu.end, settings.lang, place.tz)}`
       : '';
+    const special = calendar.filter((e) => e.date === date).map((e) => describeEvent(e, settings.lang).name).join(' · ');
     reminders.push({
       id: 1000 + i,
       at,
       title: t.notification.title(day.overall),
-      body: rahuText ? `${headline.title} · ${rahuText}` : headline.title,
-      details: [headline.text, rahuText, taraNote(day, content)].filter(Boolean).join('\n'),
+      body: [special, headline.title, rahuText].filter(Boolean).join(' · '),
+      details: [special, headline.text, rahuText, taraNote(day, content)].filter(Boolean).join('\n'),
     });
   }
   // Opening the app schedules the next two months, so the last note invites the user back.

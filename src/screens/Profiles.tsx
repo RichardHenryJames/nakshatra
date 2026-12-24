@@ -8,7 +8,7 @@ import { useToast } from '../components/Toast';
 import { formatCalendarDate, placeName } from '../i18n/format';
 import type { Profile } from '../state/model';
 import { kundliOf, useActiveProfile, useI18n, useStore } from '../state/store';
-import { newProfile } from './Onboarding';
+import { newProfile } from '../state/profiles';
 
 export function Profiles() {
   const { data, dispatch } = useStore();

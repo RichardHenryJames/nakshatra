@@ -28,6 +28,24 @@ interface Props {
 
 export function SkyWheel({ bodies, mySign, selected, onSelect, label }: Props) {
   const { names, lang } = useI18n();
+  const placed = bodies.map((body) => {
+    const [x, y] = point(body.longitude, ORBIT[body.planet]);
+    return { body, x, y, size: SIZE[body.planet] };
+  });
+  // Each name goes below its planet, or else above or beside it, wherever it covers no planet or other name.
+  const taken: [number, number][] = [];
+  const nameSpots = placed.map(({ body, x, y, size }) => {
+    const half = size / 2;
+    const spots: [number, number][] = [[0, half + 5], [0, -half - 6], [half + 10, 0], [-half - 10, 0]];
+    const [dx, dy] = spots.find(([sx, sy]) =>
+      !placed.some((o) => o.body !== body && Math.abs(o.x - x - sx) < o.size / 2 + 8 && Math.abs(o.y - y - sy) < o.size / 2 + 4)
+      && !taken.some(([tx, ty]) => Math.abs(tx - x - sx) < 17 && Math.abs(ty - y - sy) < 9)) ?? spots[0];
+    taken.push([x + dx, y + dy]);
+    return { x: dx, y: dy + 3 };
+  });
+  const group = (planet: Planet, x: number, y: number) => ({
+    className: 'body', style: { transform: `translate(${x}px, ${y}px)` }, onClick: onSelect && (() => onSelect(planet)),
+  });
   return (
     <svg className="sky-wheel" viewBox="-195 -195 390 390" role="img" aria-label={label}>
       {names.signs.map((sign, i) => {
@@ -45,19 +63,19 @@ export function SkyWheel({ bodies, mySign, selected, onSelect, label }: Props) {
       {[46, 64, 81, 98, 115, 131, 147].map((r) => <circle key={r} className="orbit-line" r={r} />)}
       <circle r="5" fill="#4d8ef0" />
       <circle r="9" fill="none" stroke="#4d8ef0" strokeOpacity="0.4" />
-      {bodies.map((body) => {
-        const [x, y] = point(body.longitude, ORBIT[body.planet]);
-        const size = SIZE[body.planet];
-        return (
-          <g key={body.planet} className="body" style={{ transform: `translate(${x}px, ${y}px)` }}
-            onClick={onSelect && (() => onSelect(body.planet))}>
-            {selected === body.planet && <circle className="halo" r={size / 2 + 5} />}
-            <image href={`${BASE}visuals/planets/${body.planet}.webp`} x={-size / 2} y={-size / 2} width={size} height={size} />
-            <text className="label" y={size / 2 + 8}>{names.planetShort[body.planet]}{body.retrograde ? ' ℞' : ''}</text>
-            {onSelect && <circle className="hit" r="16" />}
-          </g>
-        );
-      })}
+      {placed.map(({ body, x, y, size }) => (
+        <g key={body.planet} {...group(body.planet, x, y)}>
+          {selected === body.planet && <circle className="halo" r={size / 2 + 5} />}
+          <image href={`${BASE}visuals/planets/${body.planet}.webp`} x={-size / 2} y={-size / 2} width={size} height={size} />
+          {onSelect && <circle className="hit" r="16" />}
+        </g>
+      ))}
+      {/* Names are drawn after every planet so none is hidden behind a neighbour. */}
+      {placed.map((p, i) => (
+        <g key={p.body.planet} {...group(p.body.planet, p.x, p.y)}>
+          <text className="label" {...nameSpots[i]}>{names.planetShort[p.body.planet]}{p.body.retrograde ? ' ℞' : ''}</text>
+        </g>
+      ))}
     </svg>
   );
 }

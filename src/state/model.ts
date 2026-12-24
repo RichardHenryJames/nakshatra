@@ -32,7 +32,11 @@ export interface Settings {
   /** Festival and update alerts by push (Android builds with Firebase). */
   announcements?: boolean;
   cloudAi: boolean;
+  /** The in-chat offer of AI answers was accepted or declined. */
+  aiChoice?: boolean;
   cloudBackup?: CloudBackup;
+  /** "auto" (or unset) follows the device's animation setting. */
+  motion?: 'auto' | 'on' | 'off';
   /** The cinematic opening plays in full the first time, then as chosen. */
   opening: 'full' | 'short' | 'off';
   /** Picked in Settings, so it plays even when the device asks for reduced motion. */
@@ -48,6 +52,8 @@ export interface ChatMessage {
   answer?: Answer;
   source?: 'builtin' | 'cloud';
   cloudFailed?: boolean;
+  /** The free AI answers were used up for the day. */
+  cloudLimit?: boolean;
   /** For replies: the question answered, so a late reply to a deleted chat is dropped. */
   replyTo?: string;
 }

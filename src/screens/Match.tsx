@@ -15,7 +15,7 @@ import { inviteLink, readInvite, type Invite } from '../platform/invite';
 import { shareOrigin, shareText } from '../platform/native';
 import type { Profile } from '../state/model';
 import { kundliOf, useActiveProfile, useI18n, useStore } from '../state/store';
-import { newProfile } from './Onboarding';
+import { newProfile } from '../state/profiles';
 
 /** Stands for the person who sent an invite link; they have no saved profile here. */
 const GUEST = 'invite';

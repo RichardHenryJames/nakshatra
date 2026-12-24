@@ -1,3 +1,12 @@
+/** The website calls /api on its own origin; the Android and desktop apps are cross-origin. */
+const ORIGINS = new Set((process.env.ALLOWED_ORIGINS ?? 'app://nakshatra,https://localhost').split(',').map((o) => o.trim()));
+
+export const corsHeaders = (origin) => ({
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  ...(origin && ORIGINS.has(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
+});
+
 /** Reads a request body as text, giving up (null) once it exceeds the limit. */
 export async function readCapped(stream, limit) {
   if (!stream) return '';

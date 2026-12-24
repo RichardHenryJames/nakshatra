@@ -51,6 +51,12 @@ export const formatDegree = (degree: number) => {
   return `${whole}°${String(Math.floor((degree - whole) * 60)).padStart(2, '0')}′`;
 };
 
+/** A calendar month as its own heading: "December 2026". */
+export function formatMonthName(date: string, lang: 'en' | 'hi'): string {
+  const [y, m] = date.split('-').map(Number);
+  return formatter(lang, 'UTC', { month: 'long', year: 'numeric' }).format(Date.UTC(y, m - 1, 15));
+}
+
 export function formatWeekday(date: string, lang: 'en' | 'hi'): string {
   const [y, m, d] = date.split('-').map(Number);
   return formatter(lang, 'UTC', { weekday: 'short' }).format(Date.UTC(y, m - 1, d, 12));

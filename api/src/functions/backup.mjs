@@ -1,10 +1,7 @@
 import { app } from '@azure/functions';
 import { MAX_BODY, createBackupService } from '../lib/backup.mjs';
 import { blobStore } from '../lib/blobStore.mjs';
-import { clientAddress, readCapped } from '../lib/request.mjs';
-
-// The website calls /api on its own origin; the Android and desktop apps are cross-origin.
-const ORIGINS = new Set((process.env.ALLOWED_ORIGINS ?? 'app://nakshatra,https://localhost').split(',').map((o) => o.trim()));
+import { clientAddress, corsHeaders, readCapped } from '../lib/request.mjs';
 
 let service;
 
@@ -13,12 +10,7 @@ app.http('backup', {
   authLevel: 'anonymous',
   route: 'backup/{id}',
   handler: async (request, context) => {
-    const origin = request.headers.get('origin');
-    const headers = {
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-      ...(origin && ORIGINS.has(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
-    };
+    const headers = corsHeaders(request.headers.get('origin'));
     if (request.method === 'OPTIONS') {
       return {
         status: 204,

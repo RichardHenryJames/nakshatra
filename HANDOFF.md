@@ -1,7 +1,7 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 24 December 2026 (version 1.1.1).
+decisions taken and what is still open. Last updated: 24 December 2026 (version 1.2.0).
 
 ## Goal (the owner's words, tidied)
 
@@ -13,32 +13,57 @@ decisions taken and what is still open. Last updated: 24 December 2026 (version 
   send it so it can be plugged in.
 - Hosted on Azure at minimum (ideally zero) cost; code in GitHub; Android notifications properly covered.
 - Updates should reach users automatically (no "Update" button).
+- Feel fast and fluid everywhere (computers without a graphics card too) without weakening the animations on phones
+  and GPU computers.
+- Ask should answer well using free AI (their own new keys, never another project's), know the person's birth details,
+  collect them in the chat from a new visitor, and answer only astrology (refuse things like "code for a prime number").
 
 ## Status
 
 | Item | State |
 |---|---|
-| Website | Live: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net |
+| Website | Live (1.2.0): https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.1.1.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: first screen in Hindi (1.1.0 also: onboarding, 60 reminders, card sharing, data kept after restart) |
-| Desktop | `release/Nakshatra-Setup-1.1.1.exe` (unsigned; no auto-update), launch-tested |
+| Android | `release/Nakshatra-1.2.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: first-visit chat to an answer, kundli PDF share, festival calendar (1.1.0 also: 60 reminders, card sharing, data kept after restart) |
+| Desktop | `release/Nakshatra-Setup-1.2.0.exe` (unsigned; no auto-update), launch-tested |
+| AI answers | Built and deployed; **off until the keys are added** (`GET /api/ask` says `ready:false`) |
 | Play Store | Not uploaded yet; `store/screenshots` still show the design before the redesign |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 108 unit tests (`npm test`) and 51 Playwright phone/desktop/layout/contrast/sharpness/backup/Electron tests
+Tests: 186 unit tests (`npm test`) and 59 Playwright phone/desktop/layout/contrast/sharpness/backup/Ask/Electron tests
 (`npm run test:e2e`) passed on 24 December 2026.
 
 ## What is built
 
-- Kundli (Lahiri, North/South, D9, dasha, yogas, Manglik, Kaal Sarp, Sade Sati, name letter), daily guidance with reasons,
-  Ask (on-device jyotish engine, EN/Hindi/Hinglish; optional cloud AI proxy, never run with a real model), 36-guna matching
-  with **invite links**, panchang, muhurat, live sky map, tarot, numerology, share cards, EN/HI, dark/light.
+- Kundli (Lahiri, North/South, D9, dasha, yogas, Manglik, Kaal Sarp, Sade Sati, name letter) with **PDF download**, daily
+  guidance with reasons, Ask (see below), 36-guna matching with **invite links**, panchang, **festival and vrat calendar**
+  (Ekadashi, Purnima, Amavasya, Pradosh, Chaturthi and festivals; checked against Drik Panchang 2026/2027), muhurat, live
+  sky map with **date and time search** (1900–2100), tarot, numerology, share cards, EN/HI, dark/light.
 - Optional end-to-end encrypted cloud backup (recovery code; Azure Functions + Blob Storage).
-- Android daily reminder (score + Rahu Kaal, 60 days ahead, survives reboot, tap opens Today), one-time prompt on Today,
-  warning when Android blocks notifications.
-- Cinematic opening: WebGL shaders when a GPU exists, otherwise a CSS-transform flight of pre-rendered art.
-- 10 public search pages × English/Hindi with live tools, `sitemap.xml`, `robots.txt`, Open Graph image, JSON-LD.
+- Android daily reminder (score + Rahu Kaal + the day's fast, 60 days ahead, survives reboot, tap opens Today), one-time
+  prompt on Today, warning when Android blocks notifications.
+- Cinematic opening: WebGL shaders when a GPU exists, otherwise a CSS-transform flight of pre-rendered art. Without a GPU
+  the app also uses a lighter background (no blur, no endless spins). Settings → Animations: Device / On / Off.
+- 11 public search pages × English/Hindi with live tools, `sitemap.xml`, `robots.txt`, Open Graph image, JSON-LD.
+
+## Ask and AI answers
+
+- On-device jyotish engine (EN/Hindi/Hinglish), always available and offline.
+- **AI answers** are opt-in (offered before the first question; Settings toggle). `api/` calls free models: Groq
+  (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`), then Cloudflare Workers AI. Gemini's free tier was rejected (it trains on
+  the data and bans personal data); Cerebras needs a card. The server builds the prompt from validated chart values:
+  birth date/time/place, age, chart, dasha, transits, topic — **never the name** (greetings and the "your nature" title are
+  also left out of chat history).
+- Guardrails: crisis and death questions and off-topic requests (code, homework, news) never reach the model or are
+  refused; code in a reply is discarded. 10/minute and 200/day per IP, 25/day per install, 1,000/day total; about 400
+  free answers a day, then on-device answers. Reported answers are kept 180 days in the `reports` container.
+- **First visit without a profile**: "Ask a question" opens a chat that collects name, birth date, time and place
+  (parses EN/Hindi/Hinglish, `src/oracle/details.ts`), then answers the question.
+- **Keys** (not yet added by the owner): `./infra/set-ai-keys.ps1` prompts for a Groq key and a Cloudflare account ID +
+  Workers AI token (both free, no card; keep billing off), tests them, saves them as app settings and sends one sample
+  question. Never put keys in chat or git. Until then the site shows no AI offer.
+- There is **no database**: profiles and chats stay on the device.
 
 ## Decisions and why
 
@@ -108,7 +133,7 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 | `src/platform` | Native bridges, notifications, updates, invites, sharing |
 | `src/seo` | Public search pages (content, renderer, build-time tables, widgets) |
 | `vite.config.ts` | Page generation, CSP, pre-paint theme script, service worker |
-| `android/`, `electron/`, `api/`, `server/`, `infra/` | Android, desktop, backup API, AI proxy, Azure |
+| `android/`, `electron/`, `api/`, `infra/` | Android, desktop, backup and AI API, Azure |
 | `store/` | Play listing, Console answers, graphics |
 
 ## Commands
@@ -118,11 +143,13 @@ npm install
 npm run dev                       # http://localhost:5173
 npm run typecheck; npm run lint; npm test
 npm run build; npm run test:e2e   # e2e uses the built app
-./infra/deploy.ps1                # website + backup API (az login first)
-# Apps with cloud backup and share links:
+./infra/deploy.ps1                # website + API (az login first)
+./infra/set-ai-keys.ps1           # once: free AI keys for Ask
+# Apps with cloud backup, AI answers and share links:
 $env:VITE_SITE_URL='https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net'
 $env:VITE_SYNC_ENDPOINT="$env:VITE_SITE_URL/api"
-npm run android:aab; npm run desktop:dist
+$env:VITE_AI_ENDPOINT="$env:VITE_SITE_URL/api"
+npm run desktop:dist; npm run android:aab
 node scripts/gradle.mjs assembleRelease   # signed APK
 ```
 
@@ -139,16 +166,19 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 - Azure's `trailingSlash` rewrites `.html` URLs, which the service worker then answers with the app: keep it unset.
 - Only one `vite preview` can run per project (pass `--bypass-lock`).
 - Capacitor push `register()` crashes without `google-services.json`; it is gated by the `__PUSH__` build flag.
+- `infra/main.bicep` must not declare the site's `config/appsettings`: it replaces every setting and would wipe the AI
+  keys on each deploy. `deploy.ps1` adds settings with `az staticwebapp appsettings set`, which merges.
+- The owner's PC has Windows animation effects off and no GPU, so test lite mode and reduced motion on it.
 - Android release builds are R8-shrunk: smoke-test the release APK after adding plugins. Its WebView is not debuggable,
   so drive it with `adb shell uiautomator dump` and `input tap`; set the emulator's animation scales to 0, because the
-  software-GPU emulator on this PC otherwise hangs.
+  software-GPU emulator on this PC otherwise hangs. Cold-boot it (`-no-snapshot`); a quick-boot snapshot hung.
 
 ## Open items
 
+- Add the AI keys (`./infra/set-ai-keys.ps1`), then check real answers in Hindi and English.
 - Contact email in `public/privacy.html`, then use that URL as the Play privacy policy.
 - Decide the name before the first Play upload; new personal Play accounts need a 12-tester, 14-day closed test.
 - Regenerate Play screenshots (`scripts/screenshots.mjs` predates the redesign).
-- Feature gap seen in competitors: festival and vrat calendar (Ekadashi, Purnima, Amavasya), a likely search need.
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
 - Test on a physical phone; sign the Windows installer; iOS not built.

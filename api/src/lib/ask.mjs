@@ -1,0 +1,91 @@
+// The Ask endpoint: safety, topic and rate checks, then the free model chain. Questions are never stored.
+import { randomUUID } from 'node:crypto';
+import { detectSafety, isOffTopic, looksLikeCode } from './guard.mjs';
+import { createModelChain, providerSteps } from './models.mjs';
+import { buildMessages, validContext } from './prompt.mjs';
+
+export const MAX_ASK_BODY = 24 * 1024;
+
+const reply = (status, body) => ({ status, body });
+
+function parse(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+const validAsk = (input) => typeof input?.question === 'string' && !!input.question.trim() && input.question.length <= 500
+  && ['en', 'hi'].includes(input.lang) && /^[\w-]{8,64}$/.test(input.device ?? '')
+  && Array.isArray(input.history) && input.history.length <= 6
+  && input.history.every((h) => ['user', 'assistant'].includes(h?.role) && typeof h.content === 'string' && h.content.length <= 1500)
+  && validContext(input.context);
+
+const plain = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/^#+\s*/gm, '').trim();
+
+/** @param reports where reported answers are kept (blobStore-like), if configured. */
+export function createAskService({ env, fetchImpl, now = Date.now, log = console, reports }) {
+  const steps = providerSteps(env);
+  const complete = createModelChain(steps, { fetchImpl, now, log });
+  // Best effort per instance. Free provider quotas are the hard ceiling; no paid key means no bill.
+  const limits = {
+    minute: Number(env.AI_PER_MINUTE ?? 10), device: Number(env.AI_DEVICE_DAILY ?? 25),
+    client: Number(env.AI_IP_DAILY ?? 200), all: Number(env.AI_DAILY_CAP ?? 1000), report: 10,
+  };
+  const recent = new Map();
+  const daily = { day: '', counts: new Map() };
+
+  const tooFast = (client) => {
+    const time = now();
+    const hits = (recent.get(client) ?? []).filter((t) => time - t < 60_000);
+    const over = hits.length >= limits.minute;
+    if (!over) hits.push(time);
+    recent.set(client, hits);
+    if (recent.size > 10_000) recent.clear();
+    return over;
+  };
+
+  /** Counts a use against every [key, maximum] pair unless one is already full. */
+  const use = (...pairs) => {
+    const day = new Date(now()).toISOString().slice(0, 10);
+    if (daily.day !== day) Object.assign(daily, { day, counts: new Map() });
+    if (pairs.some(([key, max]) => (daily.counts.get(key) ?? 0) >= max)) return false;
+    for (const [key] of pairs) daily.counts.set(key, (daily.counts.get(key) ?? 0) + 1);
+    return true;
+  };
+
+  return {
+    ready: () => steps.length > 0,
+
+    async ask({ text, client = 'unknown' }) {
+      if (text === null) return reply(413, { error: 'Too large' });
+      if (tooFast(client)) return reply(429, { error: 'Too many requests' });
+      const input = parse(text);
+      if (!validAsk(input)) return reply(400, { error: 'Invalid request' });
+      const safety = detectSafety(input.question);
+      if (safety) return reply(200, { safety });
+      if (isOffTopic(input.question)) return reply(200, { offTopic: true });
+      if (!steps.length) return reply(503, { error: 'AI is not configured' });
+      // Only questions that reach a model count.
+      if (!use(['all', limits.all], [`ip ${client}`, limits.client], [`device ${input.device}`, limits.device])) {
+        return reply(429, { error: 'Daily limit reached' });
+      }
+      const answer = await complete(buildMessages(input));
+      if (!answer) return reply(502, { error: 'AI is busy' });
+      if (/^\W*OFF_TOPIC\b/.test(answer.text) || looksLikeCode(answer.text)) return reply(200, { offTopic: true });
+      return reply(200, { answer: plain(answer.text), model: answer.model });
+    },
+
+    async report({ text, client = 'unknown' }) {
+      const input = parse(text ?? '');
+      if (typeof input?.question !== 'string' || typeof input.answer !== 'string') return reply(400, { error: 'Invalid request' });
+      if (!use([`report ${client}`, limits.report])) return reply(429, { error: 'Too many reports' });
+      const updatedAt = new Date(now()).toISOString();
+      const record = { version: 1, updatedAt, question: input.question.slice(0, 500), answer: input.answer.slice(0, 4000) };
+      if (reports) await reports.write(`${updatedAt.slice(0, 10)}-${randomUUID()}`, record, null);
+      else log.warn('AI report dropped: no storage is configured');
+      return reply(204);
+    },
+  };
+}

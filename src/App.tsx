@@ -7,6 +7,7 @@ import { PrivacySummary } from './components/PrivacySummary';
 import { Starfield } from './components/Starfield';
 import { Intro } from './intro/Intro';
 import { openingHome, openingMode, REPLAY_EVENT } from './intro/opening';
+import { applyMotion } from './platform/motion';
 import { isNative, initBackButton, onReminderOpened, setSystemBars } from './platform/native';
 import { enablePush, onPushOpened } from './platform/push';
 import { syncReminders } from './platform/reminders';
@@ -20,6 +21,7 @@ import { currentPlaceOf, useActiveProfile, useI18n, useStore } from './state/sto
 const load = {
   About: () => import('./screens/About'),
   Ask: () => import('./screens/Ask'),
+  Calendar: () => import('./screens/Calendar'),
   Kundli: () => import('./screens/Kundli'),
   Match: () => import('./screens/Match'),
   More: () => import('./screens/More'),
@@ -33,6 +35,7 @@ const load = {
 };
 const About = lazy(() => load.About().then((m) => ({ default: m.About })));
 const Ask = lazy(() => load.Ask().then((m) => ({ default: m.Ask })));
+const Calendar = lazy(() => load.Calendar().then((m) => ({ default: m.Calendar })));
 const Kundli = lazy(() => load.Kundli().then((m) => ({ default: m.Kundli })));
 const Match = lazy(() => load.Match().then((m) => ({ default: m.Match })));
 const More = lazy(() => load.More().then((m) => ({ default: m.More })));
@@ -77,10 +80,12 @@ function ScrollToTop() {
 function useAppEffects() {
   const { data } = useStore();
   const { t } = useI18n();
-  const { theme, lang, reminder } = data.settings;
+  const { theme, lang, reminder, motion } = data.settings;
   const profile = useActiveProfile();
   const place = profile && currentPlaceOf(data, profile);
   useAutoBackup();
+
+  useEffect(() => applyMotion(motion), [motion]);
 
   useEffect(() => {
     // Read before the first paint of the next load (see vite.config.ts).
@@ -168,6 +173,7 @@ function Screens() {
         <Route path="/tarot" element={<Tarot key={profile.id} profile={profile} />} />
         <Route path="/numerology" element={<Numerology key={profile.id} profile={profile} />} />
         <Route path="/panchang" element={<Panchang profile={profile} />} />
+        <Route path="/calendar" element={<Calendar profile={profile} />} />
         <Route path="/muhurat" element={<Muhurat profile={profile} />} />
         <Route path="/profiles" element={<Profiles />} />
         <Route path="/settings" element={<Settings />} />
@@ -185,7 +191,7 @@ function Tour() {
   const [privacy, setPrivacy] = useState(false);
   return (
     <>
-      <Landing startLabel={t.landing.open} onStart={() => navigate('/')} onPrivacy={() => setPrivacy(true)} />
+      <Landing startLabel={t.landing.open} onStart={() => navigate('/')} onAsk={() => navigate('/ask')} onPrivacy={() => setPrivacy(true)} />
       <Dialog open={privacy} onClose={() => setPrivacy(false)} title={t.about.privacyTitle}>
         <PrivacySummary />
       </Dialog>
