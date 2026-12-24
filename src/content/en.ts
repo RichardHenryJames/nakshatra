@@ -59,7 +59,7 @@ export const contentEn = {
   dayMoon: [
     { title: 'A day about you', text: 'The Moon is in your birth sign, so things feel personal. Good for self-care and for starting something that matters to you.' },
     { title: 'Mind your words and wallet', text: 'Money and family take focus. Speak gently and check expenses before you commit.' },
-    { title: 'Courage wins today', text: 'A strong day for effort, short trips and speaking up. Start the task you have been putting off.' },
+    { title: 'Courage wins', text: 'A strong day for effort, short trips and speaking up. Start the task you have been putting off.' },
     { title: 'Keep it simple at home', text: 'Emotions run higher around home. Keep plans light and avoid big decisions made in a mood.' },
     { title: 'Think before you leap', text: 'Creativity flows but judgement can wobble. Enjoy people you love and double-check risky choices.' },
     { title: 'Clear the backlog', text: 'You can overcome obstacles and finish pending work. Great for health routines and clearing dues.' },

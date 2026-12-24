@@ -69,16 +69,20 @@ export async function renderDayCard(card: DayCard): Promise<Blob> {
     c.fillStyle = fade;
     c.fillRect(0, HEIGHT - height, WIDTH, height * 0.56);
   }
+  // Scattered with a seeded generator: evenly stepped positions drew visible dotted lines.
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 220; i++) {
-    const x = (i * 613.7) % WIDTH, y = (i * 271.3) % (HEIGHT * 0.62);
-    c.fillStyle = `rgba(220,226,255,${0.2 + ((i * 37) % 60) / 100})`;
+    const x = random() * WIDTH, y = random() * HEIGHT * 0.62;
+    c.fillStyle = `rgba(220,226,255,${0.2 + random() * 0.6})`;
     c.fillRect(x, y, i % 9 === 0 ? 3 : 2, i % 9 === 0 ? 3 : 2);
   }
 
   c.textAlign = 'center';
   c.fillStyle = '#ebc57a';
   c.font = `500 34px ${DISPLAY}`;
-  c.fillText(card.brand.toUpperCase().split('').join(' '), WIDTH / 2, 96);
+  // Spacing out Devanagari tears letters from their vowel signs, so only Latin brands are tracked.
+  c.fillText(/[\u0900-\u097F]/.test(card.brand) ? card.brand : card.brand.toUpperCase().split('').join(' '), WIDTH / 2, 96);
   c.fillStyle = '#a9aecb';
   c.font = `400 30px ${DISPLAY}`;
   c.fillText(card.date, WIDTH / 2, 148);
@@ -139,7 +143,10 @@ export async function renderDayCard(card: DayCard): Promise<Blob> {
     c.fillText(wrap(c, label, width - 24, 1)[0], x + width / 2, y + 44);
     c.fillStyle = '#ffffff';
     c.font = `600 30px ${DISPLAY}`;
-    c.fillText(wrap(c, value, width - 20, 1)[0], x + width / 2, y + 88);
+    // Time ranges are long, especially in Hindi: shrink rather than cut them off.
+    const size = Math.floor(30 * Math.min(1, (width - 20) / c.measureText(value).width));
+    c.font = `600 ${size}px ${DISPLAY}`;
+    c.fillText(value, x + width / 2, y + 88);
   });
 
   c.fillStyle = 'rgba(255,255,255,0.86)';

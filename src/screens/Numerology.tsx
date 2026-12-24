@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react';
-import { numerology } from '../astro/numerology';
+import { numerology, reduceNumber } from '../astro/numerology';
 import { zonedDate } from '../astro/time';
 import { Art } from '../components/Art';
 import { Page } from '../components/Page';
@@ -16,14 +16,18 @@ export function Numerology({ profile }: { profile: Profile }) {
   const year = Number(zonedDate(useNow(), place.tz).slice(0, 4));
   const n = numerology(profile.name, profile.date, year);
 
-  const number = (label: string, value: number) => (
-    <section className="card number-card">
-      <p className="eyebrow">{label}</p>
-      <p className="numeral-big">{value}</p>
-      <h2>{mystic.numbers[value].title}</h2>
-      <p className="muted">{mystic.numbers[value].text}</p>
-    </section>
-  );
+  // Indian ank jyotish reduces mulank, bhagyank and namank to 1–9; Western numerology keeps 11, 22 and 33.
+  const number = (label: string, value: number) => {
+    const shown = lang === 'hi' ? reduceNumber(value, false) : value;
+    return (
+      <section className="card number-card">
+        <p className="eyebrow">{label}</p>
+        <p className="numeral-big">{shown}</p>
+        <h2>{mystic.numbers[shown].title}</h2>
+        <p className="muted">{mystic.numbers[shown].text}</p>
+      </section>
+    );
+  };
 
   return (
     <Page title={t.numerology.title} subtitle={t.numerology.subtitle}>

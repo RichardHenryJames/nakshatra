@@ -24,6 +24,7 @@ export const uiEn = {
     detailsHint: 'These stay on your device and are used to calculate your kundli.',
     consent: 'By continuing you agree that astrology is for guidance and reflection, and accept our',
     privacyLink: 'privacy policy',
+    consentEnd: '.',
     invited: (name: string) => `${name} wants to check your kundli match. Add your birth details to see it.`,
   },
   form: {

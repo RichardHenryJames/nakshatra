@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hindiClock } from '../../src/i18n/format';
 import { REMINDER_DAYS, buildReminders } from '../../src/platform/reminders';
 import { defaultData, losesData, parseData, type Profile } from '../../src/state/model';
 import { reducer } from '../../src/state/store';
@@ -43,5 +44,13 @@ describe('daily reminders', () => {
     expect(reminders[0].body).toMatch(/· Rahu Kaal: .+–.+/);
     expect(reminders[0].details).toContain('Rahu Kaal');
     expect(await buildReminders(profile, { lang: 'en', reminder: { enabled: false, time: '07:30' } }, place, now)).toEqual([]);
+  });
+
+  it('write Hindi times with the part of the day, not am/pm', async () => {
+    const now = Date.parse('2026-12-23T12:00:00Z');
+    const [first] = await buildReminders(profile, { lang: 'hi', reminder: { enabled: true, time: '07:30' } }, place, now);
+    expect(first.body).toMatch(/राहुकाल: (सुबह|दोपहर|शाम)\s\d{1,2}:\d\d–(सुबह|दोपहर|शाम)\s\d{1,2}:\d\d/);
+    expect([hindiClock(0, 5), hindiClock(4, 0), hindiClock(12, 0), hindiClock(20, 0)].map((s) => s.replace('\u00a0', ' ')))
+      .toEqual(['रात 12:05', 'सुबह 4:00', 'दोपहर 12:00', 'रात 8:00']);
   });
 });

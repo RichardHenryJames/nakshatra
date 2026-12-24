@@ -95,7 +95,7 @@ export function Onboarding() {
         )}
         <p className="consent">
           {t.onboarding.consent}{' '}
-          <button type="button" className="link-btn" onClick={() => setPrivacy(true)}>{t.onboarding.privacyLink}</button>.
+          <button type="button" className="link-btn" onClick={() => setPrivacy(true)}>{t.onboarding.privacyLink}</button>{t.onboarding.consentEnd}
         </p>
       </div>
       <Horizon className="hero-earth" eager />

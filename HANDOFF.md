@@ -1,7 +1,7 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 24 December 2026 (version 1.1.0).
+decisions taken and what is still open. Last updated: 24 December 2026 (version 1.1.1).
 
 ## Goal (the owner's words, tidied)
 
@@ -20,13 +20,13 @@ decisions taken and what is still open. Last updated: 24 December 2026 (version 
 |---|---|
 | Website | Live: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.1.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: onboarding, 60 reminders, card sharing, data kept after restart |
-| Desktop | `release/Nakshatra-Setup-1.1.0.exe` (unsigned; no auto-update), launch-tested |
+| Android | `release/Nakshatra-1.1.1.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: first screen in Hindi (1.1.0 also: onboarding, 60 reminders, card sharing, data kept after restart) |
+| Desktop | `release/Nakshatra-Setup-1.1.1.exe` (unsigned; no auto-update), launch-tested |
 | Play Store | Not uploaded yet; `store/screenshots` still show the design before the redesign |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 106 unit tests (`npm test`) and 51 Playwright phone/desktop/layout/contrast/sharpness/backup/Electron tests
+Tests: 108 unit tests (`npm test`) and 51 Playwright phone/desktop/layout/contrast/sharpness/backup/Electron tests
 (`npm run test:e2e`) passed on 24 December 2026.
 
 ## What is built
@@ -48,6 +48,18 @@ Tests: 106 unit tests (`npm test`) and 51 Playwright phone/desktop/layout/contra
   with nothing typed (`src/platform/updates.ts`). Android updates come through Google Play.
 - **Search pages are static HTML** (hash routes cannot be indexed); excluded from the service worker.
 - **Package id** `app.nakshatra.jyotish` cannot change after the first Play upload.
+
+## How Hindi is written (owner rejected translated-sounding Hindi, December 2026)
+
+- Write it natively, the way Hindi astrology sites and apps do (Navbharat Times, Aaj Tak, AstroSage, Drik Panchang),
+  never word for word from English. Everyday words: सेव, शेयर, टैप, प्राइवेसी पॉलिसी, रजिस्ट्रेशन.
+- Astrology terms: राहुकाल, साढ़ेसाती, ढैय्या, नवमांश, गोचर, फलादेश, परिहार; numerology uses मूलांक (birth date),
+  भाग्यांक (full date) and नामांक, shown as 1–9.
+- Times say सुबह/दोपहर/शाम/रात (`formatTime`, `formatClock`), not am/pm; months are spelled out; sentences end with "।".
+- Never letter-space Devanagari: it tears letters apart (a CSS rule in `app.css` enforces this; canvas text too).
+- The built-in astrologer speaks in the feminine ("बताऊँगी"). Every suggested question must be understood by
+  `src/oracle/intent.ts` (a unit test checks this).
+- After changing Hindi, look at the screens: tests check layout, not how it reads.
 
 ## Search intent (researched December 2026)
 
@@ -132,5 +144,5 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 - Regenerate Play screenshots (`scripts/screenshots.mjs` predates the redesign).
 - Feature gap seen in competitors: festival and vrat calendar (Ekadashi, Purnima, Amavasya), a likely search need.
 - Back up `keystore/` and `keystore.properties` outside this computer.
-- Review Hindi and interpretation text with a native speaker and a practising jyotishi.
+- Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
 - Test on a physical phone; sign the Windows installer; iOS not built.

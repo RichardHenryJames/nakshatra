@@ -134,7 +134,7 @@ export function Intro({ mode, home, tagline, skipLabel, onArrive, onDone }: Prop
     <div className={`intro intro-${mode}${flying ? ' intro-flying' : ''}${leaving ? ' intro-leaving' : ''}`}>
       {lite ? <LiteFlight mode={mode} onReady={takeOff} /> : <canvas ref={canvas} aria-hidden />}
       <div className="intro-title" aria-hidden>
-        <span>Nakshatra</span>
+        <span lang="en">Nakshatra</span>
         <small>{tagline}</small>
       </div>
       <button ref={skip} type="button" className="intro-skip" onClick={leave}>{skipLabel}</button>

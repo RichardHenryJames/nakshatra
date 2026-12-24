@@ -185,7 +185,9 @@ function lifeAnswer(env: Env, topic: LifeTopic, timing: boolean): Answer {
   if (lord.combust) why.push(t.combust(planetName(lord.planet)));
   const occupants = PLANETS.filter((p) => kundli.planets[p].house === primary);
   if (occupants.length) {
-    why.push(t.occupants(occupants.map(planetName).join(', '), ord(primary), occupants.map((p) => content.qualities[p]).join(', ')));
+    // Hindi reads "बुध और शुक्र", not a comma list; "तथा" keeps each planet's qualities apart.
+    const planetList = lang === 'hi' ? new Intl.ListFormat('hi').format(occupants.map(planetName)) : occupants.map(planetName).join(', ');
+    why.push(t.occupants(planetList, ord(primary), occupants.map((p) => content.qualities[p]).join(lang === 'hi' ? ' तथा ' : ', ')));
   }
   if (aspects(kundli.planets.jupiter.sign, sign, JUPITER_ASPECTS)) why.push(t.jupiterBlesses(ord(primary)));
   if (aspects(kundli.planets.saturn.sign, sign, SATURN_ASPECTS)) why.push(t.saturnAsks(ord(primary)));
@@ -266,7 +268,7 @@ function dashaAnswer(env: Env): Answer {
   const date = (utc: number) => formatDate(utc, lang, place.tz);
   const levels = [current.maha, current.antar, current.pratyantar].map((period, i) =>
     t.dashaNow(t.levels[i], names.planets[period.lord], date(period.start), date(period.end)));
-  const paragraphs = [...levels, `${names.planets[current.antar.lord]}: ${content.dashaTheme[current.antar.lord]}.`];
+  const paragraphs = [...levels, `${names.planets[current.antar.lord]}: ${content.dashaTheme[current.antar.lord]}${lang === 'hi' ? '।' : '.'}`];
   const next = dashas.flatMap((m) => m.antardashas).find((a) => a.start >= current.antar.end - 1000);
   if (next) paragraphs.push(t.dashaNext(names.planets[next.lord], date(next.start)));
   if (kundli.useMoonChart) paragraphs.push(t.notes.unknownDates);

@@ -12,7 +12,7 @@ import { KundliChart, type ChartPlanet } from '../components/KundliChart';
 import { Page } from '../components/Page';
 import { PlanetArt } from '../components/Art';
 import { Segmented } from '../components/Segmented';
-import { formatDate, formatDegree, formatMonth, placeName } from '../i18n/format';
+import { formatClock, formatDate, formatDegree, formatMonth, placeName } from '../i18n/format';
 import type { Profile } from '../state/model';
 import { kundliOf, useI18n, useStore } from '../state/store';
 import { useNow } from '../state/useNow';
@@ -237,7 +237,7 @@ export function Kundli({ profile }: { profile: Profile }) {
   const tab: Tab = requested === 'planets' || requested === 'dasha' || requested === 'insights' ? requested : 'chart';
   const kundli = kundliOf(profile);
   const born = [
-    formatDate(kundli.utc, lang, profile.place.tz), profile.timeAccuracy !== 'unknown' && profile.time,
+    formatDate(kundli.utc, lang, profile.place.tz), profile.timeAccuracy !== 'unknown' && formatClock(profile.time, lang),
     placeName(profile.place, lang),
   ].filter(Boolean).join(' · ');
 

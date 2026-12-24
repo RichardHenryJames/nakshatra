@@ -8,9 +8,9 @@ export const SEO_PAGES = [
   { slug: 'rashifal-today', featured: true, label: { en: 'Rashifal', hi: 'राशिफल' } },
   { slug: 'shubh-muhurat-2027', featured: true, label: { en: 'Muhurat 2027', hi: 'मुहूर्त 2027' } },
   { slug: 'rashifal-2027', featured: false, label: { en: 'Horoscope 2027', hi: 'राशिफल 2027' } },
-  { slug: 'rahu-kaal-today', featured: false, label: { en: 'Rahu Kaal', hi: 'राहु काल' } },
+  { slug: 'rahu-kaal-today', featured: false, label: { en: 'Rahu Kaal', hi: 'राहुकाल' } },
   { slug: 'nakshatra-baby-names', featured: false, label: { en: 'Baby names by nakshatra', hi: 'नक्षत्र से नाम' } },
-  { slug: 'sade-sati', featured: false, label: { en: 'Sade Sati', hi: 'साढ़े साती' } },
+  { slug: 'sade-sati', featured: false, label: { en: 'Sade Sati', hi: 'साढ़ेसाती' } },
   { slug: 'manglik-dosha', featured: false, label: { en: 'Manglik Dosha', hi: 'मांगलिक दोष' } },
 ] as const;
 

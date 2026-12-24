@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
         <h1>Something went wrong</h1>
         <p>कुछ गड़बड़ हो गई।</p>
         <button type="button" className="btn btn-primary" onClick={() => { location.hash = '#/'; location.reload(); }}>
-          Reload · फिर खोलें
+          Reload · दोबारा खोलें
         </button>
       </div>
     );

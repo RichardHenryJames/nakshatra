@@ -3,9 +3,12 @@ import { computeKundli, type BirthDetails } from '../../src/astro/chart';
 import { YEAR_MS } from '../../src/astro/dasha';
 import { forecast } from '../../src/astro/transits';
 import { contentEn } from '../../src/content/en';
+import { uiEn } from '../../src/i18n/en';
+import { uiHi } from '../../src/i18n/hi';
 import { answerQuestion, timingWindows, type OracleContext } from '../../src/oracle/engine';
 import { taraNote } from '../../src/oracle/factors';
 import { detectSafety, detectTopic, isTimingQuestion } from '../../src/oracle/intent';
+import { oracleEn, oracleHi } from '../../src/oracle/text';
 import { cloudHistory } from '../../src/screens/sendQuestion';
 
 const DELHI = { name: 'Delhi', country: 'India', lat: 28.652, lon: 77.231, tz: 'Asia/Kolkata' };
@@ -58,6 +61,16 @@ describe('intent detection', () => {
 });
 
 describe('built-in jyotish', () => {
+  it('understands every question it suggests, in both languages', () => {
+    const questions = [oracleEn, oracleHi].flatMap((o) => Object.values(o.suggestions).flat())
+      .concat(uiEn.today.suggested, uiHi.today.suggested);
+    for (const q of questions) {
+      const topic = detectTopic(q) ?? (isTimingQuestion(q) ? 'timing' : null);
+      expect(topic, q).not.toBeNull();
+      expect(topic, q).not.toBe('general');
+    }
+  });
+
   it('explains a timed marriage answer with reasons and windows', () => {
     const answer = answerQuestion('When will I get married?', context());
     expect(answer.topic).toBe('marriage');

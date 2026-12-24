@@ -75,6 +75,7 @@ export function renderPage(slug: Slug, lang: PageLang, { site, script, font, now
   const other: PageLang = lang === 'en' ? 'hi' : 'en';
   const start = `/?start#/${page.route}`;
   const e = escapeHtml;
+  const brand = lang === 'hi' ? 'नक्षत्र' : 'Nakshatra';
 
   const sections = text.sections.map((s) => `<h2>${e(s.h)}</h2>${s.p ? `<p>${e(s.p)}</p>` : ''}${
     s.list ? `<ul>${s.list.map((item) => `<li>${e(item)}</li>`).join('')}</ul>` : ''}`).join('');
@@ -112,7 +113,7 @@ ${jsonLd({
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Nakshatra', item: `${site}/` },
+          { '@type': 'ListItem', position: 1, name: brand, item: `${site}/` },
           { '@type': 'ListItem', position: 2, name: text.h1, item: url },
         ],
       },
@@ -126,7 +127,7 @@ ${jsonLd({
 </head>
 <body>
 <header>
-<a class="brand" href="/"><img src="/icons/logo.svg" alt="" width="32" height="32">Nakshatra</a>
+<a class="brand" href="/"><img src="/icons/logo.svg" alt="" width="32" height="32">${brand}</a>
 <div class="tools"><a href="/${pagePath(slug, other)}" lang="${other}" hreflang="${HREFLANG[other]}">${e(chrome.other)}</a><a href="/?start#/">${e(chrome.open)}</a></div>
 </header>
 <main>

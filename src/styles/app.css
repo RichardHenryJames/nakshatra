@@ -86,6 +86,9 @@ h1, h2, h3, h4, .brand, .big, .display {
   letter-spacing: -0.01em;
 }
 :root:lang(hi) :is(h1, h2, h3, h4, .display) { letter-spacing: 0; line-height: 1.4; }
+/* Letter spacing splits Devanagari letters apart, so Hindi text never gets it (not even mid-animation). */
+:root:lang(hi) :lang(hi) { letter-spacing: 0 !important; }
+:root:lang(hi) .wordmark { text-indent: 0; }
 h1 { font-size: clamp(1.55rem, 4.6vw, 2.35rem); font-weight: 600; margin: 0; overflow-wrap: anywhere; }
 h2 { font-size: 1.1rem; font-weight: 600; margin: 0 0 12px; }
 h3 { font-size: 1.02rem; margin: 16px 0 6px; }

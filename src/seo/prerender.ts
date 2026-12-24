@@ -7,6 +7,7 @@ import { saturnStatus } from '../astro/transits';
 import { contentEn } from '../content/en';
 import { contentHi } from '../content/hi';
 import { namesEn, namesHi } from '../content/names';
+import { formatTime } from '../i18n/format';
 import { TRANSIT_TEXT, type Block } from './content';
 import { escapeHtml, panel, table } from './html';
 import type { PageLang } from './links';
@@ -19,7 +20,10 @@ const locale = (lang: PageLang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
 const namesFor = (lang: PageLang) => (lang === 'hi' ? namesHi : namesEn);
 const day = (utc: number, lang: PageLang, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale(lang), { timeZone: DELHI.tz, ...options }).format(utc);
-const clock = (utc: number, lang: PageLang) => day(utc, lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const clock = (utc: number, lang: PageLang) => (lang === 'hi'
+  ? formatTime(utc, lang, DELHI.tz) : day(utc, lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+// Hindi short months carry a '॰', so Hindi tables spell them out.
+const shortMonth = (lang: PageLang) => (lang === 'hi' ? 'long' : 'short');
 const rashiTitle = (sign: number, lang: PageLang) =>
   lang === 'hi' ? `${namesHi.rashis[sign]} राशि` : `${namesEn.rashis[sign]} (${namesEn.signs[sign]})`;
 
@@ -29,7 +33,7 @@ function kootas(lang: PageLang): string {
     .map((k) => [content.kootas[k].name, content.kootas[k].meaning, String(KOOTA_POINTS[k])]);
   rows.push(lang === 'hi' ? ['कुल', '', '36'] : ['Total', '', '36']);
   return panel(lang === 'hi' ? 'अष्टकूट (36 गुण)' : 'The eight kootas (36 gunas)',
-    table(lang === 'hi' ? ['कूट', 'क्या देखता है', 'अंक'] : ['Koota', 'What it looks at', 'Points'], rows));
+    table(lang === 'hi' ? ['कूट', 'किससे जुड़ा है', 'गुण'] : ['Koota', 'What it looks at', 'Points'], rows));
 }
 
 function syllables(lang: PageLang): string {
@@ -44,19 +48,19 @@ function sadesatiTable(lang: PageLang, now: number): string {
   const rows = Array.from({ length: 12 }, (_, sign) => {
     const { sadeSati, active } = saturnStatus(sign, now);
     const dates = sadeSati
-      ? `${day(sadeSati.start, lang, { month: 'short', year: 'numeric' })} – ${day(sadeSati.end, lang, { month: 'short', year: 'numeric' })}`
+      ? `${day(sadeSati.start, lang, { month: shortMonth(lang), year: 'numeric' })} – ${day(sadeSati.end, lang, { month: shortMonth(lang), year: 'numeric' })}`
       : '—';
     const state = active ? (lang === 'hi' ? 'अभी चल रही है' : 'Running now') : (lang === 'hi' ? 'अगली' : 'Next');
     return [rashiTitle(sign, lang), state, dates];
   });
-  return panel(lang === 'hi' ? 'सभी राशियों की साढ़े साती तारीखें' : 'Sade Sati dates for every rashi',
+  return panel(lang === 'hi' ? 'सभी राशियों की साढ़ेसाती की तारीखें' : 'Sade Sati dates for every rashi',
     table(lang === 'hi' ? ['राशि', 'स्थिति', 'अवधि'] : ['Rashi', 'Status', 'Period'], rows));
 }
 
 const ACTIVITIES: [Activity, string, string][] = [
   ['marriage', 'Vivah (marriage) muhurat 2027', 'विवाह मुहूर्त 2027'],
-  ['vehicle', 'Vehicle purchase muhurat 2027', 'वाहन ख़रीद मुहूर्त 2027'],
-  ['property', 'Property purchase muhurat 2027', 'संपत्ति ख़रीद मुहूर्त 2027'],
+  ['vehicle', 'Vehicle purchase muhurat 2027', 'वाहन खरीद मुहूर्त 2027'],
+  ['property', 'Property purchase muhurat 2027', 'प्रॉपर्टी खरीद मुहूर्त 2027'],
   ['business', 'New business muhurat 2027', 'व्यापार आरंभ मुहूर्त 2027'],
 ];
 
@@ -95,8 +99,8 @@ function transitSegments(planet: 'saturn' | 'jupiter' | 'rahu') {
 function yearly(lang: PageLang): string {
   const names = namesFor(lang);
   const planets = (['saturn', 'jupiter', 'rahu'] as const).map((planet) => ({ planet, segments: transitSegments(planet) }));
-  const short = (utc: number) => day(utc, lang, { day: 'numeric', month: 'short' });
-  const house = (n: number) => (lang === 'hi' ? `${n}वाँ भाव` : `house ${n}`);
+  const short = (utc: number) => day(utc, lang, { day: 'numeric', month: shortMonth(lang) });
+  const house = (n: number) => (lang === 'hi' ? `${contentHi.ordinals[n - 1]} भाव` : `house ${n}`);
   const index = Array.from({ length: 12 }, (_, sign) => `<a href="#rashi-${sign + 1}">${escapeHtml(names.rashis[sign])}</a>`).join(' · ');
 
   const rashis = Array.from({ length: 12 }, (_, sign) => {
@@ -108,7 +112,7 @@ function yearly(lang: PageLang): string {
       else sadeSati.push({ from: s.from, to: s.to });
     }
     const note = sadeSati.length
-      ? `<p><strong>${lang === 'hi' ? 'साढ़े साती:' : 'Sade Sati:'}</strong> ${sadeSati.map((s) => `${short(s.from)} – ${short(s.to)}`).join(', ')}</p>`
+      ? `<p><strong>${lang === 'hi' ? 'साढ़ेसाती:' : 'Sade Sati:'}</strong> ${sadeSati.map((s) => `${short(s.from)} – ${short(s.to)}`).join(', ')}</p>`
       : '';
     const body = planets.map(({ planet, segments }) => `<h3>${escapeHtml(names.planets[planet])}</h3><ul>${segments.map((s) => {
       const n = houseFrom(s.sign, sign);

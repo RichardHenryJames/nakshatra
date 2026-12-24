@@ -16,12 +16,12 @@ export function taraNote(day: DayForecast, content: Content): string {
 export function describeFactor(factor: Factor, names: Names, content: Content, lang: 'en' | 'hi', day: number): string {
   const ord = (house: number) => content.ordinals[house - 1];
   if (lang === 'hi') {
-    const mood = factor.impact > 0 ? 'अनुकूल' : factor.impact < 0 ? 'सावधानी' : 'सामान्य';
+    const mood = factor.impact > 0 ? 'शुभ' : factor.impact < 0 ? 'सावधानी' : 'सामान्य';
     switch (factor.kind) {
-      case 'moonHouse': return `चंद्र आपकी जन्म राशि से ${ord(factor.house)} भाव में: ${mood}`;
+      case 'moonHouse': return `चंद्रमा आपकी राशि से ${ord(factor.house)} भाव में: ${mood}`;
       case 'tara': return `तारा बल: ${content.tara[factor.tara].name} तारा, ${mood}`;
-      case 'dayLord': return `${names.weekdays[day]} के स्वामी ${names.planets[factor.planet]} आपके चंद्र राशि स्वामी के लिए ${factor.impact > 0 ? 'मित्र' : factor.impact < 0 ? 'शत्रु' : 'सम'}`;
-      case 'gochar': return `${names.planets[factor.planet]} चंद्र से ${ord(factor.house)} भाव में गोचर: ${mood}`;
+      case 'dayLord': return `${names.weekdays[day]} के स्वामी ${names.planets[factor.planet]}, आपके राशि स्वामी के ${factor.impact > 0 ? 'मित्र' : factor.impact < 0 ? 'शत्रु' : 'सम'} ग्रह हैं`;
+      case 'gochar': return `${names.planets[factor.planet]} का चंद्र से ${ord(factor.house)} भाव में गोचर: ${mood}`;
     }
   }
   const mood = factor.impact > 0 ? 'supportive' : factor.impact < 0 ? 'sensitive' : 'neutral';

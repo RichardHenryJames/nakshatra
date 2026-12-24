@@ -57,9 +57,9 @@ export function detectSafety(text: string): Safety {
 const PATTERNS: [Topic, RegExp[]][] = [
   ['manglik', [/\bmanglik\b|\bmang(a)?l dosh|\bkuja dosh/i, /मांगलिक|मंगल दोष/]],
   ['kaalsarp', [/\bka+l ?sarp/i, /कालसर्प|काल सर्प/]],
-  ['sadesati', [/\bsade ?sati\b|\bsadhesati\b|\bshani\b|\bsaturn\b|\bdhaiya\b/i, /साढ़े ?साती|साढे ?साती|शनि|ढैया/]],
+  ['sadesati', [/\bsade ?sati\b|\bsadhesati\b|\bshani\b|\bsaturn\b|\bdhaiya\b/i, /साढ़े ?साती|साढे ?साती|शनि|ढैय्?या/]],
   ['lucky', [/\blucky\b|\bcolou?r\b|\blucky number\b/i, /रंग|लकी|शुभ अंक|भाग्यशाली/]],
-  ['remedy', [/\bremed|\bupa+y\b|\bmantra\b|\bgemstone\b|\bratna\b|\bpuja\b|\btotka\b/i, /उपाय|मंत्र|रत्न|टोटका/]],
+  ['remedy', [/\bremed|\bupa+y\b|\bmantra\b|\bgemstone\b|\bratna\b|\bpuja\b|\btotka\b|\bpractices? (help|for)\b/i, /उपाय|मंत्र|रत्न|टोटका/]],
   ['marriage', [/\b(marriage|married|marry|wedding|shaadi|shadi|vivah|biyah|byah|spouse|husband|wife|rishta|rishte|patni|pati)\b/i, /शादी|विवाह|ब्याह|पति|पत्नी|जीवनसाथी|रिश्ता|रिश्ते/]],
   ['children', [/\b(child|children|kid|kids|baby|santaa?n|bachcha|bacha|bachhe|pregnan\w*|conceive)\b/i, /संतान|बच्चा|बच्चे|गर्भ/]],
   ['business', [/\b(business|startup|start-up|vyapaa?r|dhandha|shop|venture|entrepreneur\w*)\b/i, /व्यापार|बिज़नेस|बिजनेस|धंधा|दुकान/]],

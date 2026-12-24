@@ -124,7 +124,7 @@ export function BackupCard() {
 
       <Dialog open={!!newCode} onClose={() => setNewCode('')} title={t.backup.codeTitle}>
         <div className="stack-form">
-          <code className="code-box">{newCode}</code>
+          <code className="code-box" lang="en">{newCode}</code>
           <p className="muted">{t.backup.codeWarning}</p>
           <button type="button" className="btn btn-ghost" onClick={() => void copy(newCode)}><Copy aria-hidden />{t.backup.copy}</button>
           <label className="switch">
@@ -139,7 +139,7 @@ export function BackupCard() {
       <Dialog open={showCode} onClose={() => setShowCode(false)} title={t.backup.codeTitle}>
         {backup && (
           <div className="stack-form">
-            <code className="code-box">{backup.code}</code>
+            <code className="code-box" lang="en">{backup.code}</code>
             <p className="muted">{t.backup.codeWarning}</p>
             <button type="button" className="btn btn-ghost" onClick={() => void copy(backup.code)}><Copy aria-hidden />{t.backup.copy}</button>
           </div>

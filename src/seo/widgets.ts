@@ -6,6 +6,7 @@ import { CHOGHADIYA_QUALITY, computePanchang, inauspiciousSlots, sunTimes, type 
 import { addDays, deviceTimeZone, weekday, zonedDate, zonedToUtc } from '../astro/time';
 import { forecastFor, saturnStatus } from '../astro/transits';
 import { namesEn, namesHi } from '../content/names';
+import { formatTime } from '../i18n/format';
 import type { PageLang } from './links';
 
 const lang: PageLang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
@@ -25,12 +26,12 @@ const WORDS = {
   },
   hi: {
     city: 'शहर', tithi: 'तिथि', nakshatra: 'नक्षत्र', yoga: 'योग', karana: 'करण', moonSign: 'चंद्र राशि',
-    sunrise: 'सूर्योदय', sunset: 'सूर्यास्त', abhijit: 'अभिजीत मुहूर्त', rahu: 'राहु काल', yama: 'यमगंड',
+    sunrise: 'सूर्योदय', sunset: 'सूर्यास्त', abhijit: 'अभिजीत मुहूर्त', rahu: 'राहुकाल', yama: 'यमगंड',
     gulika: 'गुलिक काल', until: 'तक', dayChoghadiya: 'दिन का चौघड़िया', nightChoghadiya: 'रात का चौघड़िया',
-    week: 'अगले 7 दिनों का राहु काल', noAbhijit: 'बुधवार को मान्य नहीं', date: 'तारीख', lucky: 'शुभ',
-    born: 'जन्म तारीख', time: 'जन्म समय', place: 'जन्म शहर', find: 'नामाक्षर जानें',
-    letter: 'नामाक्षर', otherPadas: 'इस नक्षत्र के अक्षर', rashi: 'आपकी राशि (चंद्र राशि)', choose: 'चुनें',
-    notNow: 'अभी साढ़े साती नहीं है।', sadeSati: 'साढ़े साती', next: 'अगली साढ़े साती', pada: 'चरण',
+    week: 'अगले 7 दिन का राहुकाल', noAbhijit: 'बुधवार को नहीं होता', date: 'तारीख', lucky: 'शुभ रंग और अंक',
+    born: 'जन्म तारीख', time: 'जन्म समय', place: 'जन्म का शहर', find: 'नाम का अक्षर जानें',
+    letter: 'नामाक्षर', otherPadas: 'इस नक्षत्र के सभी अक्षर', rashi: 'अपनी चंद्र राशि चुनें', choose: 'चुनें',
+    notNow: 'अभी साढ़ेसाती नहीं चल रही है।', sadeSati: 'साढ़ेसाती', next: 'अगली साढ़ेसाती', pada: 'चरण',
   },
 }[lang];
 
@@ -90,8 +91,8 @@ function citySelect(current: Place, onChange: (next: (typeof CITIES)[number]) =>
 
 const timeIn = (tz: string) => {
   const format = new Intl.DateTimeFormat(locale, { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  const dayMonth = new Intl.DateTimeFormat(locale, { timeZone: tz, day: 'numeric', month: 'short' });
-  const at = (utc: number) => format.format(utc);
+  const dayMonth = new Intl.DateTimeFormat(locale, { timeZone: tz, day: 'numeric', month: lang === 'hi' ? 'long' : 'short' });
+  const at = (utc: number) => (lang === 'hi' ? formatTime(utc, lang, tz) : format.format(utc));
   return { at, range: (i: Interval) => `${at(i.start)} – ${at(i.end)}`, date: (utc: number) => dayMonth.format(utc) };
 };
 const longDate = (tz: string, utc: number) =>

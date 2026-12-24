@@ -76,8 +76,8 @@ export function Sky({ profile }: { profile: Profile }) {
             {names.nakshatras[body.nakshatra]}, {t.kundli.pada} {body.pada}
             {body.retrograde && <span className="badge">{t.sky.retro}</span>}
           </p>
-          <p><strong>{fromHouse(content.ordinals[house - 1])}:</strong> {content.houses[house - 1]}.</p>
-          <p className="muted small">{names.planets[selected]}: {content.qualities[selected]}.</p>
+          <p><strong>{fromHouse(content.ordinals[house - 1])}:</strong> {content.houses[house - 1]}{lang === 'hi' ? '।' : '.'}</p>
+          <p className="muted small">{names.planets[selected]}: {content.qualities[selected]}{lang === 'hi' ? '।' : '.'}</p>
         </section>
 
         <section className="card">
