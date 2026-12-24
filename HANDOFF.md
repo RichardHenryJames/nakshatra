@@ -22,8 +22,8 @@ decisions taken and what is still open. Last updated: 24 December 2026 (version 
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
 | Android | `release/Nakshatra-1.1.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: onboarding, 60 reminders, card sharing, data kept after restart |
 | Desktop | `release/Nakshatra-Setup-1.1.0.exe` (unsigned; no auto-update), launch-tested |
-| Play Store | Not uploaded yet |
-| Domain | Not bought yet; `nakshatrasky.in` recommended (see below) |
+| Play Store | Not uploaded yet; `store/screenshots` still show the design before the redesign |
+| Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
 Tests: 106 unit tests (`npm test`) and 51 Playwright phone/desktop/layout/contrast/sharpness/backup/Electron tests
@@ -55,13 +55,20 @@ Daily: panchang, rahu kaal, rashifal. Evergreen: free kundli, gun milan, Manglik
 Timing questions ("job kab lagegi", "shaadi kab hogi") draw heavily; the Ask screen answers them. Seasonal now:
 rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages live in `src/seo/`.
 
-## Domain and name
+## Name, domain and app-first launch
 
-- "Nakshatra" is crowded: nakshatra.com/.in/.app are taken and a Play app "Nakshatra: Kundli, Astrology" exists.
-- Recommended brand/domain: **Nakshatra Sky** → `nakshatrasky.in` (₹1 first year on a 3-year term, then about ₹899/yr
-  at GoDaddy); `.com` optional (about ₹1,699/yr). Both were unregistered on 24 Dec 2026. Not yet bought or renamed.
-- The app itself needs no domain, but the website needs one for trust, sharing and search ranking.
-- **To connect it:** add a CNAME `www` → `ambitious-cliff-0e60a1f00.3.azurestaticapps.net`, run
+- The owner is leaning to **app only** (Google Play), no website push. The Azure site must stay up anyway: the backup API
+  runs on it, Play needs its privacy-policy URL, and invite links and share cards point to it. It costs nothing to keep.
+- "Nakshatra" is crowded but weak on Play (24 Dec 2026): "Nakshatra: Kundli, Rashifal" 10+ downloads, "Nakshatra:
+  Kundli & Vastu" 50+, "Nakshatra Sky – Vedic Star Map" 1+, Nakshatra.ai 10K+; AstroSage Kundli (for "kundli") 50M+.
+- The current listing title "Nakshatra: Kundli & Rashifal" nearly copies an existing app: change it before upload
+  (Play impersonation policy).
+- **Do not use "Nakshatra Sky"** (suggested earlier; an app with that name exists). Suggested unique name: **Grahly**
+  (from graha) with title "Grahly: Kundli & Rashifal". No Play app or astrology use found; grahly.com/.in are
+  registered but parked; check the Indian trademark register first. **Owner has not decided.**
+- Rejected: Janmatara (a "Janma" app with a "Tara" astrologer exists), Shubhtara (trademark filing), Grahchaal
+  (existing astrology site), Nakshu (crowded "Naksh").
+- No domain for now. **To connect one later:** add a CNAME `www` → `ambitious-cliff-0e60a1f00.3.azurestaticapps.net`, run
   `./infra/deploy.ps1 -Domain www.<domain>`, forward the bare domain to `www`, then add a Search Console **Domain**
   property (DNS TXT) and submit `/sitemap.xml`. Canonicals, sitemap and share links switch automatically.
 
@@ -122,6 +129,8 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 
 - Contact email in `public/privacy.html`, then use that URL as the Play privacy policy.
 - Decide the name before the first Play upload; new personal Play accounts need a 12-tester, 14-day closed test.
+- Regenerate Play screenshots (`scripts/screenshots.mjs` predates the redesign).
+- Feature gap seen in competitors: festival and vrat calendar (Ekadashi, Purnima, Amavasya), a likely search need.
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi.
 - Test on a physical phone; sign the Windows installer; iOS not built.
