@@ -71,15 +71,21 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 
 - The owner is leaning to **app only** (Google Play), no website push. The Azure site must stay up anyway: the backup API
   runs on it, Play needs its privacy-policy URL, and invite links and share cards point to it. It costs nothing to keep.
-- "Nakshatra" is crowded but weak on Play (24 Dec 2026): "Nakshatra: Kundli, Rashifal" 10+ downloads, "Nakshatra:
-  Kundli & Vastu" 50+, "Nakshatra Sky – Vedic Star Map" 1+, Nakshatra.ai 10K+; AstroSage Kundli (for "kundli") 50M+.
-- The current listing title "Nakshatra: Kundli & Rashifal" nearly copies an existing app: change it before upload
-  (Play impersonation policy).
-- **Do not use "Nakshatra Sky"** (suggested earlier; an app with that name exists). Suggested unique name: **Grahly**
-  (from graha) with title "Grahly: Kundli & Rashifal". No Play app or astrology use found; grahly.com/.in are
-  registered but parked; check the Indian trademark register first. **Owner has not decided.**
-- Rejected: Janmatara (a "Janma" app with a "Tara" astrologer exists), Shubhtara (trademark filing), Grahchaal
-  (existing astrology site), Nakshu (crowded "Naksh").
+- The app stays "Nakshatra" until the owner picks a new name (they chose "Shubh Sitare", then put the rename on hold on
+  24 December). "Nakshatra: Kundli & Rashifal" nearly copies an existing app, so change the name before upload.
+- Research on 24 December 2026 (Play India search and autocomplete, Google Trends India 12 months, RDAP). Interest on
+  one scale: rashifal 70, panchang 65, kundli 43, bhavishya 28, jyotish 14, mahadasha 7.5, kundli milan 2.5,
+  **grah dasha 0.1**. Winnable searches for a new app: "kundli milan app" and "rashifal 2027" (small apps rank there).
+- Top 5 offered (title ≤ 30 characters; Hindi listing can have its own Devanagari title):
+  1. "Kundli Bhavishya: Rashifal" (recommended): three big terms, no namesake, kundlibhavishya.com/.in free.
+  2. "Rashifal 2027 Kundli Panchang": most search coverage, no brand, needs a yearly update.
+  3. "Kundli Bole: Aaj Ka Rashifal": catchy, no namesake, kundlibole.in free.
+  4. "Kundli Dekho: Aaj Ka Rashifal": matches "kundli dekhne wala app"; a mykundlidekho.com site exists.
+  5. "Grah Dasha: Kundli & Rashifal" (owner's idea): no exact namesake, but almost never searched, often said of bad
+     times, and close to the "GrahaDisha" app.
+- Rejected: Aapke Sitare (an "AapkeSitare" astrology app exists), Kundli Saathi (100K+ app), Kundli Darpan, Grah
+  Nakshatra, Janmatara, Shubhtara, Grahchaal, Nakshu, Nakshatra Sky. Check the Indian trademark register before using
+  any name.
 - No domain for now. **To connect one later:** add a CNAME `www` → `ambitious-cliff-0e60a1f00.3.azurestaticapps.net`, run
   `./infra/deploy.ps1 -Domain www.<domain>`, forward the bare domain to `www`, then add a Search Console **Domain**
   property (DNS TXT) and submit `/sitemap.xml`. Canonicals, sitemap and share links switch automatically.
