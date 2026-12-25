@@ -117,6 +117,10 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
   (no searches), Aapke Sitare, Kundli Saathi, Kundli Darpan, Grah Nakshatra, Grah Dasha, Shubhtara. Check the Indian
   trademark register before using any name.
 - Start the Play closed test early: new personal accounts need 12 testers for 14 days, and rashifal 2027 peaks now.
+- Owner asked about keeping the brand, "Nakshatra: Aaj Ka Rashifal": workable (no rename, same winnable phrase; Hindi
+  "नक्षत्र कुंडली: आज का राशिफल" fits कुंडली too), but the name is crowded ("Nakshatra: Kundli, Rashifal" launched 6
+  December, Nakshatra Vani and Nakshatra.ai at 10K) and Google "nakshatra" searches are mostly malls, hotels, cinemas
+  and jewellers. NAKSHATRA is registered by others in several trademark classes, including 42.
 - No domain for now. **To connect one later:** add a CNAME `www` → `yellow-tree-02f89cc0f.6.azurestaticapps.net`, run
   `./infra/deploy.ps1 -Domain www.<domain>`, forward the bare domain to `www`, then add a Search Console **Domain**
   property (DNS TXT) and submit `/sitemap.xml`. Canonicals, sitemap and share links switch automatically.
