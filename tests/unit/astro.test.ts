@@ -161,6 +161,15 @@ describe('transits', () => {
     expect(rahuKaal('2026-12-25', tromso)).toBeNull();
   });
 
+  it('keeps Saturn’s retrograde steps inside one seven-and-a-half-year Sade Sati, for every Moon sign', () => {
+    for (let sign = 0; sign < 12; sign++) {
+      const { sadeSati } = saturnStatus(sign, Date.parse('2026-12-25T00:00:00Z'));
+      const years = (sadeSati!.end - sadeSati!.start) / YEAR_MS;
+      expect(years, `Moon sign ${sign}`).toBeGreaterThan(6.5);
+      expect(years, `Moon sign ${sign}`).toBeLessThan(9.5);
+    }
+  });
+
   it('keeps Sade Sati status in step with its phase at a sign change', () => {
     const status = saturnStatus(1, Date.parse('2027-06-05T00:00:00Z'));
     expect(status.phase).toBe('rising');

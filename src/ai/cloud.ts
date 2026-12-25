@@ -61,7 +61,7 @@ export interface CloudTurn {
 /** The day's free AI answers are used up. */
 export class CloudLimitError extends Error {}
 
-export type CloudReply = { answer: string } | { offTopic: true } | { safety: 'crisis' | 'death' };
+export type CloudReply = { answer: string; followups?: string[] } | { offTopic: true } | { safety: 'crisis' | 'death' };
 
 async function post<T>(path: string, body: unknown, timeoutMs: number): Promise<T> {
   const response = await fetch(`${cloudEndpoint}${path}`, {
@@ -86,6 +86,8 @@ export async function askCloud(question: string, lang: Lang, history: CloudTurn[
     device: installId(),
     history: history.slice(-6).map((h) => ({ ...h, content: h.content.slice(0, 1500) })),
     context,
+    // This version shows headings and bold dates; older ones get plain text.
+    rich: true,
   }, 30_000);
   if ('answer' in reply && !reply.answer?.trim()) throw new Error('Empty AI answer');
   return reply;

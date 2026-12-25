@@ -1,10 +1,12 @@
 // The Ask endpoint: safety, topic and rate checks, then the free model chain. Questions are never stored.
 import { randomUUID } from 'node:crypto';
+import { misnamesLord } from './facts.mjs';
 import { detectSafety, isOffTopic, looksLikeCode } from './guard.mjs';
 import { createModelChain, providerSteps } from './models.mjs';
-import { buildMessages, validContext } from './prompt.mjs';
+import { HEADINGS, buildMessages, replyIn, validContext } from './prompt.mjs';
 
-export const MAX_ASK_BODY = 24 * 1024;
+// Room for six turns of long Hindi answers, which take three bytes a letter.
+export const MAX_ASK_BODY = 40 * 1024;
 
 const reply = (status, body) => ({ status, body });
 
@@ -22,11 +24,31 @@ const validAsk = (input) => typeof input?.question === 'string' && !!input.quest
   && input.history.every((h) => ['user', 'assistant'].includes(h?.role) && typeof h.content === 'string' && h.content.length <= 1500)
   && validContext(input.context);
 
-const plain = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/^#+\s*/gm, '')
+// The layout's section titles, which a model sometimes leaves unbolded.
+const HEADING_LINE = new RegExp(`^[ \\t*]*(${Object.values(HEADINGS).flatMap(Object.values).join('|')})[ \\t*:]*$`, 'gim');
+
+const tidy = (text) => text.replace(/^#+\s*/gm, '').replace(/^[ \t]*[-*•][ \t]+/gm, '• ').replace(/\*{3,}/g, '**')
+  .replace(HEADING_LINE, '**$1**')
+  // A label copied from the facts.
+  .replace(/^(• )?\**REMEDY\**[ \t]*:\**[ \t]*/gim, '$1')
+  // Single-star italics would show as stray stars.
+  .replace(/(?<!\*)\*(?![*\s])([^*\n]+?)(?<![*\s])\*(?!\*)/g, '$1')
   // Models favour non-breaking hyphens and narrow spaces, which some phone fonts lack.
-  .replace(/\u2011/g, '-').replace(/[\u00a0\u202f]/g, ' ')
+  .replace(/\u2011/g, '-').replace(/[\u00a0\u202f]/g, ' ').replace(/\b(aspect)-ed\b/gi, '$1ed')
   // Their most common Hindi slip: कुंडली is feminine (but कुंडली मिलान is not).
   .replace(/आप(?:के|का)(?=\s+(?:जन्म\s+)?कुंडली(?!\s+मिलान))/g, 'आपकी').trim();
+
+// For app versions that cannot show bold.
+const plain = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1');
+
+/** Splits off the model's closing "NEXT: a | b | c" line, which becomes follow-up buttons. */
+function followUps(text) {
+  const match = /(^|\n)[ \t*]*NEXT[ \t*]*:[ \t*]*([^\n]*)\s*$/i.exec(text);
+  if (!match) return { answer: text, followups: [] };
+  const followups = match[2].split('|').map((q) => plain(q).replace(/^\s*(\d+[.)]|•)\s*/, '').trim())
+    .filter((q) => q && q.length <= 90).slice(0, 3);
+  return { answer: text.slice(0, match.index).trim(), followups };
+}
 
 /** @param reports where reported answers are kept (blobStore-like), if configured. */
 export function createAskService({ env, fetchImpl, now = Date.now, log = console, reports }) {
@@ -75,11 +97,13 @@ export function createAskService({ env, fetchImpl, now = Date.now, log = console
       if (!use(['all', limits.all], [`ip ${client}`, limits.client], [`device ${input.device}`, limits.device])) {
         return reply(429, { error: 'Daily limit reached' });
       }
-      // Qwen writes the more natural and accurate Hindi.
-      const answer = await complete(buildMessages(input), input.lang === 'hi' ? 'groq/qwen' : undefined);
+      // Gemma, then Qwen, write much better Hindi and Hinglish; gpt-oss is fastest and best in English.
+      const prefer = replyIn(input.lang, input.question) === 'en' ? [] : ['cloudflare/@cf/google/gemma', 'groq/qwen'];
+      const answer = await complete(buildMessages(input), prefer, (text) => !misnamesLord(text, input.context));
       if (!answer) return reply(502, { error: 'AI is busy' });
       if (/^\W*OFF_TOPIC\b/.test(answer.text) || looksLikeCode(answer.text)) return reply(200, { offTopic: true });
-      return reply(200, { answer: plain(answer.text), model: answer.model });
+      const { answer: said, followups } = followUps(tidy(answer.text));
+      return reply(200, { answer: input.rich === true ? said : plain(said), model: answer.model, ...(followups.length && { followups }) });
     },
 
     async report({ text, client = 'unknown' }) {

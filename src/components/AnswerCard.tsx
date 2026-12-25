@@ -2,15 +2,20 @@ import { ChevronDown, Copy, Flag, LifeBuoy, Share2 } from 'lucide-react';
 import { answerToText, type Answer } from '../oracle/engine';
 import { shareText } from '../platform/native';
 import { useI18n } from '../state/store';
+import { AnswerText } from './AnswerText';
 import { useToast } from './Toast';
 
 interface Props {
   answer: Answer;
   cloud?: boolean;
   onReport?: () => void;
+  /** Whose reading an AI answer is; shown only here, never sent anywhere. */
+  reader?: string;
+  /** Newly arrived, so its parts appear one after another. */
+  fresh?: boolean;
 }
 
-export function AnswerCard({ answer, cloud, onReport }: Props) {
+export function AnswerCard({ answer, cloud, onReport, reader, fresh }: Props) {
   const { t } = useI18n();
   const toast = useToast();
   const text = answerToText(answer);
@@ -30,9 +35,10 @@ export function AnswerCard({ answer, cloud, onReport }: Props) {
   };
 
   return (
-    <article className={`answer${answer.crisis ? ' answer-crisis' : ''}`} lang={answer.lang}>
+    <article className={`answer${answer.crisis ? ' answer-crisis' : ''}${cloud ? ' answer-ai' : ''}${fresh ? ' answer-fresh' : ''}`} lang={answer.lang}>
+      {cloud && reader && <p className="eyebrow">{t.ask.readingFor(reader)}</p>}
       {answer.title && <h3>{answer.crisis && <LifeBuoy aria-hidden />}{answer.title}</h3>}
-      {answer.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      <AnswerText lines={answer.paragraphs} />
       {answer.windows && (
         <ol className="windows">
           {answer.windows.map((w) => (

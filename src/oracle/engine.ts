@@ -1,9 +1,11 @@
+import { TOPIC_CONFIG } from '../../api/src/lib/topics.mjs';
 import { houseFrom, type Kundli, type Place } from '../astro/chart';
-import { PLANETS, SIGN_LORDS, type Planet } from '../astro/constants';
+import { JUPITER_ASPECTS, PLANETS, SATURN_ASPECTS, SIGN_LORDS, type Planet } from '../astro/constants';
 import { YEAR_MS, currentDasha, vimshottari } from '../astro/dasha';
 import { siderealLongitude, toAstroTime } from '../astro/ephemeris';
 import { rahuKaal } from '../astro/panchang';
 import { addDays, zonedDate } from '../astro/time';
+import { timeline } from '../astro/timeline';
 import { forecast, saturnStatus } from '../astro/transits';
 import { hasKaalSarp, manglik } from '../astro/yogas';
 import { contentEn } from '../content/en';
@@ -49,23 +51,9 @@ export interface Answer {
   guarded?: boolean;
 }
 
-export const TOPIC_CONFIG: Record<LifeTopic, { houses: number[]; karakas: Planet[] }> = {
-  marriage: { houses: [7, 2], karakas: ['venus', 'jupiter'] },
-  love: { houses: [5, 7], karakas: ['venus', 'moon'] },
-  career: { houses: [10, 6], karakas: ['sun', 'saturn', 'mercury'] },
-  business: { houses: [7, 10, 11], karakas: ['mercury', 'jupiter'] },
-  money: { houses: [2, 11], karakas: ['jupiter', 'venus'] },
-  health: { houses: [1, 6, 8], karakas: ['sun', 'moon'] },
-  education: { houses: [4, 5], karakas: ['mercury', 'jupiter'] },
-  children: { houses: [5, 9], karakas: ['jupiter'] },
-  family: { houses: [4, 2], karakas: ['moon', 'sun'] },
-  travel: { houses: [12, 9], karakas: ['rahu', 'jupiter'] },
-  property: { houses: [4, 11], karakas: ['mars', 'venus'] },
-};
+export { TOPIC_CONFIG };
 
 const ADULT_TOPICS: Topic[] = ['marriage', 'love', 'children'];
-const JUPITER_ASPECTS = [1, 5, 7, 9];
-const SATURN_ASPECTS = [1, 3, 7, 10];
 
 const isLifeTopic = (topic: Topic): topic is LifeTopic => topic in TOPIC_CONFIG;
 const aspects = (fromSign: number, toSign: number, houses: number[]) => houses.includes(houseFrom(toSign, fromSign));
@@ -209,7 +197,10 @@ function lifeAnswer(env: Env, topic: LifeTopic, timing: boolean): Answer {
   }
 
   const found = timingWindows(kundli, topic, now);
-  const windows = (timing ? found : found.slice(0, 1)).map((w): TimingWindow => ({
+  // "When" is answered with the long view; anything else with the months ahead.
+  const phases = timing ? [] : timeline(kundli, TOPIC_CONFIG[topic], now);
+  const near = phases.slice(0, 3).concat(phases.slice(3).find((p) => p.best) ?? phases.slice(3, 4));
+  const windows = timing ? found.map((w): TimingWindow => ({
     range: `${formatMonth(w.start, lang, place.tz)} – ${formatMonth(w.end, lang, place.tz)}`,
     label: t.period(planetName(w.maha), planetName(w.antar)),
     reason: w.reasons.map((r) => {
@@ -220,9 +211,13 @@ function lifeAnswer(env: Env, topic: LifeTopic, timing: boolean): Answer {
         case 'jupiter': return t.reasonJupiter;
       }
     }).join(' · '),
+  })) : near.map((p): TimingWindow => ({
+    range: `${formatDate(p.start, lang, place.tz)} – ${formatDate(p.end, lang, place.tz)}`,
+    label: p.best ? t.bestPhase : t.outlook[p.outlook],
+    reason: t.phasePlanet(planetName(p.pratyantar)),
   }));
   if (kundli.useMoonChart) paragraphs.push(t.notes.unknownDates);
-  if (windows.length) paragraphs.push(t.windowsIntro(t.topics[topic]));
+  if (windows.length) paragraphs.push(timing ? t.windowsIntro(t.topics[topic]) : t.nearIntro(t.topics[topic]));
   else if (timing) paragraphs.push(t.noWindow);
 
   const note = topic === 'health' ? t.notes.health
@@ -453,7 +448,7 @@ function route(env: Env, topic: Topic | null, timing: boolean): Answer {
 export function answerToText(answer: Answer): string {
   return [
     answer.title,
-    ...answer.paragraphs,
+    ...answer.paragraphs.map((p) => p.replaceAll('**', '')),
     ...(answer.windows?.map((w) => `• ${w.range}: ${w.label}`) ?? []),
     ...(answer.advice?.map((a) => `• ${a}`) ?? []),
   ].filter(Boolean).join('\n');

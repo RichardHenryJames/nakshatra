@@ -19,23 +19,24 @@ export function providerSteps(env) {
       const effort = model.includes('gpt-oss') ? 'low' : model.startsWith('qwen/') ? 'none' : undefined;
       steps.push({
         id: `groq/${model}`, url: 'https://api.groq.com/openai/v1/chat/completions', key: env.GROQ_API_KEY,
-        body: { model, max_completion_tokens: 900, ...(effort && { reasoning_effort: effort }) },
+        body: { model, max_completion_tokens: 1400, ...(effort && { reasoning_effort: effort }) },
       });
     }
   }
   if (env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) {
     const url = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`;
-    for (const model of list(env.CLOUDFLARE_MODELS, ['@cf/openai/gpt-oss-120b', '@cf/qwen/qwen3.8-27b'])) {
-      // Qwen's hidden reasoning is turned off: it costs free quota and time.
-      const thinking = model.includes('qwen') && { chat_template_kwargs: { enable_thinking: false } };
-      steps.push({ id: `cloudflare/${model}`, url, key: env.CLOUDFLARE_API_TOKEN, body: { model, max_tokens: 1500, ...thinking } });
+    // Gemma writes the best Hindi and costs a third of the free allowance per answer that gpt-oss does.
+    for (const model of list(env.CLOUDFLARE_MODELS, ['@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-120b', '@cf/qwen/qwen3.8-27b'])) {
+      // Hidden reasoning is turned off where it can be: it costs free quota and time.
+      const thinking = /qwen|gemma/.test(model) && { chat_template_kwargs: { enable_thinking: false } };
+      steps.push({ id: `cloudflare/${model}`, url, key: env.CLOUDFLARE_API_TOKEN, body: { model, max_tokens: 1600, ...thinking } });
     }
   }
   // Any other OpenAI-compatible service, such as a paid key.
   if (env.AI_BASE_URL && env.AI_API_KEY && env.AI_MODEL) {
     steps.push({
       id: `custom/${env.AI_MODEL}`, url: `${env.AI_BASE_URL.replace(/\/+$/, '')}/chat/completions`, key: env.AI_API_KEY,
-      body: { model: env.AI_MODEL, max_tokens: 900 },
+      body: { model: env.AI_MODEL, max_tokens: 1600 },
     });
   }
   return steps;
@@ -73,18 +74,29 @@ function restFor(error) {
 export function createModelChain(steps, { fetchImpl = fetch, now = Date.now, log = console } = {}) {
   const restingUntil = new Map();
 
-  /** The first model's answer, or null when none could give one. Ids starting with `prefer` are tried first. */
-  return async function complete(messages, prefer) {
+  /**
+   * The first model's answer, or null when none could give one. Ids starting with a `prefer` entry are tried first, in
+   * that order. An answer `accept` rejects gets one more model; if that is no better, the first answer stands.
+   */
+  return async function complete(messages, prefer = [], accept = () => true) {
     const deadline = now() + TOTAL_MS;
-    const order = prefer ? [...steps].sort((a, b) => Number(b.id.startsWith(prefer)) - Number(a.id.startsWith(prefer))) : steps;
+    const rank = (step) => {
+      const at = prefer.findIndex((prefix) => step.id.startsWith(prefix));
+      return at < 0 ? prefer.length : at;
+    };
+    const order = [...steps].sort((a, b) => rank(a) - rank(b));
     const ready = order.filter((step) => (restingUntil.get(step.id) ?? 0) <= now());
+    let doubtful = null;
     for (const step of [...ready, ...order.filter((s) => !ready.includes(s))]) {
       const left = deadline - now();
       if (left < 2_000) break;
       try {
         const text = await call(step, messages, Math.min(STEP_MS, left), fetchImpl);
         restingUntil.delete(step.id);
-        return { text, model: step.id };
+        if (accept(text)) return { text, model: step.id };
+        log.warn(`AI model ${step.id} misread the chart`);
+        if (doubtful) break;
+        doubtful = { text, model: step.id };
       } catch (error) {
         const rest = restFor(error);
         if (rest) restingUntil.set(step.id, now() + rest);
@@ -92,6 +104,6 @@ export function createModelChain(steps, { fetchImpl = fetch, now = Date.now, log
         log.warn(`AI model ${step.id} failed: ${error.status ?? error.name}`);
       }
     }
-    return null;
+    return doubtful;
   };
 }

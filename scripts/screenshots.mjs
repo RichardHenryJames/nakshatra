@@ -1,10 +1,14 @@
-// Captures the Google Play screenshots (phone, 7-inch and 10-inch tablet) in English and Hindi, from the production
-// build. Run `npm run build` first.
+// Captures the Google Play screenshots (phone, 7-inch and 10-inch tablet) in English and Hindi, from a production
+// build with AI answers on. The Ask screen shows a real answer from the live server.
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { preview } from 'vite';
+import { build, preview } from 'vite';
 
-const server = await preview({ preview: { port: 4175, strictPort: true }, logLevel: 'error' });
+const SITE = 'https://yellow-tree-02f89cc0f.6.azurestaticapps.net';
+process.env.VITE_SITE_URL ||= SITE;
+process.env.VITE_AI_ENDPOINT = '/api';
+await build({ build: { outDir: 'dist-shots' }, logLevel: 'error' });
+const server = await preview({ build: { outDir: 'dist-shots' }, preview: { port: 4175, strictPort: true }, logLevel: 'error' });
 const url = 'http://localhost:4175/';
 const folder = new URL('../store/screenshots/', import.meta.url);
 mkdirSync(folder, { recursive: true });
@@ -22,7 +26,7 @@ const data = (lang) => ({
   version: 1,
   settings: {
     lang, theme: 'dark', chartStyle: 'north', reminder: { enabled: false, time: '07:30' }, reminderPrompted: true,
-    cloudAi: false, aiChoice: true, opening: 'off', introSeen: true,
+    cloudAi: true, aiChoice: true, opening: 'off', introSeen: true,
   },
   activeProfileId: 'a',
   profiles: [
@@ -32,9 +36,11 @@ const data = (lang) => ({
   chats: {},
 });
 const WORDS = {
-  en: { question: 'How is my career this year?', answer: /^Career:/, nextMonth: 'Next month' },
-  hi: { question: 'इस साल करियर कैसा रहेगा?', answer: /^करियर:/, nextMonth: 'अगला महीना' },
+  en: { question: 'When will I get married?', nextMonth: 'Next month' },
+  hi: { question: 'मेरी शादी कब होगी?', nextMonth: 'अगला महीना' },
 };
+// One live answer per language, shown on every device.
+const replies = new Map();
 
 const browser = await chromium.launch();
 
@@ -48,6 +54,19 @@ for (const device of DEVICES) for (const lang of ['en', 'hi']) {
     if (!localStorage.getItem('nakshatra.data')) localStorage.setItem('nakshatra.data', value);
   }, JSON.stringify(data(lang)));
   const page = await context.newPage();
+  await page.route('**/api/ask', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ json: { ready: true } });
+    if (!replies.has(lang)) {
+      const response = await route.fetch({
+        url: `${SITE}/api/ask`, headers: { 'content-type': request.headers()['content-type'], origin: 'https://localhost' }, timeout: 40_000,
+      });
+      const body = await response.json();
+      if (!body.answer) throw new Error(`No AI answer for the screenshot (${response.status()})`);
+      replies.set(lang, body);
+    }
+    return route.fulfill({ json: replies.get(lang) });
+  });
   const shot = async (name) => {
     await page.waitForTimeout(1500);
     const path = `store/screenshots/${device.name}-${lang}-${name}.${device.ext}`;
@@ -73,7 +92,11 @@ for (const device of DEVICES) for (const lang of ['en', 'hi']) {
   await shot('2-rashifal');
   await open('');
   await page.getByRole('link', { name: WORDS[lang].question }).click();
-  await page.getByRole('log').getByRole('heading', { name: WORDS[lang].answer }).waitFor();
+  await page.locator('.answer-ai').waitFor();
+  // The question, then the start of the reading.
+  await page.locator('.bubble.user').evaluate((bubble) => {
+    bubble.parentElement.scrollTop = bubble.offsetTop - bubble.parentElement.offsetTop - 8;
+  });
   await shot('3-ask');
   await open('kundli');
   // Tablets have room for the tabs above the chart.
@@ -93,4 +116,5 @@ for (const device of DEVICES) for (const lang of ['en', 'hi']) {
 
 await browser.close();
 await new Promise((resolve) => server.httpServer.close(resolve));
+rmSync(new URL('../dist-shots', import.meta.url), { recursive: true, force: true });
 console.log('Screenshots saved to store/screenshots');

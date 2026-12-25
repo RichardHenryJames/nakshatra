@@ -11,7 +11,7 @@ import { answerQuestion, timingWindows, type OracleContext } from '../../src/ora
 import { moonReading, taraNote } from '../../src/oracle/factors';
 import { detectSafety, detectTopic, isTimingQuestion } from '../../src/oracle/intent';
 import { oracleEn, oracleHi } from '../../src/oracle/text';
-import { cloudHistory } from '../../src/screens/sendQuestion';
+import { cloudHistory, cloudTopic } from '../../src/screens/sendQuestion';
 
 const DELHI = { name: 'Delhi', country: 'India', lat: 28.652, lon: 77.231, tz: 'Asia/Kolkata' };
 const NOW = Date.parse('2026-12-23T06:00:00Z');
@@ -29,6 +29,9 @@ describe('intent detection', () => {
     ['naukri kab lagegi', 'career'],
     ['Will it work out with my partner?', 'love'],
     ['paisa kab aayega', 'money'],
+    ['इस साल मेरी आर्थिक स्थिति कैसी रहेगी?', 'money'],
+    ['meri kamai kab badhegi', 'money'],
+    ['जॉब कब लगेगी?', 'career'],
     ['am I manglik?', 'manglik'],
     ['साढ़े साती चल रही है क्या?', 'sadesati'],
     ['आज का दिन कैसा रहेगा?', 'today'],
@@ -78,6 +81,16 @@ describe('built-in jyotish', () => {
     expect(answer.topic).toBe('marriage');
     expect(answer.why!.length).toBeGreaterThanOrEqual(3);
     expect(answer.windows!.length).toBeGreaterThan(0);
+  });
+
+  it('answers anything but “when” with the months ahead, not a period years away', () => {
+    for (const lang of ['en', 'hi'] as const) {
+      const answer = answerQuestion('How is my career this year?', { ...context(), lang });
+      const t = lang === 'hi' ? oracleHi : oracleEn;
+      expect(answer.paragraphs).toContain(t.nearIntro(t.topics.career));
+      expect(answer.windows!.map((w) => w.label)).toContain(t.bestPhase);
+      expect(answer.windows![0].range).toMatch(lang === 'hi' ? /^23 दिसंबर 2026/ : /^23 Dec 2026/);
+    }
   });
 
   it('answers in Hindi when asked in Hindi', () => {
@@ -146,6 +159,15 @@ describe('built-in jyotish', () => {
   it('continues the previous topic for a bare "when?"', () => {
     const answer = answerQuestion('when?', { ...context(), previousTopic: 'career' });
     expect(answer.topic).toBe('career');
+  });
+
+  it('sends a short reply to the AI with the last life topic, but never one the app had to guard', () => {
+    const career = answerQuestion('How is my career?', context());
+    const reply = answerQuestion('yes I am', context());
+    expect(reply.topic).toBe('unclear');
+    expect(cloudTopic(reply, career)).toBe('career');
+    expect(cloudTopic(reply, { ...career, guarded: true })).toBe('unclear');
+    expect(cloudTopic(career, reply)).toBe('career');
   });
 
   it('never repeats the previous day’s wording, for any rashi in either language', () => {

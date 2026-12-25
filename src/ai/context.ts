@@ -7,6 +7,7 @@ import { PLANETS } from '../astro/constants';
 import { YEAR_MS, currentDasha, vimshottari } from '../astro/dasha';
 import { siderealLongitude, toAstroTime } from '../astro/ephemeris';
 import { addDays, zonedDate } from '../astro/time';
+import { signChanges, timeline } from '../astro/timeline';
 import { forecast, saturnStatus } from '../astro/transits';
 import { findYogas, hasKaalSarp, manglik } from '../astro/yogas';
 import { TOPIC_CONFIG, timingWindows, topicStrength, verdictOf } from '../oracle/engine';
@@ -15,6 +16,8 @@ import type { Profile } from '../state/model';
 
 const month = (utc: number) => new Date(utc).toISOString().slice(0, 7);
 const date = (utc: number) => new Date(utc).toISOString().slice(0, 10);
+// Single days are read from the day's own numbers; months ahead would only confuse them.
+const ONE_DAY: Topic[] = ['today', 'tomorrow', 'lucky'];
 
 export function chartContext(profile: Profile, kundli: Kundli, place: Place, topic: Topic, now: number) {
   const today = zonedDate(now, place.tz);
@@ -22,8 +25,11 @@ export function chartContext(profile: Profile, kundli: Kundli, place: Place, top
   const lagna = kundli.useMoonChart ? null : kundli.ascendant;
   const dashas = vimshottari(kundli.planets.moon.longitude, kundli.utc);
   const current = currentDasha(dashas, now);
+  const antardashas = dashas.flatMap((maha) => maha.antardashas.map((antar) => ({ maha: maha.lord, antar: antar.lord, start: antar.start, end: antar.end })));
+  const past = current && [...antardashas].reverse().find((a) => a.end <= current.antar.start + 1000);
   const saturn = saturnStatus(moonSign, now);
   const life = topic in TOPIC_CONFIG ? topic as LifeTopic : null;
+  const ahead = !ONE_DAY.includes(topic);
   const day = topic === 'tomorrow' ? addDays(today, 1) : today;
   const forecastFor = ['today', 'tomorrow', 'general', 'lucky'].includes(topic) ? forecast(kundli, day, place) : null;
 
@@ -41,7 +47,7 @@ export function chartContext(profile: Profile, kundli: Kundli, place: Place, top
       const p = kundli.planets[planet];
       return {
         planet, sign: p.sign, house: p.house, degree: p.degree, nakshatra: p.nakshatra, pada: p.pada, dignity: p.dignity,
-        retrograde: p.retrograde, combust: p.combust,
+        retrograde: p.retrograde, combust: p.combust, navamsa: p.navamsaSign,
       };
     }),
     manglik: manglik(kundli).level,
@@ -49,10 +55,11 @@ export function chartContext(profile: Profile, kundli: Kundli, place: Place, top
     yogas: findYogas(kundli),
     dasha: current && {
       maha: { lord: current.maha.lord, until: date(current.maha.end) },
-      antar: { lord: current.antar.lord, until: date(current.antar.end) },
+      antar: { lord: current.antar.lord, from: date(current.antar.start), until: date(current.antar.end) },
       pratyantar: { lord: current.pratyantar.lord, until: date(current.pratyantar.end) },
     },
-    upcoming: dashas.flatMap((maha) => maha.antardashas.map((antar) => ({ maha: maha.lord, antar: antar.lord, start: antar.start, end: antar.end })))
+    recent: past ? { maha: past.maha, antar: past.antar, from: date(past.start), to: date(past.end) } : null,
+    upcoming: antardashas
       .filter((a) => current && a.start >= current.antar.end - 1000)
       .slice(0, 4)
       .map((a) => ({ maha: a.maha, antar: a.antar, from: date(a.start), to: date(a.end) })),
@@ -65,6 +72,11 @@ export function chartContext(profile: Profile, kundli: Kundli, place: Place, top
       const sign = Math.floor(siderealLongitude(planet, toAstroTime(now)) / 30);
       return { planet, sign, moonHouse: houseFrom(sign, moonSign), lagnaHouse: lagna ? houseFrom(sign, lagna.sign) : null };
     }),
+    ingress: ahead ? signChanges(now).map((c) => ({ planet: c.planet, date: date(c.at), sign: c.sign })) : null,
+    timeline: ahead ? timeline(kundli, life ? TOPIC_CONFIG[life] : null, now).map((p) => ({
+      from: date(p.start), to: date(p.end), maha: p.maha, antar: p.antar, pratyantar: p.pratyantar, outlook: p.outlook,
+      best: !!p.best,
+    })) : null,
     focus: {
       topic,
       verdict: life ? verdictOf(topicStrength(kundli, life)) : null,

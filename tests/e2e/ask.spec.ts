@@ -25,6 +25,10 @@ test('answers a first-time visitor after collecting their details in the chat', 
 
   // Their chat opens and the question is answered straight away.
   await expect(page.getByText('Your seventh house says')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What your chart says' })).toBeVisible();
+  await expect(page.getByText('✦ Asha’s reading')).toBeVisible();
+  await expect(page.getByRole('log')).not.toContainText('**');
+  await expect(page.getByRole('log')).not.toContainText('NEXT');
   await expect(page.getByText('AI-generated. It can be wrong; use your judgement.')).toBeVisible();
   await expectAccessible(page);
   const [system] = (await prompts(page)).at(-1)!;
@@ -37,6 +41,12 @@ test('answers a first-time visitor after collecting their details in the chat', 
   await ask.press('Enter');
   await expect(page.getByText('I only help with astrology')).toBeVisible();
   expect((await prompts(page)).length).toBe(before + 1);
+  // The model's suggested follow-ups are buttons that ask them.
+  await ask.fill('How is my career?');
+  await ask.press('Enter');
+  await page.getByRole('button', { name: 'Will it be a love marriage?' }).click();
+  await expect(page.getByRole('log')).toContainText('You: Will it be a love marriage?');
+  await expect.poll(async () => (await prompts(page)).length).toBe(before + 3);
   await page.goto('/#/');
   await expect(page.getByRole('heading', { name: 'Namaste, Asha' })).toBeVisible();
 });

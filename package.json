@@ -1,7 +1,7 @@
 {
   "name": "nakshatra",
   "productName": "Nakshatra",
-  "version": "1.2.4",
+  "version": "1.3.0",
   "description": "Nakshatra: Vedic kundli, daily horoscope, guna milan, panchang and an explainable AI jyotish.",
   "author": "Nakshatra",
   "license": "UNLICENSED",
@@ -20,7 +20,7 @@
     "test:e2e": "playwright test",
     "places": "node scripts/build-places.mjs",
     "assets": "node scripts/make-assets.mjs",
-    "screenshots": "npm run build && node scripts/screenshots.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "android:key": "node scripts/create-upload-key.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run android:sync && node scripts/gradle.mjs assembleDebug",

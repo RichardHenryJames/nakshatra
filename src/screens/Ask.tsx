@@ -7,6 +7,7 @@ import { AnswerCard } from '../components/AnswerCard';
 import { Art } from '../components/Art';
 import { ConfirmDialog, Dialog } from '../components/Dialog';
 import { PrivacySummary } from '../components/PrivacySummary';
+import { Thinking } from '../components/Thinking';
 import { useToast } from '../components/Toast';
 import { answerToText } from '../oracle/engine';
 import { oracleEn, oracleHi } from '../oracle/text';
@@ -29,6 +30,8 @@ export function Ask({ profile }: { profile: Profile }) {
   const messageList = useRef<HTMLDivElement>(null);
   const handledLocation = useRef('');
   const messages = data.chats[profile.id] ?? [];
+  // Answers already in the chat when it opens do not animate in again.
+  const [earlier] = useState(() => new Set(messages.map((m) => m.id)));
   const cloudIsReady = useCloudReady();
   const cloudOn = cloudIsReady && data.settings.cloudAi;
   const lastAnswer = [...messages].reverse().find((m) => m.answer)?.answer;
@@ -103,11 +106,12 @@ export function Ask({ profile }: { profile: Profile }) {
             : (
               <div key={message.id} className="bubble assistant">
                 {message.cloudFailed && <p className="notice">{message.cloudLimit ? t.ask.limitReached : t.ask.cloudError}</p>}
-                <AnswerCard answer={message.answer!} cloud={message.source === 'cloud'} onReport={() => void report(i)} />
+                <AnswerCard answer={message.answer!} cloud={message.source === 'cloud'} onReport={() => void report(i)}
+                  reader={profile.name.split(' ')[0]} fresh={!earlier.has(message.id)} />
               </div>
             )
         ))}
-        {busy && <div className="bubble assistant typing"><span className="loader" aria-hidden />{t.ask.thinking}</div>}
+        {busy && <Thinking />}
       </div>
 
       <div className="composer">

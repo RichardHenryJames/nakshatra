@@ -1,7 +1,7 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 25 December 2026 (version 1.2.4).
+decisions taken and what is still open. Last updated: 25 December 2026 (version 1.3.0).
 
 ## Goal (the owner's words, tidied)
 
@@ -26,15 +26,15 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 
 | Item | State |
 |---|---|
-| Website | Live (1.2.4): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
+| Website | Live (1.3.0): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.2.4.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Last APK smoke test on an Android 16 emulator, 1.2.3 (1.2.4 only changes reading text): welcome → rashifal → Back, and the birth form (1.2.0: first-visit chat to an AI answer, kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
-| AI answers | Live: Groq (about 1–3 s), then Cloudflare |
+| Android | `release/Nakshatra-1.3.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Release APK smoke test on an Android 16 emulator: 1.3.0 first-visit chat to a live AI answer (1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
 | Play Store | Not uploaded yet. Ready in `Downloads\Nakshatra Play Store`: AAB, icon, feature graphic, phone and tablet screenshots (English/Hindi), listing text and every Console answer |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 192 unit tests (`npm test`) and 66 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+Tests: 207 unit tests (`npm test`) and 66 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
 (`npm run test:e2e`) passed on 25 December 2026.
 
 ## What is built
@@ -63,26 +63,39 @@ Tests: 192 unit tests (`npm test`) and 66 Playwright phone/desktop-browser/layou
 
 ## Ask and AI answers
 
-- On-device jyotish engine (EN/Hindi/Hinglish), always available and offline.
+- On-device jyotish engine (EN/Hindi/Hinglish), always available and offline; questions other than "when" also get the
+  next months' good and careful phases.
 - **AI answers are on by default** (owner's choice: no consent button). A line at the top of the chat says what is sent,
   Settings turns it off (`cloudAi`; `aiChoice` marks a real choice, so older "off" defaults become on). Google's User Data
   policy covers third-party AI: if Play review asks for explicit consent, add one tap-to-accept step.
-- `api/` calls free models: Groq (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`; **Qwen first for Hindi**, which it
-  writes better), then Cloudflare Workers AI (`gpt-oss-120b` at default reasoning, then `qwen3.8-27b` with thinking off).
-  Gemini's free tier was rejected (it trains on the data and bans personal data); Cerebras needs a card.
+- **Answer quality** (25 December 2026, after the owner said users were not impressed; the old answers were capped at 110
+  words, saw little of the chart and got lordships wrong):
+  - The app computes what the model needs: house lords, each planet's lordships, the topic's houses, karakas and D9, the
+    dasha down to pratyantar, the next 12 months as dated phases (`src/astro/timeline.ts`) and Jupiter/Saturn/Rahu sign
+    changes. The server decides the "when" window and the remedy.
+  - Fixed layout: a bold verdict, "What your chart says", "Your timeline", "What to do now", one question back, and three
+    follow-up buttons. A reply to that question gets a short answer without repeating. A short reply keeps the last topic.
+  - `api/src/lib/facts.mjs` checks house-lord claims (English, Hindi, Hinglish); a wrong one goes to one more model.
+  - Check prompt changes on real model output: models misread loosely worded facts (lord vs occupant), so word them out.
+- **Models**: English → Groq `gpt-oss-120b` (low reasoning, 1–4 s), then `qwen3.8-27b`, `gpt-oss-20b`; Hindi/Hinglish →
+  Cloudflare `gemma-4-26b` first (natural, accurate Hindi, 8–10 s), then Groq `qwen3.8-27b`; each falls back to the rest.
+  Rejected: Gemini's free tier (trains on the data, bans personal data), Cerebras (card), DeepSeek (not on Cloudflare's
+  free plan), GLM-4.7-flash (weak).
 - The server builds the prompt from validated chart values: birth date/time/place, age, chart, dasha, transits, topic —
-  **never the name** (greetings and the "your nature" title are also left out of chat history). Hindi questions get Hindi
-  names and dates; Hinglish is detected so it is answered in Roman letters. Mantras come from a fixed list; the remedy is
-  one of a fixed few (models invented others).
+  **never the name** (greetings and the "your nature" title are also left out of chat history; earlier answers are cut
+  to their opening and closing question). Hindi questions get Hindi names, dates and dasha words; Hinglish is detected so
+  it is answered in Roman letters. Mantras come from a fixed list; the remedy is one of a fixed few (models invented
+  others). Request bodies up to 40 KB (long Hindi chats).
 - Guardrails: crisis and death questions and off-topic requests (code, homework, news) never reach the model or are
   refused; code in a reply is discarded. 10/minute and 200/day per IP, 25/day per install, 1,000/day total. Reported
   answers are kept 180 days in the `reports` container. Without keys or a connection, the on-device answer shows quietly.
 - **First visit without a profile**: "Ask a question" opens a chat that collects name, birth date, time and place
   (parses EN/Hindi/Hinglish, `src/oracle/details.ts`), then answers the question.
-- **Keys** (in the Static Web App settings only): Cloudflare and Groq added on 25 December 2026. Groq free: 100
-  requests/day and 8K tokens/min per model (about 300 answers a day); Cloudflare about 140 a day (10,000 neurons). Both
-  keys were pasted in chat, so the owner should roll them; then `./infra/set-ai-keys.ps1`. Never put keys in git or in the
-  app (anyone can unzip an APK).
+- **Keys** (in the Static Web App settings only): Cloudflare and Groq added on 25 December 2026. Free quotas: Groq 100
+  requests and 200K tokens a day, 8K tokens a minute, per model (about 200 answers a day); Cloudflare 10,000 neurons
+  (about 330 Gemma answers a day). If it runs out, Groq's paid Developer plan costs about ₹0.1 an answer. Both keys were
+  pasted in chat, so the owner should roll them; then `./infra/set-ai-keys.ps1`. Never put keys in git or in the app
+  (anyone can unzip an APK).
 - There is **no database**: profiles and chats stay on the device.
 
 ## Decisions and why

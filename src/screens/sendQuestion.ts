@@ -2,7 +2,7 @@ import type { Dispatch } from 'react';
 import { CloudLimitError, askCloud, cloudAvailable, cloudReady, type CloudTurn } from '../ai/cloud';
 import { chartContext } from '../ai/context';
 import type { Place } from '../astro/chart';
-import { answerQuestion, answerToText, offTopicAnswer, type Answer, type Lang } from '../oracle/engine';
+import { TOPIC_CONFIG, answerQuestion, answerToText, offTopicAnswer, type Answer, type Lang } from '../oracle/engine';
 import { detectSafety, isOffTopic } from '../oracle/intent';
 import type { ChatMessage, Profile } from '../state/model';
 import { kundliOf, type Action } from '../state/store';
@@ -18,8 +18,7 @@ interface Request {
   onWaiting: (waiting: boolean) => void;
 }
 
-/** Records the question, answers it on-device (or with AI when enabled) and records the answer. */
-export async function sendQuestion({ question, profile, place, lang, history, useCloud, dispatch, onWaiting }: Request): Promise<void> {
+/** Records the question, answers it on-device (or with AI when enabled) and records the answer. */export async function sendQuestion({ question, profile, place, lang, history, useCloud, dispatch, onWaiting }: Request): Promise<void> {
   const add = (message: ChatMessage) => dispatch({ type: 'addMessage', profileId: profile.id, message });
   const questionId = crypto.randomUUID();
   add({ id: questionId, role: 'user', text: question, at: Date.now() });
@@ -36,17 +35,19 @@ export async function sendQuestion({ question, profile, place, lang, history, us
 
   // Safety, age-limit and off-topic replies always come from the app itself, never from a remote model.
   if (useCloud && cloudAvailable && !local.guarded) {
+    const topic = cloudTopic(local, previous);
     onWaiting(true);
     try {
       // Without keys or a connection, the on-device answer stands without a notice.
       const reply = await cloudReady()
-        ? await askCloud(question, local.lang, cloudHistory(history), chartContext(profile, kundli, place, local.topic, Date.now()))
+        ? await askCloud(question, local.lang, cloudHistory(history), chartContext(profile, kundli, place, topic, Date.now()))
         : null;
       if (reply && 'offTopic' in reply) message = { ...message, answer: offTopicAnswer(local.lang) };
       else if (reply && 'answer' in reply) {
+        // The AI's answer carries its own dates, so the built-in windows are left out to avoid two timelines.
         const answer: Answer = {
-          topic: local.topic, lang: local.lang, title: '', paragraphs: reply.answer.split(/\n+/).filter(Boolean),
-          windows: local.windows, why: local.why, suggestions: local.suggestions,
+          topic, lang: local.lang, title: '', paragraphs: reply.answer.split(/\n+/).filter(Boolean),
+          why: local.why, suggestions: reply.followups?.length ? reply.followups : local.suggestions,
         };
         message = { ...message, source: 'cloud', answer };
       }
@@ -57,6 +58,11 @@ export async function sendQuestion({ question, profile, place, lang, history, us
     }
   }
   add(message);
+}
+
+/** A short reply ("studying") to the AI's question keeps the last topic, so the AI still gets that part of the chart. */
+export function cloudTopic(answer: Answer, previous?: Answer): Answer['topic'] {
+  return answer.topic === 'unclear' && previous && !previous.guarded && previous.topic in TOPIC_CONFIG ? previous.topic : answer.topic;
 }
 
 /** Recent turns for the model, without sensitive or off-topic messages, safety replies or anything naming the person. */

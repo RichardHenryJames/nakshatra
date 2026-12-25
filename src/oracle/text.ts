@@ -1,4 +1,5 @@
 import type { Dignity } from '../astro/chart';
+import type { Outlook } from '../astro/timeline';
 import type { LifeTopic } from './intent';
 
 /** Sentence templates for the built-in jyotish. Both languages implement the same interface. */
@@ -27,6 +28,11 @@ export interface OracleText {
   dashaIndirect: (maha: string, antar: string, until: string, theme: string) => string;
   windowsIntro: (topic: string) => string;
   noWindow: string;
+  /** For questions that do not ask "when": the months ahead. */
+  nearIntro: (topic: string) => string;
+  outlook: Record<Outlook, string>;
+  bestPhase: string;
+  phasePlanet: (planet: string) => string;
   period: (maha: string, antar: string) => string;
   reasonRules: (planet: string, house: string) => string;
   reasonOccupies: (planet: string, house: string) => string;
@@ -137,6 +143,10 @@ export const oracleEn: OracleText = {
   dashaIndirect: (maha, antar, until, theme) => `Right now you are in ${maha}–${antar} (until ${until}), ${theme}.`,
   windowsIntro: (topic) => `Stronger periods for ${topic.toLowerCase()} in the coming years:`,
   noWindow: 'No single period stands out strongly in the next few years; steady effort counts more than timing here.',
+  nearIntro: (topic) => `Your next months for ${topic.toLowerCase()}:`,
+  outlook: { good: 'Favourable', mixed: 'Mixed', care: 'Go carefully' },
+  bestPhase: 'Strongest stretch',
+  phasePlanet: (planet) => `${planet} pratyantar, a short dasha period`,
   period: (maha, antar) => `${maha}–${antar} period`,
   reasonRules: (p, house) => `${p} rules your ${house} house`,
   reasonOccupies: (p, house) => `${p} sits in your ${house} house`,
@@ -290,6 +300,10 @@ export const oracleHi: OracleText = {
   dashaIndirect: (maha, antar, until, theme) => `अभी ${maha} की महादशा में ${antar} की अंतर्दशा (${until} तक) चल रही है: ${theme}।`,
   windowsIntro: (topic) => `आने वाले सालों में ${topic} के लिए शुभ समय:`,
   noWindow: 'अगले कुछ सालों में कोई एक समय ख़ास तौर पर नहीं उभरता; यहाँ सही समय से ज़्यादा लगातार मेहनत काम आएगी।',
+  nearIntro: (topic) => `${topic} के लिए आने वाले महीने:`,
+  outlook: { good: 'अनुकूल समय', mixed: 'मिला-जुला समय', care: 'सावधानी का समय' },
+  bestPhase: 'सबसे अच्छा समय',
+  phasePlanet: (planet) => `${planet} की प्रत्यंतर दशा`,
   period: (maha, antar) => `${maha}–${antar} दशा`,
   reasonRules: (p, house) => `${p} ${house} भाव के स्वामी हैं`,
   reasonOccupies: (p, house) => `${p} आपके ${house} भाव में बैठे हैं`,

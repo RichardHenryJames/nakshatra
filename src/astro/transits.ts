@@ -193,8 +193,8 @@ export function saturnStatus(moonSign: number, now: number): SaturnStatus {
     if (!inSadeSati(saturnSignOnGrid(i))) continue;
     const t = i * SATURN_STEP;
     const current = periods[periods.length - 1];
-    // Retrograde motion can step out of a sign for a few months; treat that as the same period.
-    if (current && t - current.end < 200 * DAY_MS) current.end = t;
+    // Saturn steps back out of a sign for up to half a year while retrograde; that is still the same period.
+    if (current && t - current.end < 400 * DAY_MS) current.end = t;
     else periods.push({ start: t, end: t });
   }
   const found = periods.find((p) => p.end + SATURN_STEP >= now);

@@ -14,7 +14,8 @@ Website: https://yellow-tree-02f89cc0f.6.azurestaticapps.net · Project notes: [
   birth details. It is calculated on the device for each date, so it stays current without app updates.
 - **Ask Nakshatra**: an on-device jyotish engine in English, हिन्दी and Hinglish that explains every answer and gives dasha + Jupiter
   timing windows. It refuses to predict death, shows helplines for crisis messages and never sells remedies.
-  Free AI answers (see below). New visitors can simply ask; it collects the birth details in the chat.
+  Free AI answers add a dated 12-month timeline, a remedy and follow-up questions (see below). New visitors can simply
+  ask; it collects the birth details in the chat.
 - **Match** (36-point ashtakoota) with partner invite links, **Panchang**, **festival and vrat calendar**, **Shubh Muhurat**,
   live sky map (any date and time), tarot, numerology, share cards, kundli PDF, multiple profiles.
 - Android daily notification; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account, no ads.
@@ -37,7 +38,7 @@ Node 22+. For Android: JDK 21 and the Android SDK (API 36) with `ANDROID_HOME` s
 | `npm run android:aab` | Signed release bundle → `release/Nakshatra-<version>.aab`, then the bundle, store images and listing text → `Downloads\Nakshatra Play Store` |
 | `npm run android:apk` | Debug APK for a device |
 | `npm run assets` | Regenerate every icon and graphic from `scripts/make-assets.mjs` |
-| `npm run screenshots` | Regenerate store screenshots |
+| `npm run screenshots` | Regenerate store screenshots (builds its own copy; the Ask screen shows a live AI answer) |
 | `npm run places` | Refresh the offline place database from GeoNames |
 
 The version in `package.json` drives the web and Android version (`versionCode` = major×10000 + minor×100 + patch).
@@ -55,9 +56,11 @@ Android push alerts switch on when `android/app/google-services.json` (from a fr
 ## Ask with AI
 
 Ask answers with AI by default; people can turn it off in Settings, and a line at the top of the chat says what is sent.
-The website's own API (`api/`) passes each question, with the birth details and chart (never the name), to free models:
-[Groq](https://console.groq.com/keys) first (Qwen for Hindi), then [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
-The keys stay on the server, never in the app. Add them once, after deploying:
+The website's own API (`api/`) passes each question, with the birth details and computed chart facts (never the name), to
+free models: English to [Groq](https://console.groq.com/keys) first, Hindi and Hinglish to Gemma on
+[Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) first, each falling back to the other. An answer
+that names the wrong planet as a house's lord goes to one more model. The keys stay on the server, never in the app. Add
+them once, after deploying:
 
 ```powershell
 ./infra/set-ai-keys.ps1
@@ -66,8 +69,8 @@ The keys stay on the server, never in the app. Add them once, after deploying:
 Without keys or a connection, answers come from the device with no notice. Questions that are not astrology (such as
 requests for code) are refused; crisis and death questions are answered on the device with care. Limits: 10 questions a
 minute and 200 a day per address, 25 a day per install and 1,000 a day in total (`AI_PER_MINUTE`, `AI_IP_DAILY`,
-`AI_DEVICE_DAILY`, `AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (about 300 AI answers a day with
-Groq and 140 more with Cloudflare; after that, answers come from the device). With no paid key there is no bill.
+`AI_DEVICE_DAILY`, `AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (about 500 AI answers a day in
+all; after that, answers come from the device). With no paid key there is no bill.
 
 To point the apps at the API, build with `VITE_AI_ENDPOINT=https://<site>/api` (`deploy.ps1` prints the commands).
 `GROQ_MODELS`/`CLOUDFLARE_MODELS` override the model list, and any other OpenAI-compatible service works with `AI_BASE_URL`,

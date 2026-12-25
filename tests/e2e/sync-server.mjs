@@ -20,7 +20,8 @@ const askService = createAskService({
   env: { GROQ_API_KEY: 'test', AI_PER_MINUTE: '1000' },
   fetchImpl: async (_url, init) => {
     prompts.push(JSON.parse(init.body).messages);
-    return new Response(JSON.stringify({ choices: [{ message: { content: 'Your seventh house says the next two years are good for marriage.' } }] }));
+    const content = '**Your seventh house says the next two years are good for marriage.**\n\n**What your chart says**\n• **2029** is strong.\n\nNEXT: When should I start looking? | Will it be a love marriage?';
+    return new Response(JSON.stringify({ choices: [{ message: { content } }] }));
   },
 });
 

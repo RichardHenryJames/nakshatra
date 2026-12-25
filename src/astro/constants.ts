@@ -5,6 +5,10 @@ export const SIGN_LORDS: readonly Planet[] = [
   'mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter',
 ];
 
+/** Signs each slow planet aspects, counted from its own (1 is conjunction). */
+export const JUPITER_ASPECTS = [1, 5, 7, 9];
+export const SATURN_ASPECTS = [1, 3, 7, 10];
+
 export const EXALTATION_SIGN: Record<Planet, number> = {
   sun: 0, moon: 1, mars: 9, mercury: 5, jupiter: 3, venus: 11, saturn: 6, rahu: 1, ketu: 7,
 };
