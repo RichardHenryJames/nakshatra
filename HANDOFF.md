@@ -105,19 +105,18 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
   runs on it, Play needs its privacy-policy URL, and invite links and share cards point to it. It costs nothing to keep.
 - The app stays "Nakshatra" until the owner picks a new name (they chose "Shubh Sitare", then put the rename on hold on
   24 December). "Nakshatra: Kundli & Rashifal" nearly copies an existing app, so change the name before upload.
-- Research on 24 December 2026 (Play India search and autocomplete, Google Trends India 12 months, RDAP). Interest on
-  one scale: rashifal 70, panchang 65, kundli 43, bhavishya 28, jyotish 14, mahadasha 7.5, kundli milan 2.5,
-  **grah dasha 0.1**. Winnable searches for a new app: "kundli milan app" and "rashifal 2027" (small apps rank there).
-- Top 5 offered (title ≤ 30 characters; Hindi listing can have its own Devanagari title):
-  1. "Kundli Bhavishya: Rashifal" (recommended): three big terms, no namesake, kundlibhavishya.com/.in free.
-  2. "Rashifal 2027 Kundli Panchang": most search coverage, no brand, needs a yearly update.
-  3. "Kundli Bole: Aaj Ka Rashifal": catchy, no namesake, kundlibole.in free.
-  4. "Kundli Dekho: Aaj Ka Rashifal": matches "kundli dekhne wala app"; a mykundlidekho.com site exists.
-  5. "Grah Dasha: Kundli & Rashifal" (owner's idea): no exact namesake, but almost never searched, often said of bad
-     times, and close to the "GrahaDisha" app.
-- Rejected: Aapke Sitare (an "AapkeSitare" astrology app exists), Kundli Saathi (100K+ app), Kundli Darpan, Grah
-  Nakshatra, Janmatara, Shubhtara, Grahchaal, Nakshu, Nakshatra Sky. Check the Indian trademark register before using
-  any name.
+- **Recommended on 25 December 2026 (awaiting the owner's yes):** "Bolti Kundli: Aaj Ka Rashifal" (Hindi "बोलती कुंडली: आज
+  का राशिफल"). "Talking kundli" matches the AI chat; no Play app or astrology site uses it; boltikundli.in and .com were
+  free. Short description: "Ask your kundli: aaj ka rashifal, rashifal 2027, kundli milan & AI jyotish chat". On a rename,
+  also change the package id (only possible before the first upload). Backups: "Kundli Bole: Aaj Ka Rashifal"
+  (kundlibole.in free), "Sachi Kundli: Aaj Ka Rashifal" (.in/.com free).
+- Data (Google Trends India, 12 months): rashifal 70, kundli 43, aaj ka rashifal 18, kundli milan 2.4, meri kundli 1.3,
+  kundli bhavishya ~0. New apps with the exact phrase in the title already rank for "aaj ka rashifal" (a 3-week-old app
+  with 10 installs was #2). Play autocomplete also shows "kundli app free chat", "kundli gpt", "bhavishya dekhne wala app".
+- Rejected: Meri Kundli and Rashi Kundli (AI astrology sites use them), Sahi Kundli (sahikundli.com), Kundli Bhavishya
+  (no searches), Aapke Sitare, Kundli Saathi, Kundli Darpan, Grah Nakshatra, Grah Dasha, Shubhtara. Check the Indian
+  trademark register before using any name.
+- Start the Play closed test early: new personal accounts need 12 testers for 14 days, and rashifal 2027 peaks now.
 - No domain for now. **To connect one later:** add a CNAME `www` → `yellow-tree-02f89cc0f.6.azurestaticapps.net`, run
   `./infra/deploy.ps1 -Domain www.<domain>`, forward the bare domain to `www`, then add a Search Console **Domain**
   property (DNS TXT) and submit `/sitemap.xml`. Canonicals, sitemap and share links switch automatically.
