@@ -15,7 +15,7 @@ const data = (theme: string) => ({
   ],
   chats: {},
 });
-const ROUTES = ['', 'kundli', 'kundli?tab=planets', 'kundli?tab=insights', 'ask', 'match', 'sky', 'tarot', 'numerology',
+const ROUTES = ['', 'kundli', 'kundli?tab=planets', 'kundli?tab=insights', 'ask', 'match', 'rashifal', 'sky', 'tarot', 'numerology',
   'panchang', 'calendar', 'muhurat', 'profiles', 'settings', 'about', 'welcome'];
 
 interface Sample { text: string; rect: { x: number; y: number; w: number; h: number }; colors: number[][]; large: boolean }

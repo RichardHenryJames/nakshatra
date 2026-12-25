@@ -513,6 +513,9 @@ a.list-item:hover, button.list-item:hover { transform: translateX(3px); }
 /* The installed apps' first screen: the words fit one view and the Earth takes the height that is left. */
 .onboarding-welcome { gap: 12px; }
 .onboarding-welcome > img { width: 64px; height: 64px; }
+.welcome-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.welcome-more .btn { min-height: 56px; padding: 6px 10px; font-size: 0.92rem; line-height: 1.3; }
+.welcome-more .btn svg { flex: none; }
 .onboarding-welcome ~ picture { flex: 1 1 0; min-height: clamp(150px, 24dvh, 400px); max-height: 55dvh; }
 .onboarding-welcome ~ picture .hero-earth { object-position: center 88%; }
 @media (max-height: 950px) { .onboarding-welcome .features li:nth-child(n+4) { display: none; } }
@@ -674,6 +677,29 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 .tile strong { font-size: 0.86rem; line-height: 1.3; }
 .tile small { color: var(--muted); font-size: 0.72rem; line-height: 1.35; }
 @media (min-width: 900px) { .explore { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.tile-wide { grid-column: 1 / -1; flex-direction: row; gap: 14px; padding: 12px 16px; text-align: left; }
+.tile-wide > span { display: grid; flex: 1; min-width: 0; }
+.tile-wide svg { flex: none; }
+
+/* ---------- Rashifal ---------- */
+.rashi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rashi-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 2px; border: 1px solid var(--border);
+  border-radius: var(--r-md); background: var(--card-bg); color: var(--text); font: inherit; cursor: pointer;
+  transition: border-color 0.25s, transform 0.25s var(--ease-out);
+}
+.rashi-tile:active { transform: scale(0.96); }
+.rashi-tile strong { font-size: 0.86rem; line-height: 1.4; }
+.rashi-tile small { color: var(--muted); font-size: 0.66rem; }
+.rashi-tile > span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+.rashi-tile em { color: var(--accent); font-size: 0.66rem; font-style: normal; font-weight: 700; }
+.rashi-tile[aria-pressed='true'] { border-color: var(--primary); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--primary); }
+@media (min-width: 900px) { .rashi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.rashi-card { display: grid; gap: 14px; }
+.rashi-card p, .rashi-card h2 { margin: 0; }
+.rashi-head { display: flex; align-items: center; gap: 16px; }
+.rashi-head > div { min-width: 0; }
+.standalone { max-width: 720px; padding-top: calc(12px + var(--sat)); padding-bottom: calc(24px + var(--sab)); }
 
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
 .week button {

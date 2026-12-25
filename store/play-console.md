@@ -1,47 +1,131 @@
-# Play Console answers
+# Publishing on Play Console: every question and answer
 
-Check these against the build you upload. They differ depending on whether AI answers are enabled.
+Listing text is in [listing.md](listing.md). Answers assume the release build with cloud backup and AI answers on, and no
+Firebase file.
 
-## Data safety
+## 1. Create app
 
-### Release build (cloud backup and AI answers, no Firebase file)
+| Field | Answer |
+|---|---|
+| App name | Nakshatra: Aaj Ka Rashifal |
+| Default language | English (India) – en-IN (add Hindi hi-IN under **Store listing → Manage translations**) |
+| App or game | App |
+| Free or paid | Free (a free app can never become paid) |
+| Declarations | Tick Developer Program Policies and US export laws |
 
-AI answers are on by default and can be turned off in Settings; a line at the top of the chat says what is sent before the
-first question. Cloud backup is off until turned on; it is end-to-end encrypted and needs no declaration (confirm before
-submitting). AI answers do:
+## 2. App content (Policy → App content)
+
+| Section | Answer |
+|---|---|
+| Privacy policy | `https://yellow-tree-02f89cc0f.6.azurestaticapps.net/privacy.html` (your domain once connected) |
+| App access | All functionality is available without special access (no login) |
+| Ads | No, my app does not contain ads |
+| Target audience and content | Age group **18 and over** only. “Could your store listing unintentionally appeal to children?” **No** |
+| News app | No |
+| Government app | No |
+| Financial features | My app doesn’t provide any financial features |
+| Health apps | My app doesn’t have any health features (a horoscope’s “health” score is not one) |
+| Advertising ID | No (the app has no `AD_ID` permission) |
+
+### Content rating (IARC)
+
+Email address, then category **All Other App Types**.
 
 | Question | Answer |
 |---|---|
-| Collects data | Yes |
-| Data types | Personal info → *Other info* (birth date, time and place; the name is **not** sent); Messages → *Other in-app messages* (questions and recent chat); App activity → *Other user-generated content* (reported answers); Device or other IDs (a random ID for the install, for the free daily limit) |
-| Collected or shared | Collected. Groq and Cloudflare act as service providers, which Play does not count as sharing. |
-| Processed ephemerally | Yes (nothing is stored), once Groq **Zero Data Retention** is on. Reported answers: no (kept 180 days for safety review). |
-| Required or optional | Optional (users can turn AI answers off) |
-| Purpose | App functionality; the ID and reports also fraud prevention, security and compliance |
-| Encrypted in transit | Yes |
-| Deletion requests | Via the contact email on the listing |
+| Ratings-relevant content (violence, sexuality, language, drugs…) downloaded as part of the app? | No |
+| Can users interact or exchange content with other users? | No |
+| Content not in the initial download, including AI-generated content? | **Yes**; then **No** to violence, sexual content, language and drugs (answers are filtered) |
+| Promotes or sells age-restricted products or activities? | No |
+| Shares the user’s current location with other users? | No |
+| Allows purchase of digital goods? | No |
+| Cash rewards, crypto or NFTs? | No |
+| Is it a web browser or search engine? | No |
+| Is it primarily a news or educational product? | No |
 
-Providers checked 24 December 2026: neither Groq nor Cloudflare Workers AI trains on this data.
+## 3. Data safety
 
-If Play review asks for explicit consent (its User Data policy covers third-party AI), add one tap-to-accept step before the
+AI answers are on by default and can be turned off in Settings; a line at the top of the chat says what is sent before the
+first question. Cloud backup is off until turned on and is end-to-end encrypted, which Play exempts from declaration.
+
+**Overview**
+
+| Question | Answer |
+|---|---|
+| Does your app collect or share any of the required user data types? | Yes |
+| Is all collected user data encrypted in transit? | Yes |
+| Account creation | My app does not allow users to create an account |
+| Do you provide a way for users to request that their data is deleted? | Yes (Settings → Delete all data; reports via the contact email) |
+
+**Data types:** tick only these four.
+
+| Data type | What it is here |
+|---|---|
+| Personal info → *Other info* | Birth date, time and place (the name is **not** sent) |
+| Messages → *Other in-app messages* | The question and the last few messages of that chat |
+| App activity → *Other user-generated content* | An answer the user reports, with its question, deleted after 180 days |
+| Device or other IDs | A random ID for this install, for the free daily limit |
+
+**For each type:** Collected **yes**, Shared **no** (Groq and Cloudflare are service providers).
+
+| Data type | Processed ephemerally | Required or optional | Purposes |
+|---|---|---|---|
+| Other info | Yes* | Optional | App functionality |
+| Other in-app messages | Yes* | Optional | App functionality |
+| Other user-generated content | No | Optional | App functionality; Fraud prevention, security and compliance |
+| Device or other IDs | No | Optional | App functionality; Fraud prevention, security and compliance |
+
+\* Only once **Zero Data Retention** is turned on in the Groq console; until then answer “No”. Cloudflare Workers AI, the
+fallback, does not keep prompts. Neither trains on this data (checked 24 December 2026).
+
+If review asks for explicit consent (the User Data policy covers third-party AI), add one tap-to-accept step before the
 first AI question.
 
-### Build with push alerts (`android/app/google-services.json` present)
+With push alerts (`android/app/google-services.json` present) also declare Device or other IDs for the Firebase token:
+optional, app functionality and developer communications, deleted when the user turns alerts off.
 
-- Also collects **Device or other IDs** (Firebase installation ID and token): optional, app functionality and developer
-  communications, encrypted in transit, not shared. Deleted when the user turns alerts off.
+## 4. Store settings and listing
 
-## Other declarations
+| Field | Answer |
+|---|---|
+| Category | Lifestyle |
+| Tags | Up to 5: pick the closest to astrology and horoscope |
+| Contact email | Required and public; use one you are happy to show |
+| Website | Optional: the site above, or your domain |
+| App name, descriptions, release notes | From [listing.md](listing.md), for en-IN and hi-IN |
+| Icon, feature graphic | [graphics/](graphics/) |
+| Phone screenshots | [screenshots/](screenshots/): `phone-en-*` for English, `phone-hi-*` for Hindi |
+| Countries | India, plus any others you want |
 
-- **Privacy policy URL:** `https://yellow-tree-02f89cc0f.6.azurestaticapps.net/privacy.html` (use your domain once connected;
-  add your contact email to `public/privacy.html` first).
-- **Ads:** No.
-- **App access:** All features available without login.
-- **Content rating (IARC):** no violence, sexual content, gambling or user-to-user communication.
-- **Target audience:** 18+ keeps the app outside the Families policy. The app already refuses marriage and love timing for minors.
-- **AI-generated content:** AI answers have an in-app **Report** button and a server-side safety prompt; crisis messages are never
-  sent to the model and show helplines instead, and anything that is not astrology (such as requests for code) is refused.
-- **Health:** not a health app. **Financial features:** none.
-- **Permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` and `WAKE_LOCK` (to
-  restore reminders after a restart), plus `com.google.android.c2dm.permission.RECEIVE` from the Firebase messaging library (idle
-  until push alerts are configured). The exact-alarm permission is removed.
+## 5. Release
+
+- **App signing:** keep **Google Play App Signing** (the default) and upload the AAB, which is signed with your upload key.
+  Back up `keystore/` and `keystore.properties` somewhere private; never commit them.
+- **Package name** `app.nakshatra.jyotish` is fixed for ever after the first upload.
+- Permissions: `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` and
+  `com.google.android.c2dm.permission.RECEIVE` (Firebase messaging, idle until push is set up). None needs a declaration form.
+- AI-generated content policy: covered by the “AI-generated” label, the **Report** button and the server-side safety prompt.
+  Crisis messages never reach the model (helplines are shown) and non-astrology requests are refused.
+
+## 6. Testing and production access
+
+Personal developer accounts created after 13 November 2023 must run a **closed test with at least 12 testers opted in for 14
+days in a row** before applying for production. Older and organisation accounts can release straight away.
+
+1. **Testing → Closed testing** → new release → upload the AAB.
+2. Add testers by email list or Google Group and send them the opt-in link. Recruit 15–20, so one dropping out does not reset
+   you below 12. Ask them to open the app on several days and send feedback.
+3. After 14 days, **Dashboard → Apply for production**. Review takes up to 7 days.
+
+**Questions in the application.** Answer with what actually happened; the brackets are yours to fill.
+
+| Question | Draft answer |
+|---|---|
+| How easy was it to recruit testers? | Pick the honest option |
+| How engaged were your testers? | [N] testers opened it on [X] days and used rashifal, kundli, matching, panchang and Ask, much as real users would. |
+| Summarise the feedback and how you collected it | Collected on [WhatsApp/email]. Main points: [1], [2], [3]. |
+| Who is your intended audience? | Adults (18+) in India and Indians abroad who follow Vedic astrology: daily rashifal, kundli, kundli milan, panchang and vrat dates, in Hindi or English. |
+| How does your app provide value? | Rashifal for all 12 rashis and a personal daily reading worked out from the user’s own kundli, with the reasons shown. Free kundli, 36-guna matching, panchang and vrat calendar that work offline, AI answers about their chart; no ads, no sign-up, no paid consultations. |
+| Expected installs in the first year | 10K–100K (or your own estimate) |
+| What did you change after testing? | [Fixes made from the feedback above.] |
+| How did you decide it is ready for production? | Testers used every main feature for 14 days; no crashes in Android vitals; automated end-to-end, unit and accessibility tests pass; privacy policy and data safety reviewed. |

@@ -8,7 +8,18 @@ export const uiEn = {
   nav: {
     today: 'Today', kundli: 'Kundli', ask: 'Ask', match: 'Match', more: 'More', panchang: 'Panchang',
     muhurat: 'Muhurat', profiles: 'Profiles', settings: 'Settings', about: 'About & privacy', main: 'Main',
-    sky: 'Live Sky', tarot: 'Tarot', numerology: 'Numerology', calendar: 'Festivals',
+    sky: 'Live Sky', tarot: 'Tarot', numerology: 'Numerology', calendar: 'Festivals', rashifal: 'Rashifal',
+  },
+  rashifal: {
+    title: { today: 'Aaj Ka Rashifal', tomorrow: 'Kal Ka Rashifal' },
+    when: 'Day', today: 'Today', tomorrow: 'Tomorrow', pick: 'Choose a rashi', yours: 'Your rashi',
+    name: (rashi: string) => rashi,
+    open: 'Today’s rashifal', hint: 'All 12 rashis, today and tomorrow',
+    basis: 'A rashifal is read by your Moon sign (chandra rashi).',
+    unknown: 'Don’t know your rashi?', find: 'Find it from your birth details',
+    share: 'Share this rashifal',
+    message: (rashi: string, title: string, score: number, headline: string) =>
+      `${title} for ${rashi}: ${score}/100, ${headline}. (Nakshatra app)`,
   },
   calendar: {
     title: 'Festivals & vrats', prev: 'Previous month', next: 'Next month', thisMonth: 'This month', show: 'Show',

@@ -8,6 +8,12 @@ export const isNative = Capacitor.isNativePlatform();
 /** Where links people share should point: the website, also from inside the Android app. */
 export const shareOrigin = () => (isNative ? __SITE_URL__ : location.origin);
 
+/** The foot of a shared picture: it names the site only once it has its own short domain. */
+export function shareFooter(text: string): string {
+  const { host } = new URL(shareOrigin());
+  return /localhost|azurestaticapps\.net/.test(host) ? text : `${text} · ${host}`;
+}
+
 export async function shareText(title: string, text: string): Promise<'shared' | 'copied' | 'failed'> {
   try {
     if (isNative) {

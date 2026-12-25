@@ -29,6 +29,7 @@ const load = {
   Numerology: () => import('./screens/Numerology'),
   Panchang: () => import('./screens/Panchang'),
   Profiles: () => import('./screens/Profiles'),
+  Rashifal: () => import('./screens/Rashifal'),
   Settings: () => import('./screens/Settings'),
   Sky: () => import('./screens/Sky'),
   Tarot: () => import('./screens/Tarot'),
@@ -43,6 +44,7 @@ const Muhurat = lazy(() => load.Muhurat().then((m) => ({ default: m.Muhurat })))
 const Numerology = lazy(() => load.Numerology().then((m) => ({ default: m.Numerology })));
 const Panchang = lazy(() => load.Panchang().then((m) => ({ default: m.Panchang })));
 const Profiles = lazy(() => load.Profiles().then((m) => ({ default: m.Profiles })));
+const Rashifal = lazy(() => load.Rashifal().then((m) => ({ default: m.Rashifal })));
 const Settings = lazy(() => load.Settings().then((m) => ({ default: m.Settings })));
 const Sky = lazy(() => load.Sky().then((m) => ({ default: m.Sky })));
 const Tarot = lazy(() => load.Tarot().then((m) => ({ default: m.Tarot })));
@@ -169,6 +171,7 @@ function Screens() {
         <Route path="/ask" element={<Ask key={profile.id} profile={profile} />} />
         <Route path="/match" element={<Match />} />
         <Route path="/more" element={<More />} />
+        <Route path="/rashifal" element={<Rashifal key={profile.id} profile={profile} />} />
         <Route path="/sky" element={<Sky key={profile.id} profile={profile} />} />
         <Route path="/tarot" element={<Tarot key={profile.id} profile={profile} />} />
         <Route path="/numerology" element={<Numerology key={profile.id} profile={profile} />} />

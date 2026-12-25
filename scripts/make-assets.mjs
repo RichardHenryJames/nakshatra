@@ -60,7 +60,7 @@ const earth = await sharp(join(root, 'public/visuals/horizon-wide-1920.webp')).r
 const feature = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">${DEFS}
   <g transform="translate(84 62) scale(0.52)">${emblem('url(#gold)', '#0b0a20')}</g>
   <text x="360" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="78" font-weight="300" letter-spacing="14" fill="#fff">NAKSHATRA</text>
-  <text x="364" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#cfd3f5">Kundli · Daily guidance · Live sky · Matching</text>
+  <text x="364" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#cfd3f5">Aaj Ka Rashifal · Kundli · Matching · Live sky</text>
   <text x="364" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#f5c65a">Private. Offline. Shows you why.</text>
 </svg>`;
 await sharp(earth).composite([{ input: Buffer.from(feature) }]).flatten({ background: '#020207' }).png()

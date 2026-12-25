@@ -1,7 +1,7 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 25 December 2026 (version 1.2.2).
+decisions taken and what is still open. Last updated: 25 December 2026 (version 1.2.3).
 
 ## Goal (the owner's words, tidied)
 
@@ -24,21 +24,23 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 
 | Item | State |
 |---|---|
-| Website | Live (1.2.2): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
+| Website | Live (1.2.3): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.2.2.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: first-visit chat to an AI answer (1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Android | `release/Nakshatra-1.2.3.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: welcome → rashifal → Back, and the birth form (1.2.0: first-visit chat to an AI answer, kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | AI answers | Live: Groq (about 1–3 s), then Cloudflare |
-| Play Store | Not uploaded yet; `store/screenshots` still show the design before the redesign |
+| Play Store | Not uploaded yet. Ready: listing (`store/listing.md`), every Console answer (`store/play-console.md`), graphics and English/Hindi screenshots |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 191 unit tests (`npm test`) and 58 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+Tests: 191 unit tests (`npm test`) and 64 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
 (`npm run test:e2e`) passed on 25 December 2026.
 
 ## What is built
 
 - Kundli (Lahiri, North/South, D9, dasha, yogas, Manglik, Kaal Sarp, Sade Sati, name letter) with **PDF download**, daily
-  guidance with reasons, Ask (see below), 36-guna matching with **invite links**, panchang, **festival and vrat calendar**
+  guidance with reasons, **aaj/kal ka rashifal for all 12 rashis** (`/rashifal`; in the app it opens from the welcome
+  screen without birth details; share card), Ask (see below), 36-guna matching with **invite links**, panchang,
+  **festival and vrat calendar**
   (Ekadashi, Purnima, Amavasya, Pradosh, Chaturthi and festivals; checked against Drik Panchang 2026/2027), muhurat, live
   sky map with **date and time search** (1900–2100), tarot, numerology, share cards, EN/HI, dark/light.
 - Optional end-to-end encrypted cloud backup (recovery code; Azure Functions + Blob Storage).
@@ -101,26 +103,16 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 
 ## Name, domain and app-first launch
 
+- **Name (owner decided, 25 December 2026): "Nakshatra: Aaj Ka Rashifal"**, Hindi "नक्षत्र कुंडली: आज का राशिफल", package
+  `app.nakshatra.jyotish` (fixed at the first upload). The app has an in-app 12-rashi rashifal screen so the title is true.
 - The owner is leaning to **app only** (Google Play), no website push. The Azure site must stay up anyway: the backup API
   runs on it, Play needs its privacy-policy URL, and invite links and share cards point to it. It costs nothing to keep.
-- The app stays "Nakshatra" until the owner picks a new name (they chose "Shubh Sitare", then put the rename on hold on
-  24 December). "Nakshatra: Kundli & Rashifal" nearly copies an existing app, so change the name before upload.
-- **Recommended on 25 December 2026 (awaiting the owner's yes):** "Bolti Kundli: Aaj Ka Rashifal" (Hindi "बोलती कुंडली: आज
-  का राशिफल"). "Talking kundli" matches the AI chat; no Play app or astrology site uses it; boltikundli.in and .com were
-  free. Short description: "Ask your kundli: aaj ka rashifal, rashifal 2027, kundli milan & AI jyotish chat". On a rename,
-  also change the package id (only possible before the first upload). Backups: "Kundli Bole: Aaj Ka Rashifal"
-  (kundlibole.in free), "Sachi Kundli: Aaj Ka Rashifal" (.in/.com free).
+- Known risks, accepted: a crowded name ("Nakshatra: Kundli, Rashifal", Nakshatra Vani and Nakshatra.ai on Play), Google
+  "nakshatra" searches are mostly malls and hotels, and others hold NAKSHATRA trademarks in several classes including 42.
+  If a fallback is ever needed: "Bolti Kundli: Aaj Ka Rashifal" (boltikundli.in/.com were free).
 - Data (Google Trends India, 12 months): rashifal 70, kundli 43, aaj ka rashifal 18, kundli milan 2.4, meri kundli 1.3,
-  kundli bhavishya ~0. New apps with the exact phrase in the title already rank for "aaj ka rashifal" (a 3-week-old app
-  with 10 installs was #2). Play autocomplete also shows "kundli app free chat", "kundli gpt", "bhavishya dekhne wala app".
-- Rejected: Meri Kundli and Rashi Kundli (AI astrology sites use them), Sahi Kundli (sahikundli.com), Kundli Bhavishya
-  (no searches), Aapke Sitare, Kundli Saathi, Kundli Darpan, Grah Nakshatra, Grah Dasha, Shubhtara. Check the Indian
-  trademark register before using any name.
+  kundli bhavishya ~0. Play autocomplete also shows "kundli app free chat", "kundli gpt", "bhavishya dekhne wala app".
 - Start the Play closed test early: new personal accounts need 12 testers for 14 days, and rashifal 2027 peaks now.
-- Owner asked about keeping the brand, "Nakshatra: Aaj Ka Rashifal": workable (no rename, same winnable phrase; Hindi
-  "नक्षत्र कुंडली: आज का राशिफल" fits कुंडली too), but the name is crowded ("Nakshatra: Kundli, Rashifal" launched 6
-  December, Nakshatra Vani and Nakshatra.ai at 10K) and Google "nakshatra" searches are mostly malls, hotels, cinemas
-  and jewellers. NAKSHATRA is registered by others in several trademark classes, including 42.
 - No domain for now. **To connect one later:** add a CNAME `www` → `yellow-tree-02f89cc0f.6.azurestaticapps.net`, run
   `./infra/deploy.ps1 -Domain www.<domain>`, forward the bare domain to `www`, then add a Search Console **Domain**
   property (DNS TXT) and submit `/sitemap.xml`. Canonicals, sitemap and share links switch automatically.
@@ -193,9 +185,8 @@ needs Real-ESRGAN weights.
 
 - Delete the old East Asia site `nakshatra-zsbchd` (still serving 1.2.1) once the owner agrees.
 - Owner: roll the Groq and Cloudflare keys pasted in chat; turn on Groq Zero Data Retention.
-- Contact email in `public/privacy.html`, then use that URL as the Play privacy policy.
-- Decide the name before the first Play upload; new personal Play accounts need a 12-tester, 14-day closed test.
-- Regenerate Play screenshots (`scripts/screenshots.mjs` predates the redesign).
+- Publish: follow `store/play-console.md` (every Console question answered); new personal Play accounts need a
+  12-tester, 14-day closed test. A contact email on the listing doubles as the privacy contact.
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
 - Test on a physical phone; iOS not built.

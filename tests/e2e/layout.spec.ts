@@ -14,8 +14,8 @@ const data = (lang: string) => ({
   chats: {},
 });
 
-const ROUTES = ['', 'kundli', 'kundli?tab=planets', 'kundli?tab=dasha', 'kundli?tab=insights', 'ask', 'match', 'sky', 'tarot',
-  'numerology', 'panchang', 'calendar', 'muhurat', 'profiles', 'settings', 'about', 'more', 'welcome'];
+const ROUTES = ['', 'kundli', 'kundli?tab=planets', 'kundli?tab=dasha', 'kundli?tab=insights', 'ask', 'match', 'rashifal', 'sky',
+  'tarot', 'numerology', 'panchang', 'calendar', 'muhurat', 'profiles', 'settings', 'about', 'more', 'welcome'];
 const VIEWPORTS = [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
 
 /** Finds sideways scrolling, content off screen and controls too small to tap. */

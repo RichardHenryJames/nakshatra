@@ -14,7 +14,18 @@ export const uiHi: UI = {
   nav: {
     today: 'आज', kundli: 'कुंडली', ask: 'पूछें', match: 'मिलान', more: 'और', panchang: 'पंचांग', muhurat: 'मुहूर्त',
     profiles: 'प्रोफ़ाइल', settings: 'सेटिंग', about: 'ऐप के बारे में', main: 'मुख्य',
-    sky: 'ग्रह गोचर', tarot: 'टैरो', numerology: 'अंक ज्योतिष', calendar: 'व्रत-त्योहार',
+    sky: 'ग्रह गोचर', tarot: 'टैरो', numerology: 'अंक ज्योतिष', calendar: 'व्रत-त्योहार', rashifal: 'राशिफल',
+  },
+  rashifal: {
+    title: { today: 'आज का राशिफल', tomorrow: 'कल का राशिफल' },
+    when: 'किस दिन का', today: 'आज', tomorrow: 'कल', pick: 'अपनी राशि चुनें', yours: 'आपकी राशि',
+    name: (rashi: string) => `${rashi} राशि`,
+    open: 'आज का राशिफल', hint: 'सभी 12 राशियों का आज और कल का हाल',
+    basis: 'राशिफल चंद्र राशि (जन्म राशि) के हिसाब से देखा जाता है।',
+    unknown: 'अपनी राशि नहीं पता?', find: 'जन्म विवरण से जानें',
+    share: 'यह राशिफल शेयर करें',
+    message: (rashi: string, title: string, score: number, headline: string) =>
+      `${rashi} का ${title}: ${score}/100, ${headline}। (नक्षत्र ऐप)`,
   },
   calendar: {
     title: 'व्रत और त्योहार', prev: 'पिछला महीना', next: 'अगला महीना', thisMonth: 'इस महीने', show: 'दिखाएँ',

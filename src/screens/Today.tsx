@@ -7,7 +7,7 @@ import { CHOGHADIYA_QUALITY, rahuKaal } from '../astro/panchang';
 import { moonPhase } from '../astro/sky';
 import { addDays, deviceTimeZone, sameClock, weekday, zonedDate, zonedToUtc } from '../astro/time';
 import { timingsAt } from '../astro/timing';
-import { forecast, saturnPhase, type AreaKey, type ColorKey } from '../astro/transits';
+import { forecast, saturnPhase, type AreaKey } from '../astro/transits';
 import { Art, PlanetArt } from '../components/Art';
 import { Horizon } from '../components/Horizon';
 import { MoonIcon } from '../components/MoonIcon';
@@ -15,18 +15,16 @@ import { ObservanceCard } from '../components/ObservanceCard';
 import { Page } from '../components/Page';
 import { ReminderPrompt } from '../components/ReminderPrompt';
 import { ScoreRing, scoreTone } from '../components/ScoreRing';
+import { SWATCH } from '../components/swatches';
 import { useToast } from '../components/Toast';
 import { formatCalendarDate, formatDate, formatTime, formatWeekday, placeName } from '../i18n/format';
 import { describeFactor, taraNote } from '../oracle/factors';
-import { shareOrigin } from '../platform/native';
+import { shareFooter, shareOrigin } from '../platform/native';
 import type { Profile } from '../state/model';
 import { kundliOf, useCurrentPlace, useI18n } from '../state/store';
 import { useNow } from '../state/useNow';
 
 const AREAS: AreaKey[] = ['love', 'career', 'money', 'health'];
-const SWATCH: Record<ColorKey, string> = {
-  orange: '#ff8a1f', white: '#f8f5ee', red: '#e23b3b', green: '#2fa36b', yellow: '#f4c531', pink: '#f27ab0', blue: '#2b3a8c',
-};
 
 export function Today({ profile }: { profile: Profile }) {
   const { t, names, content, lang } = useI18n();
@@ -62,7 +60,6 @@ export function Today({ profile }: { profile: Profile }) {
   const share = async () => {
     try {
       const { shareDayCard } = await import('../platform/shareCard');
-      const host = new URL(shareOrigin()).host;
       const outcome = await shareDayCard({
         file: `nakshatra-${day.date}.jpg`,
         brand: t.appName,
@@ -77,8 +74,7 @@ export function Today({ profile }: { profile: Profile }) {
           [t.today.number, String(day.luckyNumber)],
           ...(day.luckyTime ? [[t.today.goodTime, `${time(day.luckyTime.start)} – ${time(day.luckyTime.end)}`] as [string, string]] : []),
         ],
-        // The address goes on the picture once the site has its own short domain.
-        footer: /localhost|azurestaticapps\.net/.test(host) ? t.today.cardFooter : `${t.today.cardFooter} · ${host}`,
+        footer: shareFooter(t.today.cardFooter),
         message: `${t.today.shareText(profile.name, day.overall, headline.title)}\n${shareOrigin()}/`,
       });
       if (outcome === 'saved') toast(t.today.cardSaved);
@@ -154,6 +150,11 @@ export function Today({ profile }: { profile: Profile }) {
         </section>
 
         <nav className="explore span-2" aria-label={t.today.explore}>
+          <Link to="/rashifal" className="tile tile-wide">
+            <Art name="planets/jupiter" className="" />
+            <span><strong>{t.rashifal.title.today}</strong><small>{t.rashifal.hint}</small></span>
+            <ChevronRight aria-hidden />
+          </Link>
           {tiles.map(([to, art, title, hint]) => (
             <Link key={to} to={to} className="tile">
               <Art name={art} className="" />

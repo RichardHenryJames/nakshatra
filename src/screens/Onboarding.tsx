@@ -1,5 +1,5 @@
-import { Check, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Sparkles, SunMoon } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { backupAvailable } from '../cloud/backup';
 import { BirthForm } from '../components/BirthForm';
 import { Dialog } from '../components/Dialog';
@@ -17,6 +17,8 @@ import { useI18n, useStore } from '../state/store';
 import { FirstChat } from './FirstChat';
 import { Landing } from './Landing';
 
+const Rashifal = lazy(() => import('./Rashifal').then((m) => ({ default: m.Rashifal })));
+
 export function Onboarding() {
   const { dispatch } = useStore();
   const { t, lang } = useI18n();
@@ -24,32 +26,55 @@ export function Onboarding() {
   const invite = inviteInHash(window.location.hash);
   // Visitors from a search page or an invite go straight to the form (or the chat) and keep their destination.
   const direct = intent.fromSearch || !!invite;
-  const [step, setStep] = useState<'welcome' | 'details' | 'chat'>(
-    window.location.hash.startsWith('#/ask') ? 'chat' : direct ? 'details' : 'welcome',
+  const [step, setStep] = useState<'welcome' | 'details' | 'chat' | 'rashifal'>(
+    window.location.hash.startsWith('#/ask') ? 'chat' : window.location.hash.startsWith('#/rashifal') ? 'rashifal'
+      : direct ? 'details' : 'welcome',
   );
+  // Where to land once the details are in: someone looking up their rashi returns to the rashifal.
+  const after = useRef('#/');
   const [privacy, setPrivacy] = useState(false);
   const [restore, setRestore] = useState(false);
   // The website introduces itself first; the Android app goes straight to the welcome card.
   const isWeb = !isNative;
 
+  // The Android back button returns from the rashifal to the welcome screen.
+  useEffect(() => {
+    if (step !== 'rashifal') return;
+    const back = () => {
+      if (!window.location.hash.startsWith('#/rashifal')) setStep('welcome');
+    };
+    window.addEventListener('hashchange', back);
+    return () => window.removeEventListener('hashchange', back);
+  }, [step]);
+
   const finish = (details: Omit<Profile, 'id'>) => {
     // Start on Today even if data was deleted from another screen.
-    if (!direct) window.location.hash = '#/';
+    if (!direct) window.location.hash = after.current;
     intent.fromSearch = false;
     addProfile(details);
   };
 
-  const start = () => {
+  /** Opens the birth form, and remembers where to land once it is filled in. */
+  const showForm = (then: string) => {
+    after.current = then;
     window.scrollTo(0, 0);
     setStep('details');
   };
+
+  const start = () => showForm('#/');
 
   const openChat = () => {
     window.scrollTo(0, 0);
     setStep('chat');
   };
 
-  const leaveChat = () => {
+  const openRashifal = () => {
+    window.scrollTo(0, 0);
+    window.location.hash = '#/rashifal';
+    setStep('rashifal');
+  };
+
+  const leaveScreen = () => {
     history.replaceState(history.state, '', location.pathname);
     setStep('welcome');
   };
@@ -66,9 +91,22 @@ export function Onboarding() {
   if (step === 'chat') {
     return (
       <>
-        <FirstChat onBack={leaveChat} onPrivacy={() => setPrivacy(true)} />
+        <FirstChat onBack={leaveScreen} onPrivacy={() => setPrivacy(true)} />
         {dialogs}
       </>
+    );
+  }
+
+  if (step === 'rashifal') {
+    const findRashi = () => {
+      // Back on the form then behaves as it does after "Get started", instead of doing nothing once.
+      history.replaceState(history.state, '', location.pathname);
+      showForm('#/rashifal');
+    };
+    return (
+      <Suspense fallback={null}>
+        <Rashifal onBack={leaveScreen} onFindRashi={findRashi} />
+      </Suspense>
     );
   }
 
@@ -96,7 +134,10 @@ export function Onboarding() {
             <Segmented label="Language / भाषा" value={lang} onChange={(next) => dispatch({ type: 'settings', patch: { lang: next } })}
               options={[{ value: 'en', label: 'English' }, { value: 'hi', label: 'हिन्दी' }]} />
             <button type="button" className="btn btn-primary btn-block" onClick={start}>{t.onboarding.getStarted}</button>
-            <button type="button" className="btn btn-ghost btn-block" onClick={openChat}><Sparkles aria-hidden />{t.firstChat.open}</button>
+            <div className="welcome-more">
+              <button type="button" className="btn btn-ghost" onClick={openRashifal}><SunMoon aria-hidden />{t.rashifal.open}</button>
+              <button type="button" className="btn btn-ghost" onClick={openChat}><Sparkles aria-hidden />{t.firstChat.open}</button>
+            </div>
             {backupAvailable && <button type="button" className="link-btn" style={{ alignSelf: 'center' }} onClick={() => setRestore(true)}>{t.backup.have}</button>}
           </>
         ) : (
