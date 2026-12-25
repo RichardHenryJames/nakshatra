@@ -7,10 +7,12 @@ param(
   [string]$Subscription = (az account show --query id --output tsv),
   [string]$ResourceGroup = 'rg-nakshatra',
   [string]$Location = 'eastasia',
+  # Region of the website and API. Groq refuses requests from East Asia (Hong Kong).
+  [string]$SiteLocation = 'eastus2',
   [string]$Name = 'nakshatra',
   [string]$Domain,
-  # The Android and desktop apps' origins; the website's own addresses are added.
-  [string]$AllowedOrigins = 'app://nakshatra,https://localhost'
+  # The Android app's origin; the website's own addresses are added.
+  [string]$AllowedOrigins = 'https://localhost'
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -24,7 +26,7 @@ az rest --method get --output none 2>$null --url "https://management.azure.com/s
 $alertEmail = if ($LASTEXITCODE -eq 0) { '' } else { az account show --subscription $Subscription --query user.name --output tsv }
 
 $outputs = az deployment group create --subscription $Subscription --resource-group $ResourceGroup --template-file infra/main.bicep `
-  --parameters name=$Name location=$Location alertEmail=$alertEmail --query properties.outputs --output json | ConvertFrom-Json
+  --parameters name=$Name location=$Location siteLocation=$SiteLocation alertEmail=$alertEmail --query properties.outputs --output json | ConvertFrom-Json
 Assert-Ok 'Creating Azure resources'
 
 $site = $outputs.siteName.value
@@ -60,4 +62,4 @@ $env:VITE_AI_ENDPOINT = $null
 
 $url = $outputs.url.value
 Write-Host "Website: $siteUrl"
-Write-Host "Build apps: `$env:VITE_SITE_URL = '$siteUrl'; `$env:VITE_SYNC_ENDPOINT = '$url/api'; `$env:VITE_AI_ENDPOINT = '$url/api'; npm run android:aab; npm run desktop:dist"
+Write-Host "Build the Android app: `$env:VITE_SITE_URL = '$siteUrl'; `$env:VITE_SYNC_ENDPOINT = '$url/api'; `$env:VITE_AI_ENDPOINT = '$url/api'; npm run android:aab; node scripts/gradle.mjs assembleRelease"

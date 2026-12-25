@@ -158,9 +158,9 @@ describe('backup service', () => {
     expect(await handle({ method: 'GET', id: ID, key: KEY })).toMatchObject({ status: 200 });
   });
 
-  it('turns away other websites, not the site, the apps or non-browsers', () => {
+  it('turns away other websites, not the site, the app or non-browsers', () => {
     const from = (origin?: string, site?: string) => allowedCaller(new Headers({ ...(origin && { origin }), ...(site && { 'sec-fetch-site': site }) }));
-    expect([from('https://localhost', 'cross-site'), from('app://nakshatra'), from('https://any.site', 'same-origin'), from()]).toEqual([true, true, true, true]);
+    expect([from('https://localhost', 'cross-site'), from('https://any.site', 'same-origin'), from()]).toEqual([true, true, true]);
     expect([from('https://evil.example', 'cross-site'), from('null')]).toEqual([false, false]);
   });
 

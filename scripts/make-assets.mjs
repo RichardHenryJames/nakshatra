@@ -1,4 +1,4 @@
-// Renders every icon and graphic from one vector design: web, PWA, Android, desktop and Play Store.
+// Renders every icon and graphic from one vector design: web, PWA, Android and Play Store.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,8 +42,6 @@ await png(rounded, 192, 'public/icons/icon-192.png');
 await png(rounded, 512, 'public/icons/icon-512.png');
 await png(fullBleed, 512, 'public/icons/maskable-512.png');
 await png(fullBleed, 180, 'public/icons/apple-touch-icon.png');
-await png(rounded, 1024, 'build/icon.png');
-await png(rounded, 256, 'electron/icon.png');
 await png(fullBleed, 512, 'store/graphics/play-icon-512.png');
 
 const res = 'android/app/src/main/res';

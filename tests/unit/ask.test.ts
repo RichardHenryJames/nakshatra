@@ -78,6 +78,13 @@ describe('Ask service', () => {
     });
   });
 
+  it('asks Qwen first for Hindi, which writes it better', async () => {
+    const { send, calls } = service(says('ठीक है।'));
+    await send('मेरा करियर कैसा रहेगा?', { lang: 'hi' });
+    await send('How is my career?');
+    expect(calls.map((c) => c.body.model)).toEqual(['qwen/qwen3.8-27b', 'openai/gpt-oss-120b']);
+  });
+
   it('moves to the next model when one is busy, and rests it', async () => {
     const { send, calls, later } = service((model) => (model === 'openai/gpt-oss-120b'
       ? new Response('slow down', { status: 429, headers: { 'retry-after': '30' } }) : says('ok.')()));

@@ -33,7 +33,7 @@ first AI question.
 
 ## Other declarations
 
-- **Privacy policy URL:** `https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net/privacy.html` (use your domain once connected;
+- **Privacy policy URL:** `https://yellow-tree-02f89cc0f.6.azurestaticapps.net/privacy.html` (use your domain once connected;
   add your contact email to `public/privacy.html` first).
 - **Ads:** No.
 - **App access:** All features available without login.

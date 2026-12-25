@@ -1,6 +1,6 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { isElectron, isNative } from './native';
+import { isNative } from './native';
 
 export interface DayCard {
   file: string;
@@ -188,7 +188,7 @@ export async function shareFile(blob: Blob, name: string, title: string, message
     }
   }
   const file = new File([blob], name, { type: blob.type });
-  if (!isElectron && navigator.canShare?.({ files: [file] })) {
+  if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title, text: message });
       return 'shared';

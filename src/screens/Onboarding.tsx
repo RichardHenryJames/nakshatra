@@ -10,7 +10,7 @@ import { RestoreDialog } from '../components/RestoreDialog';
 import { Segmented } from '../components/Segmented';
 import { intent } from '../platform/intent';
 import { inviteInHash } from '../platform/invite';
-import { isElectron, isNative } from '../platform/native';
+import { isNative } from '../platform/native';
 import type { Profile } from '../state/model';
 import { useAddOwnProfile } from '../state/profiles';
 import { useI18n, useStore } from '../state/store';
@@ -29,8 +29,8 @@ export function Onboarding() {
   );
   const [privacy, setPrivacy] = useState(false);
   const [restore, setRestore] = useState(false);
-  // The website introduces itself first; installed apps go straight to the welcome card.
-  const isWeb = !isNative && !isElectron;
+  // The website introduces itself first; the Android app goes straight to the welcome card.
+  const isWeb = !isNative;
 
   const finish = (details: Omit<Profile, 'id'>) => {
     // Start on Today even if data was deleted from another screen.

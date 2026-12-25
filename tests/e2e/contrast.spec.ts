@@ -120,8 +120,8 @@ async function scan(page: Page, name: string): Promise<string[]> {
   return report;
 }
 
-const open = (browser: Browser, width: number, height: number, userAgent?: string) => browser.newContext({
-  viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900, userAgent, locale: 'en-IN',
+const open = (browser: Browser, width: number, height: number) => browser.newContext({
+  viewport: { width, height }, hasTouch: width < 900, isMobile: width < 900, locale: 'en-IN',
   timezoneId: 'Asia/Kolkata', reducedMotion: 'reduce', serviceWorkers: 'block', baseURL: 'http://localhost:4173',
 });
 
@@ -157,9 +157,13 @@ for (const [width, height] of [[1366, 650], [1920, 950], [390, 844], [320, 640]]
     report.push(...(await scan(visitor, 'details')));
     await fillBirthForm(visitor, 'Asha', '1996-04-09', '14:20');
     await web.close();
-    const app = await open(browser, width, height, 'Mozilla/5.0 Electron/45.0');
+    const app = await open(browser, width, height);
+    // Capacitor takes this as running inside the Android app.
+    await app.addInitScript(() => Object.assign(window, { CapacitorCustomPlatform: { name: 'android' } }));
     const installed = await app.newPage();
     await installed.goto('/');
+    await expect(installed.getByRole('button', { name: 'Get started' })).toBeVisible();
+    await expect(installed.locator('.landing-cta')).toHaveCount(0);
     report.push(...(await scan(installed, 'app welcome')));
     await app.close();
 

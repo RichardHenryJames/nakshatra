@@ -90,7 +90,7 @@ interface Reply { status: number; body: Record<string, unknown> | null }
 async function call(method: 'GET' | 'PUT' | 'DELETE', id: string, key: string, body?: object): Promise<Reply> {
   try {
     // A plain-text POST needs no preflight, which the server's host would answer without CORS headers,
-    // blocking the desktop and Android apps.
+    // blocking the Android app.
     const reply = await fetch(`${ENDPOINT}/backup/${id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },

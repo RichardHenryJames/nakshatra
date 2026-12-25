@@ -16,7 +16,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.mjs', 'api/**/*.mjs', 'tests/**/*.mjs', 'electron/**/*.cjs', '*.config.{js,ts}'],
+    files: ['scripts/**/*.mjs', 'api/**/*.mjs', 'tests/**/*.mjs', '*.config.{js,ts}'],
     languageOptions: { globals: { ...globals.node } },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },

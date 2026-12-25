@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Logo } from '../components/Logo';
 import { Page } from '../components/Page';
 import { PrivacySummary } from '../components/PrivacySummary';
-import { isElectron, isNative } from '../platform/native';
+import { isNative } from '../platform/native';
 import { useI18n } from '../state/store';
 
 const CREDITS = [
@@ -13,7 +13,7 @@ const CREDITS = [
   'Place data © GeoNames, CC BY 4.0',
   'Space Grotesk typeface (SIL OFL 1.1)',
   'Lucide icons (ISC)',
-  'React, React Router, Capacitor, Electron (MIT)',
+  'React, React Router, Capacitor (MIT)',
 ];
 
 export function About() {
@@ -27,14 +27,14 @@ export function About() {
           <p className="muted">{t.about.version} {__APP_VERSION__}</p>
         </div>
         <p>{t.about.what}</p>
-        {!isNative && !isElectron && (
+        {!isNative && (
           <p><Link to="/welcome" className="link-btn">{t.landing.tour}<ChevronRight aria-hidden /></Link></p>
         )}
       </section>
       <section className="card">
         <h2>{t.about.privacyTitle}</h2>
         <PrivacySummary />
-        {!isNative && !isElectron && (
+        {!isNative && (
           <p><a href={`${import.meta.env.BASE_URL}privacy.html`} target="_blank" rel="noopener">{t.about.policy}</a></p>
         )}
       </section>

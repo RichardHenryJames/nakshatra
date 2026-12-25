@@ -1,12 +1,13 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 24 December 2026 (version 1.2.0).
+decisions taken and what is still open. Last updated: 25 December 2026 (version 1.2.2).
 
 ## Goal (the owner's words, tidied)
 
 - A top-notch Vedic astrology app, better than existing ones (Reva and others), with the best features of each.
-- Ship it as an Android AAB, a website (great on mobile) and a Windows desktop app, production-ready, no bugs, not laggy.
+- Ship it as an Android AAB/APK and a website (great on mobile), production-ready, no bugs, not laggy. The owner
+  dropped the Windows desktop app on 25 December 2026.
 - Ultra-premium deep-black "space" design: cinematic opening (stars → Saturn → Earth → app), 4K visuals on desktop and
   equally sharp on phones, fluid motion, respect reduced motion, consistent on every screen.
 - Free, private, with mass reach: search-friendly (SEO, sitemap), shareable and viral. The owner will buy a domain and
@@ -23,17 +24,16 @@ decisions taken and what is still open. Last updated: 24 December 2026 (version 
 
 | Item | State |
 |---|---|
-| Website | Live (1.2.0): https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net |
+| Website | Live (1.2.2): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.2.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: first-visit chat to an answer, kundli PDF share, festival calendar (1.1.0 also: 60 reminders, card sharing, data kept after restart) |
-| Desktop | `release/Nakshatra-Setup-1.2.0.exe` (unsigned; no auto-update), launch-tested |
-| AI answers | Built and deployed; **off until the keys are added** (`GET /api/ask` says `ready:false`) |
+| Android | `release/Nakshatra-1.2.2.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: first-visit chat to an AI answer (1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| AI answers | Live: Groq (about 1–3 s), then Cloudflare |
 | Play Store | Not uploaded yet; `store/screenshots` still show the design before the redesign |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 186 unit tests (`npm test`) and 59 Playwright phone/desktop/layout/contrast/sharpness/backup/Ask/Electron tests
-(`npm run test:e2e`) passed on 24 December 2026.
+Tests: 191 unit tests (`npm test`) and 58 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+(`npm run test:e2e`) passed on 25 December 2026.
 
 ## What is built
 
@@ -54,21 +54,22 @@ Tests: 186 unit tests (`npm test`) and 59 Playwright phone/desktop/layout/contra
 - **AI answers are on by default** (owner's choice: no consent button). A line at the top of the chat says what is sent,
   Settings turns it off (`cloudAi`; `aiChoice` marks a real choice, so older "off" defaults become on). Google's User Data
   policy covers third-party AI: if Play review asks for explicit consent, add one tap-to-accept step.
-- `api/` calls free models: Groq (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`), then Cloudflare Workers AI
-  (`gpt-oss-120b` at default reasoning, then `qwen3.8-27b` with thinking off). Gemini's free tier was rejected (it trains on
-  the data and bans personal data); Cerebras needs a card.
+- `api/` calls free models: Groq (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`; **Qwen first for Hindi**, which it
+  writes better), then Cloudflare Workers AI (`gpt-oss-120b` at default reasoning, then `qwen3.8-27b` with thinking off).
+  Gemini's free tier was rejected (it trains on the data and bans personal data); Cerebras needs a card.
 - The server builds the prompt from validated chart values: birth date/time/place, age, chart, dasha, transits, topic —
   **never the name** (greetings and the "your nature" title are also left out of chat history). Hindi questions get Hindi
-  names and dates; Hinglish is detected so it is answered in Roman letters. Mantras come from a fixed list; only free remedies.
+  names and dates; Hinglish is detected so it is answered in Roman letters. Mantras come from a fixed list; the remedy is
+  one of a fixed few (models invented others).
 - Guardrails: crisis and death questions and off-topic requests (code, homework, news) never reach the model or are
   refused; code in a reply is discarded. 10/minute and 200/day per IP, 25/day per install, 1,000/day total. Reported
   answers are kept 180 days in the `reports` container. Without keys or a connection, the on-device answer shows quietly.
 - **First visit without a profile**: "Ask a question" opens a chat that collects name, birth date, time and place
   (parses EN/Hindi/Hinglish, `src/oracle/details.ts`), then answers the question.
-- **Keys**: Cloudflare added on 25 December 2026 (about 70 neurons an answer, so about 140 a day on the free 10,000;
-  answers take 5–14 s). **Groq not yet added** (answers would be far faster): create a `nakshatra` project and key at
-  console.groq.com (limits are shared by the whole Groq organisation), then `./infra/set-ai-keys.ps1` (Enter skips
-  Cloudflare). Never put keys in chat or git.
+- **Keys** (in the Static Web App settings only): Cloudflare and Groq added on 25 December 2026. Groq free: 100
+  requests/day and 8K tokens/min per model (about 300 answers a day); Cloudflare about 140 a day (10,000 neurons). Both
+  keys were pasted in chat, so the owner should roll them; then `./infra/set-ai-keys.ps1`. Never put keys in git or in the
+  app (anyone can unzip an APK).
 - There is **no database**: profiles and chats stay on the device.
 
 ## Decisions and why
@@ -117,7 +118,7 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 - Rejected: Aapke Sitare (an "AapkeSitare" astrology app exists), Kundli Saathi (100K+ app), Kundli Darpan, Grah
   Nakshatra, Janmatara, Shubhtara, Grahchaal, Nakshu, Nakshatra Sky. Check the Indian trademark register before using
   any name.
-- No domain for now. **To connect one later:** add a CNAME `www` → `ambitious-cliff-0e60a1f00.3.azurestaticapps.net`, run
+- No domain for now. **To connect one later:** add a CNAME `www` → `yellow-tree-02f89cc0f.6.azurestaticapps.net`, run
   `./infra/deploy.ps1 -Domain www.<domain>`, forward the bare domain to `www`, then add a Search Console **Domain**
   property (DNS TXT) and submit `/sitemap.xml`. Canonicals, sitemap and share links switch automatically.
 
@@ -139,7 +140,7 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 | `src/platform` | Native bridges, notifications, updates, invites, sharing |
 | `src/seo` | Public search pages (content, renderer, build-time tables, widgets) |
 | `vite.config.ts` | Page generation, CSP, pre-paint theme script, service worker |
-| `android/`, `electron/`, `api/`, `infra/` | Android, desktop, backup and AI API, Azure |
+| `android/`, `api/`, `infra/` | Android, backup and AI API, Azure |
 | `store/` | Play listing, Console answers, graphics |
 
 ## Commands
@@ -151,16 +152,17 @@ npm run typecheck; npm run lint; npm test
 npm run build; npm run test:e2e   # e2e uses the built app
 ./infra/deploy.ps1                # website + API (az login first)
 ./infra/set-ai-keys.ps1           # once: free AI keys for Ask
-# Apps with cloud backup, AI answers and share links:
-$env:VITE_SITE_URL='https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net'
+# The Android app with cloud backup, AI answers and share links:
+$env:VITE_SITE_URL='https://yellow-tree-02f89cc0f.6.azurestaticapps.net'
 $env:VITE_SYNC_ENDPOINT="$env:VITE_SITE_URL/api"
 $env:VITE_AI_ENDPOINT="$env:VITE_SITE_URL/api"
-npm run desktop:dist; npm run android:aab
+npm run android:aab
 node scripts/gradle.mjs assembleRelease   # signed APK
 ```
 
-Azure resources are in resource group `rg-nakshatra` (Static Web App, storage account, budget). `npm run assets`
-regenerates icons, store graphics and the share image; `python scripts/upscale-art.py` needs Real-ESRGAN weights.
+Azure resources are in resource group `rg-nakshatra`: Static Web App `nakshatra-eastus2` (East US 2), storage account and
+budget (East Asia). `npm run assets` regenerates icons, store graphics and the share image; `python scripts/upscale-art.py`
+needs Real-ESRGAN weights.
 
 ## Gotchas learned the hard way
 
@@ -174,9 +176,11 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 - Capacitor push `register()` crashes without `google-services.json`; it is gated by the `__PUSH__` build flag.
 - `infra/main.bicep` must not declare the site's `config/appsettings`: it replaces every setting and would wipe the AI
   keys on each deploy. `deploy.ps1` adds settings with `az staticwebapp appsettings set`, which merges.
-- Static Web Apps answers every CORS preflight itself, without CORS headers. Calls from the apps must be "simple"
+- Static Web Apps answers every CORS preflight itself, without CORS headers. Calls from the app must be "simple"
   (plain-text `POST`, no custom headers; backup wraps method and key in the body), and the API rejects other websites
-  (`allowedCaller`). Local test servers do not show this, so probe the live site from an app origin.
+  (`allowedCaller`). Local test servers do not show this, so probe the live site from the app origin.
+- **Groq answers 403 to Azure East Asia (Hong Kong)**, so the site and API run in East US 2 (West Europe was closed to
+  new sites). Check the model in the API's reply after any region change.
 - The owner's PC has Windows animation effects off and no GPU, so test lite mode and reduced motion on it.
 - Android release builds are R8-shrunk: smoke-test the release APK after adding plugins. Its WebView is not debuggable,
   so drive it with `adb shell uiautomator dump` and `input tap`; set the emulator's animation scales to 0, because the
@@ -184,10 +188,11 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 
 ## Open items
 
-- Add the Groq key (`./infra/set-ai-keys.ps1`), then check a few real answers again in Hindi and English.
+- Delete the old East Asia site `nakshatra-zsbchd` (still serving 1.2.1) once the owner agrees.
+- Owner: roll the Groq and Cloudflare keys pasted in chat; turn on Groq Zero Data Retention.
 - Contact email in `public/privacy.html`, then use that URL as the Play privacy policy.
 - Decide the name before the first Play upload; new personal Play accounts need a 12-tester, 14-day closed test.
 - Regenerate Play screenshots (`scripts/screenshots.mjs` predates the redesign).
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
-- Test on a physical phone; sign the Windows installer; iOS not built.
+- Test on a physical phone; iOS not built.

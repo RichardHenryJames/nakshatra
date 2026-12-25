@@ -73,11 +73,12 @@ function restFor(error) {
 export function createModelChain(steps, { fetchImpl = fetch, now = Date.now, log = console } = {}) {
   const restingUntil = new Map();
 
-  /** The first model's answer, or null when none could give one. */
-  return async function complete(messages) {
+  /** The first model's answer, or null when none could give one. Ids starting with `prefer` are tried first. */
+  return async function complete(messages, prefer) {
     const deadline = now() + TOTAL_MS;
-    const ready = steps.filter((step) => (restingUntil.get(step.id) ?? 0) <= now());
-    for (const step of [...ready, ...steps.filter((s) => !ready.includes(s))]) {
+    const order = prefer ? [...steps].sort((a, b) => Number(b.id.startsWith(prefer)) - Number(a.id.startsWith(prefer))) : steps;
+    const ready = order.filter((step) => (restingUntil.get(step.id) ?? 0) <= now());
+    for (const step of [...ready, ...order.filter((s) => !ready.includes(s))]) {
       const left = deadline - now();
       if (left < 2_000) break;
       try {

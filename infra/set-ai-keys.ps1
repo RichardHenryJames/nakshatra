@@ -5,7 +5,9 @@
 # Leave billing off with both and they stay free.
 param(
   [string]$Subscription = (az account show --query id --output tsv),
-  [string]$ResourceGroup = 'rg-nakshatra'
+  [string]$ResourceGroup = 'rg-nakshatra',
+  [string]$Name = 'nakshatra',
+  [string]$SiteLocation = 'eastus2'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -25,8 +27,8 @@ function Test-Key([string]$provider, [string]$url, [string]$key, [string]$body) 
   }
 }
 
-$app = az staticwebapp list --subscription $Subscription --resource-group $ResourceGroup --query '[0]' --output json | ConvertFrom-Json
-if (-not $app) { throw "No website in $ResourceGroup. Run ./infra/deploy.ps1 first." }
+$app = az staticwebapp show --subscription $Subscription --resource-group $ResourceGroup --name "$Name-$SiteLocation" --output json | ConvertFrom-Json
+if (-not $app) { throw "No website $Name-$SiteLocation in $ResourceGroup. Run ./infra/deploy.ps1 first." }
 
 $settings = @()
 $groq = Read-Secret 'Groq API key'

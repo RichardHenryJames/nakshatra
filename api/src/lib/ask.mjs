@@ -75,7 +75,8 @@ export function createAskService({ env, fetchImpl, now = Date.now, log = console
       if (!use(['all', limits.all], [`ip ${client}`, limits.client], [`device ${input.device}`, limits.device])) {
         return reply(429, { error: 'Daily limit reached' });
       }
-      const answer = await complete(buildMessages(input));
+      // Qwen writes the more natural and accurate Hindi.
+      const answer = await complete(buildMessages(input), input.lang === 'hi' ? 'groq/qwen' : undefined);
       if (!answer) return reply(502, { error: 'AI is busy' });
       if (/^\W*OFF_TOPIC\b/.test(answer.text) || looksLikeCode(answer.text)) return reply(200, { offTopic: true });
       return reply(200, { answer: plain(answer.text), model: answer.model });

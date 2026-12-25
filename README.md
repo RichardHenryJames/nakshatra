@@ -1,9 +1,9 @@
 # Nakshatra
 
 A private, explainable Vedic astrology app: kundli, daily guidance, AI jyotish chat, guna milan, panchang and muhurat.
-One TypeScript codebase ships as a **web app (PWA)**, an **Android app (AAB/APK)** and a **Windows desktop app**.
+One TypeScript codebase ships as a **web app (PWA)** and an **Android app (AAB/APK)**.
 
-Website: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net · Project notes: [HANDOFF.md](HANDOFF.md)
+Website: https://yellow-tree-02f89cc0f.6.azurestaticapps.net · Project notes: [HANDOFF.md](HANDOFF.md)
 
 ## Features
 
@@ -20,7 +20,7 @@ Website: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net · Project note
 
 ## Requirements
 
-Node 22+. For Android: JDK 21 and the Android SDK (API 36) with `ANDROID_HOME` set. Desktop builds run on Windows.
+Node 22+. For Android: JDK 21 and the Android SDK (API 36) with `ANDROID_HOME` set.
 
 ## Commands
 
@@ -30,23 +30,23 @@ Node 22+. For Android: JDK 21 and the Android SDK (API 36) with `ANDROID_HOME` s
 | `npm run dev` | Web app at http://localhost:5173 |
 | `npm run build` | Type-check and build the web app into `dist/` |
 | `npm test` / `npm run lint` / `npm run typecheck` | Unit tests, ESLint, TypeScript |
-| `npx playwright install chromium` then `npm run test:e2e` | End-to-end tests: phone, desktop web and Electron (run `npm run build` first) |
+| `npx playwright install chromium` then `npm run test:e2e` | End-to-end tests: phone and desktop browsers (run `npm run build` first) |
 | `npm run android:key` | Create the Play upload key (once; back it up) |
 | `npm run android:aab` | Signed release bundle → `release/Nakshatra-<version>.aab` |
 | `npm run android:apk` | Debug APK for a device |
-| `npm run desktop` / `npm run desktop:dist` | Run the desktop app / build `release/Nakshatra-Setup-<version>.exe` |
 | `npm run assets` | Regenerate every icon and graphic from `scripts/make-assets.mjs` |
 | `npm run screenshots` | Regenerate store screenshots |
 | `npm run places` | Refresh the offline place database from GeoNames |
 
-The version in `package.json` drives the web, desktop and Android version (`versionCode` = major×10000 + minor×100 + patch).
+The version in `package.json` drives the web and Android version (`versionCode` = major×10000 + minor×100 + patch).
 Bump it before every store upload.
 
 ## Web hosting
 
 `./infra/deploy.ps1 [-Subscription <id>] [-Domain www.example.in]` publishes the site and its API (backup and AI Ask) to
-Azure Static Web Apps (free tier). Run `az login` first; `-Domain` connects your own domain once its CNAME record exists.
-`dist/` is also a plain static site, so any HTTPS host works for the app itself. The privacy policy is at `/privacy.html`.
+Azure Static Web Apps (free tier, East US 2, because Groq refuses requests from East Asia). Run `az login` first;
+`-Domain` connects your own domain once its CNAME record exists. `dist/` is also a plain static site, so any HTTPS host
+works for the app itself. The privacy policy is at `/privacy.html`.
 
 Android push alerts switch on when `android/app/google-services.json` (from a free Firebase project) is present.
 
@@ -54,8 +54,8 @@ Android push alerts switch on when `android/app/google-services.json` (from a fr
 
 Ask answers with AI by default; people can turn it off in Settings, and a line at the top of the chat says what is sent.
 The website's own API (`api/`) passes each question, with the birth details and chart (never the name), to free models:
-[Groq](https://console.groq.com/keys) first, then [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
-The keys stay on the server. Add them once, after deploying:
+[Groq](https://console.groq.com/keys) first (Qwen for Hindi), then [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
+The keys stay on the server, never in the app. Add them once, after deploying:
 
 ```powershell
 ./infra/set-ai-keys.ps1
@@ -64,8 +64,8 @@ The keys stay on the server. Add them once, after deploying:
 Without keys or a connection, answers come from the device with no notice. Questions that are not astrology (such as
 requests for code) are refused; crisis and death questions are answered on the device with care. Limits: 10 questions a
 minute and 200 a day per address, 25 a day per install and 1,000 a day in total (`AI_PER_MINUTE`, `AI_IP_DAILY`,
-`AI_DEVICE_DAILY`, `AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (about 140 AI answers a day with
-Cloudflare alone, a few hundred more with Groq; after that, answers come from the device). With no paid key there is no bill.
+`AI_DEVICE_DAILY`, `AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (about 300 AI answers a day with
+Groq and 140 more with Cloudflare; after that, answers come from the device). With no paid key there is no bill.
 
 To point the apps at the API, build with `VITE_AI_ENDPOINT=https://<site>/api` (`deploy.ps1` prints the commands).
 `GROQ_MODELS`/`CLOUDFLARE_MODELS` override the model list, and any other OpenAI-compatible service works with `AI_BASE_URL`,
@@ -79,7 +79,7 @@ To point the apps at the API, build with `VITE_AI_ENDPOINT=https://<site>/api` (
 | `src/oracle` | On-device chat engine |
 | `src/content`, `src/i18n` | English and Hindi text |
 | `src/screens`, `src/components` | UI |
-| `android/`, `electron/`, `api/`, `infra/` | Android project, desktop shell, backup and AI API, Azure |
+| `android/`, `api/`, `infra/` | Android project, backup and AI API, Azure |
 | `store/` | Play listing, Console answers, graphics, screenshots |
 | `tests/` | Unit (positions checked against NASA JPL Horizons) and end-to-end tests |
 
@@ -93,7 +93,6 @@ To point the apps at the API, build with `VITE_AI_ENDPOINT=https://<site>/api` (
    [store/listing.md](store/listing.md).
 6. New personal developer accounts must run a closed test with 12 testers for 14 days before production access.
 7. Have a native Hindi speaker and a practising jyotishi review the interpretation text.
-8. For the desktop installer, add a code-signing certificate to avoid the Windows SmartScreen warning.
 
 ## Credits and licences
 

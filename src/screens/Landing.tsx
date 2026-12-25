@@ -9,7 +9,7 @@ import { Segmented } from '../components/Segmented';
 import { SkyWheel } from '../components/SkyWheel';
 import { formatDegree } from '../i18n/format';
 import { deviceReducesMotion } from '../platform/motion';
-import { isElectron, isNative } from '../platform/native';
+import { isNative } from '../platform/native';
 import { SEO_PAGES, pagePath, type PageLang } from '../seo/links';
 import { useI18n, useStore } from '../state/store';
 import { useNow } from '../state/useNow';
@@ -26,7 +26,7 @@ interface Props {
 function PageLinks({ lang, label, className, linkClass, featured }: {
   lang: PageLang; label: string; className: string; linkClass?: string; featured?: boolean;
 }) {
-  if (isNative || isElectron) return null;
+  if (isNative) return null;
   return (
     <nav className={className} aria-label={label}>
       {SEO_PAGES.filter((p) => !featured || p.featured).map((p) => (

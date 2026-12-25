@@ -18,7 +18,6 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 820 } }, testMatch: /app\.spec\.ts/ },
     { name: 'layout', testMatch: /(layout|sharpness|contrast)\.spec\.ts/ },
     { name: 'server', use: { ...devices['Pixel 7'], baseURL: 'http://localhost:4174' }, testMatch: /(backup|ask)\.spec\.ts/ },
-    { name: 'electron', testMatch: /electron\.spec\.ts/ },
   ],
   webServer: [
     { command: 'npm run preview', url: 'http://localhost:4173', reuseExistingServer: false, timeout: 120_000 },

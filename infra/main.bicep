@@ -4,6 +4,8 @@
 @maxLength(16)
 param name string = 'nakshatra'
 param location string = 'eastasia'
+@description('Region of the website and its API. Groq refuses requests from East Asia (Hong Kong); West Europe is closed to new sites.')
+param siteLocation string = 'eastus2'
 @description('Gets an email if this resource group costs even 1 unit of your billing currency. Empty skips it.')
 param alertEmail string = ''
 param budgetStart string = utcNow('yyyy-MM-01')
@@ -68,8 +70,8 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
 }
 
 resource site 'Microsoft.Web/staticSites@2024-04-01' = {
-  name: '${name}-${take(suffix, 6)}'
-  location: location
+  name: '${name}-${siteLocation}'
+  location: siteLocation
   sku: { name: 'Free', tier: 'Free' }
   properties: {}
 }

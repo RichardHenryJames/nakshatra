@@ -4,10 +4,9 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 
 export const isNative = Capacitor.isNativePlatform();
-export const isElectron = typeof navigator !== 'undefined' && navigator.userAgent.includes('Electron');
 
-/** Where links people share should point: the website, also from inside the installed apps. */
-export const shareOrigin = () => (isNative || isElectron ? __SITE_URL__ : location.origin);
+/** Where links people share should point: the website, also from inside the Android app. */
+export const shareOrigin = () => (isNative ? __SITE_URL__ : location.origin);
 
 export async function shareText(title: string, text: string): Promise<'shared' | 'copied' | 'failed'> {
   try {
@@ -15,7 +14,7 @@ export async function shareText(title: string, text: string): Promise<'shared' |
       await Share.share({ title, text });
       return 'shared';
     }
-    if (!isElectron && typeof navigator.share === 'function') {
+    if (typeof navigator.share === 'function') {
       await navigator.share({ title, text });
       return 'shared';
     }

@@ -258,7 +258,7 @@ export const uiEn = {
   landing: {
     title: 'Your sky,', accent: 'read precisely.',
     lead: 'Vedic kundli, daily guidance, matching and a living map of the planets, calculated from real astronomy on your own device.',
-    platforms: 'Free · No ads · Web, Android and Windows',
+    platforms: 'Free · No ads · Web and Android',
     skyEyebrow: 'Live sky', skyTitle: 'Where the nine grahas are, this minute',
     skyText: 'A sidereal map you can move through time. In the app, every planet shows the house it touches in your own chart.',
     featuresTitle: 'Everything, in one calm place',

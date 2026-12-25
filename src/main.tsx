@@ -6,7 +6,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
 import { markSlowGraphics } from './platform/graphics';
 import { holdsStill } from './platform/motion';
-import { isElectron, isNative } from './platform/native';
+import { isNative } from './platform/native';
 import { startServiceWorker } from './platform/updates';
 import { losesData, parseData } from './state/model';
 import { backupRaw, loadRaw } from './state/storage';
@@ -35,5 +35,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// The service worker gives the web build offline support; native and desktop already ship their files.
-if (!isNative && !isElectron) startServiceWorker();
+// The service worker gives the web build offline support; the Android app already ships its files.
+if (!isNative) startServiceWorker();

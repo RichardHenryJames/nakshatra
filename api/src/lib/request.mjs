@@ -1,9 +1,9 @@
 /**
- * The website calls /api on its own origin; the Android and desktop apps are cross-origin. Static Web Apps
+ * The website calls /api on its own origin; the Android app is cross-origin. Static Web Apps
  * answers preflights itself without CORS headers, so clients send only "simple" requests (no preflight),
  * and the API turns other websites away itself.
  */
-const ORIGINS = new Set((process.env.ALLOWED_ORIGINS ?? 'app://nakshatra,https://localhost').split(',').map((o) => o.trim()));
+const ORIGINS = new Set((process.env.ALLOWED_ORIGINS ?? 'https://localhost').split(',').map((o) => o.trim()));
 
 export const corsHeaders = (origin) => ({
   'Cache-Control': 'no-store',

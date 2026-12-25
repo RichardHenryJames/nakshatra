@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
 /** Where the public website lives until a domain is connected (infra/deploy.ps1 passes the domain). */
-const DEFAULT_SITE_URL = 'https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net';
+const DEFAULT_SITE_URL = 'https://yellow-tree-02f89cc0f.6.azurestaticapps.net';
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 // The page generator is app source, so it is loaded the way Vite loads source rather than as config.
@@ -61,7 +61,7 @@ function searchPages(links: Links, site: string, verification: string | undefine
           tag: 'script', attrs: { type: 'application/ld+json' }, injectTo: 'head' as const,
           children: JSON.stringify({
             '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Nakshatra', url: `${site}/`, description,
-            applicationCategory: 'LifestyleApplication', operatingSystem: 'Web, Android, Windows',
+            applicationCategory: 'LifestyleApplication', operatingSystem: 'Web, Android',
             inLanguage: ['en-IN', 'hi-IN'], offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
           }),
         },
