@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { computeKundli, type BirthDetails } from '../../src/astro/chart';
 import { YEAR_MS } from '../../src/astro/dasha';
-import { forecast } from '../../src/astro/transits';
+import { forecast, forecastFor } from '../../src/astro/transits';
+import { addDays } from '../../src/astro/time';
 import { contentEn } from '../../src/content/en';
+import { contentHi } from '../../src/content/hi';
 import { uiEn } from '../../src/i18n/en';
 import { uiHi } from '../../src/i18n/hi';
 import { answerQuestion, timingWindows, type OracleContext } from '../../src/oracle/engine';
-import { taraNote } from '../../src/oracle/factors';
+import { moonReading, taraNote } from '../../src/oracle/factors';
 import { detectSafety, detectTopic, isTimingQuestion } from '../../src/oracle/intent';
 import { oracleEn, oracleHi } from '../../src/oracle/text';
 import { cloudHistory } from '../../src/screens/sendQuestion';
@@ -144,6 +146,21 @@ describe('built-in jyotish', () => {
   it('continues the previous topic for a bare "when?"', () => {
     const answer = answerQuestion('when?', { ...context(), previousTopic: 'career' });
     expect(answer.topic).toBe('career');
+  });
+
+  it('never repeats the previous day’s wording, for any rashi in either language', () => {
+    for (const content of [contentEn, contentHi]) {
+      for (let sign = 0; sign < 12; sign++) {
+        let previous = { title: '', text: '' };
+        for (let i = 0; i < 60; i++) {
+          const day = forecastFor({ sign, nakshatra: null }, addDays('2026-12-25', i), DELHI);
+          const reading = moonReading(content, day);
+          expect(reading.title).not.toBe(previous.title);
+          expect(reading.text).not.toBe(previous.text);
+          previous = reading;
+        }
+      }
+    }
   });
 
   it('bridges a star reading that pulls against the Moon reading', () => {

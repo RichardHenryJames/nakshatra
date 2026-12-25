@@ -175,6 +175,18 @@ test('reads today’s and tomorrow’s rashifal for all twelve rashis, own one f
   await expectAccessible(page);
 });
 
+test('moves the rashifal on to the new day at midnight, without a reload', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-30T23:58:00+05:30') });
+  await onboard(page);
+  await page.getByRole('navigation', { name: 'Explore' }).getByRole('link', { name: /Aaj Ka Rashifal/ }).click();
+  await expect(page.getByText('Wednesday, 30 December 2026')).toBeVisible();
+  const headline = page.getByRole('article').getByRole('heading');
+  const before = await headline.innerText();
+  await page.clock.fastForward('05:00');
+  await expect(page.getByText('Thursday, 31 December 2026')).toBeVisible();
+  await expect(headline).not.toHaveText(before);
+});
+
 test('shows the rashifal in the installed app before any details, then finds the user’s rashi', async ({ page }) => {
   await page.addInitScript(() => Object.assign(window, { CapacitorCustomPlatform: { name: 'android' } }));
   await page.goto('/');

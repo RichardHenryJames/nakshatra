@@ -2,6 +2,15 @@ import type { Content } from '../content/en';
 import type { Names } from '../content/names';
 import type { DayForecast, Factor } from '../astro/transits';
 
+/**
+ * The day's reading for the Moon's transit. The Moon spends two to three days in a sign, so each house has
+ * three wordings that take turns, and no two days in a row read the same.
+ */
+export function moonReading(content: Content, day: Pick<DayForecast, 'date' | 'chandraHouse'>) {
+  const readings = content.dayMoon[day.chandraHouse - 1];
+  return readings[(Date.parse(day.date) / 86_400_000) % readings.length];
+}
+
 /** The star reading for a day, bridged with "Still —" or "Bright spot —" when it pulls against the Moon reading. */
 export function taraNote(day: DayForecast, content: Content): string {
   const impact = (kind: Factor['kind']) => day.factors.find((f) => f.kind === kind)!.impact;

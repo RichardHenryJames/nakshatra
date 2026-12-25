@@ -7,6 +7,7 @@ import { addDays, deviceTimeZone, weekday, zonedDate, zonedToUtc } from '../astr
 import { forecastFor, saturnStatus } from '../astro/transits';
 import { namesEn, namesHi } from '../content/names';
 import { formatTime } from '../i18n/format';
+import { moonReading } from '../oracle/factors';
 import type { PageLang } from './links';
 
 const lang: PageLang = document.documentElement.lang === 'hi' ? 'hi' : 'en';
@@ -164,7 +165,7 @@ async function rashifal(root: HTMLElement) {
   const place = initialCity();
   const cards = Array.from({ length: 12 }, (_, sign) => {
     const day = forecastFor({ sign, nakshatra: null }, today, place);
-    const moon = text.dayMoon[day.chandraHouse - 1];
+    const moon = moonReading(text, day);
     const tone = day.overall >= 70 ? 'good' : day.overall >= 50 ? 'mid' : 'low';
     const title = lang === 'hi' ? names.rashis[sign] : `${names.rashis[sign]} · ${names.signs[sign]}`;
     return h('article', { class: 'card' },

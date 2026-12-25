@@ -9,6 +9,7 @@ import { Segmented } from '../components/Segmented';
 import { SWATCH } from '../components/swatches';
 import { useToast } from '../components/Toast';
 import { formatCalendarDate } from '../i18n/format';
+import { moonReading } from '../oracle/factors';
 import { shareFooter, shareOrigin } from '../platform/native';
 import type { Profile } from '../state/model';
 import { currentPlaceOf, kundliOf, useI18n, useStore } from '../state/store';
@@ -42,7 +43,7 @@ export function Rashifal({ profile, onBack, onFindRashi }: Props) {
   const date = when === 'today' ? today : addDays(today, 1);
   const readings = useMemo(() => SIGNS.map((s) => forecastFor({ sign: s, nakshatra: null }, date, place)), [date, place]);
   const reading = readings[sign];
-  const headline = content.dayMoon[reading.chandraHouse - 1];
+  const headline = moonReading(content, reading);
   const title = t.rashifal.title[when];
   const rashi = t.rashifal.name(names.rashis[sign]);
 

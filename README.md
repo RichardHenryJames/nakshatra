@@ -11,7 +11,7 @@ Website: https://yellow-tree-02f89cc0f.6.azurestaticapps.net · Project notes: [
   Vimshottari dasha, yogas, Manglik, Kaal Sarp, Sade Sati and name letter. Unknown or approximate birth times are handled openly.
 - **Today**: daily score from Chandra bala, Tara bala and classical gochar, with the reasons, lucky picks, Rahu Kaal and a week view.
 - **Aaj ka rashifal** for all 12 rashis, today and tomorrow, your own rashi first; in the Android app it opens before any
-  birth details.
+  birth details. It is calculated on the device for each date, so it stays current without app updates.
 - **Ask Nakshatra**: an on-device jyotish engine in English, हिन्दी and Hinglish that explains every answer and gives dasha + Jupiter
   timing windows. It refuses to predict death, shows helplines for crisis messages and never sells remedies.
   Free AI answers (see below). New visitors can simply ask; it collects the birth details in the chat.

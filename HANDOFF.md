@@ -1,7 +1,7 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 25 December 2026 (version 1.2.3).
+decisions taken and what is still open. Last updated: 25 December 2026 (version 1.2.4).
 
 ## Goal (the owner's words, tidied)
 
@@ -24,15 +24,15 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 
 | Item | State |
 |---|---|
-| Website | Live (1.2.3): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
+| Website | Live (1.2.4): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.2.3.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). APK smoke-tested on an Android 16 emulator: welcome → rashifal → Back, and the birth form (1.2.0: first-visit chat to an AI answer, kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Android | `release/Nakshatra-1.2.4.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Last APK smoke test on an Android 16 emulator, 1.2.3 (1.2.4 only changes reading text): welcome → rashifal → Back, and the birth form (1.2.0: first-visit chat to an AI answer, kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | AI answers | Live: Groq (about 1–3 s), then Cloudflare |
 | Play Store | Not uploaded yet. Ready: listing (`store/listing.md`), every Console answer (`store/play-console.md`), graphics and English/Hindi screenshots |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 191 unit tests (`npm test`) and 64 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+Tests: 192 unit tests (`npm test`) and 66 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
 (`npm run test:e2e`) passed on 25 December 2026.
 
 ## What is built
@@ -49,6 +49,15 @@ Tests: 191 unit tests (`npm test`) and 64 Playwright phone/desktop-browser/layou
 - Cinematic opening: WebGL shaders when a GPU exists, otherwise a CSS-transform flight of pre-rendered art. Without a GPU
   the app also uses a lighter background (no blur, no endless spins). Settings → Animations: Device / On / Off.
 - 11 public search pages × English/Hindi with live tools, `sitemap.xml`, `robots.txt`, Open Graph image, JSON-LD.
+
+## Daily content (no uploads needed)
+
+- The rashifal, daily score, panchang and festival dates are calculated on the phone for whatever date it is, offline.
+  Screens move to the new day by themselves (`useNow`), and reminders are scheduled 60 days ahead.
+- The Moon stays two to three days in a sign, so each house has three wordings that take turns daily
+  (`moonReading` in `src/oracle/factors.ts`; a unit test checks no two days in a row read the same).
+- Yearly jobs: the website's search pages are for 2027 (`YEAR` in `src/seo/prerender.ts` and the `*-2027` pages), so
+  move them on in autumn 2027; Google Play also asks for a newer target Android version about once a year.
 
 ## Ask and AI answers
 

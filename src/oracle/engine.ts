@@ -10,7 +10,7 @@ import { contentEn } from '../content/en';
 import { contentHi } from '../content/hi';
 import { namesEn, namesHi } from '../content/names';
 import { formatDate, formatMonth, formatTime } from '../i18n/format';
-import { describeFactor, taraNote } from './factors';
+import { describeFactor, moonReading, taraNote } from './factors';
 import { detectSafety, detectTopic, hasDevanagari, isOffTopic, isTimingQuestion, type LifeTopic, type Topic } from './intent';
 import { oracleEn, oracleHi, type OracleText } from './text';
 
@@ -240,7 +240,7 @@ function dayAnswer(env: Env, which: 'today' | 'tomorrow'): Answer {
   const today = zonedDate(ctx.now, ctx.place.tz);
   const date = which === 'today' ? today : addDays(today, 1);
   const f = forecast(ctx.kundli, date, ctx.place);
-  const day = content.dayMoon[f.chandraHouse - 1];
+  const day = moonReading(content, f);
   const rahu = rahuKaal(date, ctx.place);
   const time = (utc: number) => formatTime(utc, lang, ctx.place.tz);
   const paragraphs = [

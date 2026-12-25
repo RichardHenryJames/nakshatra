@@ -18,7 +18,7 @@ import { ScoreRing, scoreTone } from '../components/ScoreRing';
 import { SWATCH } from '../components/swatches';
 import { useToast } from '../components/Toast';
 import { formatCalendarDate, formatDate, formatTime, formatWeekday, placeName } from '../i18n/format';
-import { describeFactor, taraNote } from '../oracle/factors';
+import { describeFactor, moonReading, taraNote } from '../oracle/factors';
 import { shareFooter, shareOrigin } from '../platform/native';
 import type { Profile } from '../state/model';
 import { kundliOf, useCurrentPlace, useI18n } from '../state/store';
@@ -44,7 +44,7 @@ export function Today({ profile }: { profile: Profile }) {
     [kundli, today, place, rest],
   );
   const day = week.find((f) => f.date === picked) ?? week[0];
-  const headline = content.dayMoon[day.chandraHouse - 1];
+  const headline = moonReading(content, day);
   const rahu = rahuKaal(day.date, place);
   // Anchored to local noon so these only recompute when the day changes.
   const noon = zonedToUtc(today, '12:00', place.tz);

@@ -9,7 +9,7 @@ import { contentHi } from '../content/hi';
 import { uiEn } from '../i18n/en';
 import { formatTime } from '../i18n/format';
 import { uiHi } from '../i18n/hi';
-import { taraNote } from '../oracle/factors';
+import { moonReading, taraNote } from '../oracle/factors';
 import type { Profile, Settings } from '../state/model';
 import { kundliOf } from '../state/store';
 import { replaceReminders, type Reminder } from './native';
@@ -38,7 +38,7 @@ export async function buildReminders(profile: Profile, settings: ReminderSetting
     const at = new Date(y, m - 1, d, hour, minute);
     if (at.getTime() <= now) continue;
     const day = forecast(kundli, date, place);
-    const headline = content.dayMoon[day.chandraHouse - 1];
+    const headline = moonReading(content, day);
     const rahu = rahuKaal(date, place);
     const rahuText = rahu
       ? `${t.notification.rahu}: ${formatTime(rahu.start, settings.lang, place.tz)}–${formatTime(rahu.end, settings.lang, place.tz)}`

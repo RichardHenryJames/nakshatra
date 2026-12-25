@@ -56,19 +56,68 @@ export const contentEn = {
     'idealistic, intense and unconventional', 'wise, calm and deeply supportive',
     'kind, imaginative and protective of others',
   ],
+  // The Moon stays two to three days in a sign, so each house has three readings that take turns daily.
   dayMoon: [
-    { title: 'A day about you', text: 'The Moon is in your birth sign, so things feel personal. Good for self-care and for starting something that matters to you.' },
-    { title: 'Mind your words and wallet', text: 'Money and family take focus. Speak gently and check expenses before you commit.' },
-    { title: 'Courage wins', text: 'A strong day for effort, short trips and speaking up. Start the task you have been putting off.' },
-    { title: 'Keep it simple at home', text: 'Emotions run higher around home. Keep plans light and avoid big decisions made in a mood.' },
-    { title: 'Think before you leap', text: 'Creativity flows but judgement can wobble. Enjoy people you love and double-check risky choices.' },
-    { title: 'Clear the backlog', text: 'You can overcome obstacles and finish pending work. Great for health routines and clearing dues.' },
-    { title: 'Partnerships shine', text: 'People are on your side. Ideal for meetings, agreements and quality time with your partner.' },
-    { title: 'Go gently (Chandrashtama)', text: 'The Moon is 8th from your birth Moon, traditionally a sensitive time. Hold off new launches, drive carefully and stay patient.' },
-    { title: 'See the bigger picture', text: 'A day for learning, elders and faith. Results may come slowly but the direction is right.' },
-    { title: 'Career in focus', text: 'Your work gets noticed. Take the lead on something visible.' },
-    { title: 'Gains and good company', text: 'One of the best days of the month for income, friends and wishes. Ask for what you want.' },
-    { title: 'Rest and reset', text: 'Energy is lower and spending can rise. Tie up loose ends and sleep well.' },
+    [
+      { title: 'A day about you', text: 'The Moon is in your birth sign, so things feel personal. Good for self-care and for starting something that matters to you.' },
+      { title: 'Listen to yourself', text: 'Moods run close to the surface today. Take some quiet time, then act on what feels right.' },
+      { title: 'Fresh start', text: 'Your own needs come first today. A good moment to look after your health or begin a new habit.' },
+    ],
+    [
+      { title: 'Mind your words and wallet', text: 'Money and family take focus. Speak gently and check expenses before you commit.' },
+      { title: 'Family comes first', text: 'Time with family matters today. Plan your spending and keep conversations warm and patient.' },
+      { title: 'Count before you spend', text: 'A good day to review savings and bills. Don’t lend in a hurry, and choose your words with care.' },
+    ],
+    [
+      { title: 'Courage wins', text: 'A strong day for effort, short trips and speaking up. Start the task you have been putting off.' },
+      { title: 'Make the first move', text: 'Confidence is high. Make that call, send that message or ask the question you have been holding back.' },
+      { title: 'Put in the work', text: 'Energy supports hard work and new skills. A sibling or neighbour may bring useful help.' },
+    ],
+    [
+      { title: 'Keep it simple at home', text: 'Emotions run higher around home. Keep plans light and avoid big decisions made in a mood.' },
+      { title: 'Slow down at home', text: 'You may feel restless. Have a calm evening in and leave property or big family talks for another day.' },
+      { title: 'Care for your peace', text: 'Small home matters may weigh on you. Rest well, be gentle with elders and drive carefully.' },
+    ],
+    [
+      { title: 'Think before you leap', text: 'Creativity flows but judgement can wobble. Enjoy people you love and double-check risky choices.' },
+      { title: 'Create, don’t gamble', text: 'A nice day for art, study and time with children. Stay away from quick bets and risky investments.' },
+      { title: 'Heart and head', text: 'Feelings are strong in love and plans. Share your ideas, but sleep on anything that can’t be undone.' },
+    ],
+    [
+      { title: 'Clear the backlog', text: 'You can overcome obstacles and finish pending work. Great for health routines and clearing dues.' },
+      { title: 'Problems give way', text: 'Stubborn issues can be sorted today. Tackle the hardest task first and settle what you owe.' },
+      { title: 'Get fit and organised', text: 'Discipline comes easily. Start a health routine, sort your papers and finish what is half done.' },
+    ],
+    [
+      { title: 'Partnerships shine', text: 'People are on your side. Ideal for meetings, agreements and quality time with your partner.' },
+      { title: 'Better together', text: 'Teamwork brings results. Ask for help, meet people and make time for your partner.' },
+      { title: 'Good talks', text: 'Others are ready to listen. A good time to clear up misunderstandings and agree on next steps.' },
+    ],
+    [
+      { title: 'Go gently (Chandrashtama)', text: 'The Moon is 8th from your birth Moon, traditionally a sensitive time. Hold off new launches, drive carefully and stay patient.' },
+      { title: 'Patience first (Chandrashtama)', text: 'A sensitive day by tradition. Stick to routine work, avoid arguments and take care on the road.' },
+      { title: 'Keep a low profile (Chandrashtama)', text: 'Energy may dip. Postpone big launches or signatures if you can, and give yourself time to rest.' },
+    ],
+    [
+      { title: 'See the bigger picture', text: 'A day for learning, elders and faith. Results may come slowly but the direction is right.' },
+      { title: 'Seek good advice', text: 'Guidance from a teacher or elder can help today. Read, pray or plan for the long term.' },
+      { title: 'Faith and patience', text: 'Luck builds quietly. Help someone, keep your word and give your plans time.' },
+    ],
+    [
+      { title: 'Career in focus', text: 'Your work gets noticed. Take the lead on something visible.' },
+      { title: 'Step up at work', text: 'Seniors are watching. Finish an important task well and share your progress.' },
+      { title: 'Show what you can do', text: 'A productive day for work and reputation. Say yes to responsibility you can handle.' },
+    ],
+    [
+      { title: 'Gains and good company', text: 'One of the best days of the month for income, friends and wishes. Ask for what you want.' },
+      { title: 'Friends bring luck', text: 'Your circle can open doors today. Reconnect with people and follow up on money owed to you.' },
+      { title: 'Wishes move forward', text: 'Hopes get a push. Apply, ask or pitch your idea; support is easier to find.' },
+    ],
+    [
+      { title: 'Rest and reset', text: 'Energy is lower and spending can rise. Tie up loose ends and sleep well.' },
+      { title: 'Spend less, rest more', text: 'Watch small expenses that add up. Finish old jobs quietly and get to bed on time.' },
+      { title: 'Quiet time', text: 'Good for reflection, prayer and planning. Avoid new commitments and look after your sleep.' },
+    ],
   ],
   connectors: { caution: 'Still', bright: 'Bright spot' },
   tara: [
