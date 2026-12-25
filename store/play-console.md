@@ -1,7 +1,7 @@
 # Publishing on Play Console: every question and answer
 
-Listing text is in [listing.md](listing.md). Answers assume the release build with cloud backup and AI answers on, and no
-Firebase file.
+Listing text is in [listing.md](listing.md). The images are in the `Downloads\Nakshatra Play Store` folder that
+`npm run android:aab` fills. Answers assume the release build with cloud backup and AI answers on, and no Firebase file.
 
 ## 1. Create app
 
@@ -93,8 +93,8 @@ optional, app functionality and developer communications, deleted when the user 
 | Contact email | Required and public; use one you are happy to show |
 | Website | Optional: the site above, or your domain |
 | App name, descriptions, release notes | From [listing.md](listing.md), for en-IN and hi-IN |
-| Icon, feature graphic | [graphics/](graphics/) |
-| Phone screenshots | [screenshots/](screenshots/): `phone-en-*` for English, `phone-hi-*` for Hindi |
+| Icon, feature graphic | `app-icon-512x512.png` and `feature-graphic-1024x500.png` |
+| Screenshots: phone, 7-inch and 10-inch tablet | The `screenshots` folder, split into `English` and `Hindi` |
 | Countries | India, plus any others you want |
 
 ## 5. Release

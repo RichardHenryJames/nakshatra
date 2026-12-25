@@ -63,8 +63,9 @@ const feature = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="50
   <text x="364" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#cfd3f5">Aaj Ka Rashifal · Kundli · Matching · Live sky</text>
   <text x="364" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#f5c65a">Private. Offline. Shows you why.</text>
 </svg>`;
-await sharp(earth).composite([{ input: Buffer.from(feature) }]).flatten({ background: '#020207' }).png()
-  .toFile(join(root, 'store/graphics/feature-graphic-1024x500.png'));
+// Play refuses transparency here. sharp flattens before it composites, so flattening takes a second pass.
+const composed = await sharp(earth).composite([{ input: Buffer.from(feature) }]).png().toBuffer();
+await sharp(composed).flatten({ background: '#020207' }).png().toFile(join(root, 'store/graphics/feature-graphic-1024x500.png'));
 
 // Preview card shown when a link is shared on WhatsApp and other apps.
 const sky = await sharp(join(root, 'public/visuals/horizon-wide-1920.webp')).resize(1200, 675)

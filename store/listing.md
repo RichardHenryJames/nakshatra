@@ -3,14 +3,15 @@
 Package: `app.nakshatra.jyotish` · Category: Lifestyle · Contains ads: No · In-app purchases: No
 
 Graphics: [icon 512×512](graphics/play-icon-512.png), [feature graphic 1024×500](graphics/feature-graphic-1024x500.png).
-Phone screenshots (1080×1920) in [screenshots/](screenshots/): `phone-en-*.png` for English, `phone-hi-*.png` for
-Hindi. `npm run screenshots` retakes them.
+Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*` (1260×2240) and `tablet10-*`
+(2560×1440), with `-en-` for English and `-hi-` for Hindi. `npm run screenshots` retakes them.
+`npm run android:aab` copies the bundle, these images and this text to `Downloads\Nakshatra Play Store`.
 
 ## English (default: en-IN)
 
 **App name (30):** Nakshatra: Aaj Ka Rashifal
 
-**Short description (80):** Aaj ka rashifal, free kundli, kundli milan, panchang & AI jyotish. No ads.
+**Short description (80):** Aaj ka rashifal, janam kundli, kundli milan, panchang & AI jyotish. No ads.
 
 **Full description:**
 
@@ -59,7 +60,7 @@ First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, pan
 
 **App name:** नक्षत्र कुंडली: आज का राशिफल
 
-**Short description:** आज का राशिफल, फ्री कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष। बिना विज्ञापन।
+**Short description:** आज का राशिफल, जन्म कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष। बिना विज्ञापन।
 
 **Full description:**
 

@@ -24,7 +24,7 @@
     "android:key": "node scripts/create-upload-key.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:apk": "npm run android:sync && node scripts/gradle.mjs assembleDebug",
-    "android:aab": "npm run android:sync && node scripts/gradle.mjs bundleRelease"
+    "android:aab": "npm run android:sync && node scripts/gradle.mjs bundleRelease && node scripts/play-kit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.7.1",

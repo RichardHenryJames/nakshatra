@@ -34,7 +34,7 @@ Node 22+. For Android: JDK 21 and the Android SDK (API 36) with `ANDROID_HOME` s
 | `npm test` / `npm run lint` / `npm run typecheck` | Unit tests, ESLint, TypeScript |
 | `npx playwright install chromium` then `npm run test:e2e` | End-to-end tests: phone and desktop browsers (run `npm run build` first) |
 | `npm run android:key` | Create the Play upload key (once; back it up) |
-| `npm run android:aab` | Signed release bundle → `release/Nakshatra-<version>.aab` |
+| `npm run android:aab` | Signed release bundle → `release/Nakshatra-<version>.aab`, then the bundle, store images and listing text → `Downloads\Nakshatra Play Store` |
 | `npm run android:apk` | Debug APK for a device |
 | `npm run assets` | Regenerate every icon and graphic from `scripts/make-assets.mjs` |
 | `npm run screenshots` | Regenerate store screenshots |

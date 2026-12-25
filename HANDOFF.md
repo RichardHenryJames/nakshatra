@@ -19,6 +19,8 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 - Ask should answer well using free AI (their own new keys, never another project's), know the person's birth details,
   collect them in the chat from a new visitor, and answer only astrology (refuse things like "code for a prime number").
 - AI answers must feel immersive: no consent card or "Use AI" button (25 December 2026).
+- Always hand over release files (AAB, store images, listing text) in a folder in Downloads (25 December 2026).
+  `npm run android:aab` does this (`scripts/play-kit.mjs` → `Downloads\Nakshatra Play Store`).
 
 ## Status
 
@@ -28,7 +30,7 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
 | Android | `release/Nakshatra-1.2.4.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Last APK smoke test on an Android 16 emulator, 1.2.3 (1.2.4 only changes reading text): welcome → rashifal → Back, and the birth form (1.2.0: first-visit chat to an AI answer, kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | AI answers | Live: Groq (about 1–3 s), then Cloudflare |
-| Play Store | Not uploaded yet. Ready: listing (`store/listing.md`), every Console answer (`store/play-console.md`), graphics and English/Hindi screenshots |
+| Play Store | Not uploaded yet. Ready in `Downloads\Nakshatra Play Store`: AAB, icon, feature graphic, phone and tablet screenshots (English/Hindi), listing text and every Console answer |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
@@ -160,7 +162,7 @@ npm run build; npm run test:e2e   # e2e uses the built app
 $env:VITE_SITE_URL='https://yellow-tree-02f89cc0f.6.azurestaticapps.net'
 $env:VITE_SYNC_ENDPOINT="$env:VITE_SITE_URL/api"
 $env:VITE_AI_ENDPOINT="$env:VITE_SITE_URL/api"
-npm run android:aab
+npm run android:aab               # also fills Downloads\Nakshatra Play Store
 node scripts/gradle.mjs assembleRelease   # signed APK
 ```
 
@@ -170,6 +172,8 @@ needs Real-ESRGAN weights.
 
 ## Gotchas learned the hard way
 
+- Play refuses a feature graphic with an alpha channel, and sharp flattens before it composites, so `make-assets.mjs`
+  flattens in a second pass. Screenshots must be opaque too (Playwright's are).
 - A machine with Windows animations off reports "reduced motion", and one without a GPU cannot run the WebGL flight; the
   opening then plays only when chosen in Settings, using `LiteFlight`.
 - The stylesheet's default tokens are light; `index.html` starts `data-theme="dark"` and a CSP-hashed script switches to
