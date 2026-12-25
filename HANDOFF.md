@@ -17,6 +17,7 @@ decisions taken and what is still open. Last updated: 24 December 2026 (version 
   and GPU computers.
 - Ask should answer well using free AI (their own new keys, never another project's), know the person's birth details,
   collect them in the chat from a new visitor, and answer only astrology (refuse things like "code for a prime number").
+- AI answers must feel immersive: no consent card or "Use AI" button (25 December 2026).
 
 ## Status
 
@@ -50,19 +51,24 @@ Tests: 186 unit tests (`npm test`) and 59 Playwright phone/desktop/layout/contra
 ## Ask and AI answers
 
 - On-device jyotish engine (EN/Hindi/Hinglish), always available and offline.
-- **AI answers** are opt-in (offered before the first question; Settings toggle). `api/` calls free models: Groq
-  (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`), then Cloudflare Workers AI. Gemini's free tier was rejected (it trains on
-  the data and bans personal data); Cerebras needs a card. The server builds the prompt from validated chart values:
-  birth date/time/place, age, chart, dasha, transits, topic — **never the name** (greetings and the "your nature" title are
-  also left out of chat history).
+- **AI answers are on by default** (owner's choice: no consent button). A line at the top of the chat says what is sent,
+  Settings turns it off (`cloudAi`; `aiChoice` marks a real choice, so older "off" defaults become on). Google's User Data
+  policy covers third-party AI: if Play review asks for explicit consent, add one tap-to-accept step.
+- `api/` calls free models: Groq (`gpt-oss-120b`, `qwen3.8-27b`, `gpt-oss-20b`), then Cloudflare Workers AI
+  (`gpt-oss-120b` at default reasoning, then `qwen3.8-27b` with thinking off). Gemini's free tier was rejected (it trains on
+  the data and bans personal data); Cerebras needs a card.
+- The server builds the prompt from validated chart values: birth date/time/place, age, chart, dasha, transits, topic —
+  **never the name** (greetings and the "your nature" title are also left out of chat history). Hindi questions get Hindi
+  names and dates; Hinglish is detected so it is answered in Roman letters. Mantras come from a fixed list; only free remedies.
 - Guardrails: crisis and death questions and off-topic requests (code, homework, news) never reach the model or are
-  refused; code in a reply is discarded. 10/minute and 200/day per IP, 25/day per install, 1,000/day total; about 400
-  free answers a day, then on-device answers. Reported answers are kept 180 days in the `reports` container.
+  refused; code in a reply is discarded. 10/minute and 200/day per IP, 25/day per install, 1,000/day total. Reported
+  answers are kept 180 days in the `reports` container. Without keys or a connection, the on-device answer shows quietly.
 - **First visit without a profile**: "Ask a question" opens a chat that collects name, birth date, time and place
   (parses EN/Hindi/Hinglish, `src/oracle/details.ts`), then answers the question.
-- **Keys** (not yet added by the owner): `./infra/set-ai-keys.ps1` prompts for a Groq key and a Cloudflare account ID +
-  Workers AI token (both free, no card; keep billing off), tests them, saves them as app settings and sends one sample
-  question. Never put keys in chat or git. Until then the site shows no AI offer.
+- **Keys**: Cloudflare added on 25 December 2026 (about 70 neurons an answer, so about 140 a day on the free 10,000;
+  answers take 5–14 s). **Groq not yet added** (answers would be far faster): create a `nakshatra` project and key at
+  console.groq.com (limits are shared by the whole Groq organisation), then `./infra/set-ai-keys.ps1` (Enter skips
+  Cloudflare). Never put keys in chat or git.
 - There is **no database**: profiles and chats stay on the device.
 
 ## Decisions and why
@@ -168,6 +174,9 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 - Capacitor push `register()` crashes without `google-services.json`; it is gated by the `__PUSH__` build flag.
 - `infra/main.bicep` must not declare the site's `config/appsettings`: it replaces every setting and would wipe the AI
   keys on each deploy. `deploy.ps1` adds settings with `az staticwebapp appsettings set`, which merges.
+- Static Web Apps answers every CORS preflight itself, without CORS headers. Calls from the apps must be "simple"
+  (plain-text `POST`, no custom headers; backup wraps method and key in the body), and the API rejects other websites
+  (`allowedCaller`). Local test servers do not show this, so probe the live site from an app origin.
 - The owner's PC has Windows animation effects off and no GPU, so test lite mode and reduced motion on it.
 - Android release builds are R8-shrunk: smoke-test the release APK after adding plugins. Its WebView is not debuggable,
   so drive it with `adb shell uiautomator dump` and `input tap`; set the emulator's animation scales to 0, because the
@@ -175,7 +184,7 @@ regenerates icons, store graphics and the share image; `python scripts/upscale-a
 
 ## Open items
 
-- Add the AI keys (`./infra/set-ai-keys.ps1`), then check real answers in Hindi and English.
+- Add the Groq key (`./infra/set-ai-keys.ps1`), then check a few real answers again in Hindi and English.
 - Contact email in `public/privacy.html`, then use that URL as the Play privacy policy.
 - Decide the name before the first Play upload; new personal Play accounts need a 12-tester, 14-day closed test.
 - Regenerate Play screenshots (`scripts/screenshots.mjs` predates the redesign).

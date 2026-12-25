@@ -10,7 +10,7 @@ let readiness: Promise<boolean> | null = null;
 /** Whether the server has an AI key to answer with, asked once per session. */
 export function cloudReady(): Promise<boolean> {
   if (!cloudAvailable) return Promise.resolve(false);
-  readiness ??= fetch(`${cloudEndpoint}/ask`, { signal: AbortSignal.timeout(5_000) })
+  readiness ??= fetch(`${cloudEndpoint}/ask`, { signal: AbortSignal.timeout(8_000) })
     .then(async (response) => response.ok && ((await response.json()) as { ready?: boolean }).ready === true)
     .catch(() => {
       // Offline or unreachable: ask again next time.
@@ -66,7 +66,8 @@ export type CloudReply = { answer: string } | { offTopic: true } | { safety: 'cr
 async function post<T>(path: string, body: unknown, timeoutMs: number): Promise<T> {
   const response = await fetch(`${cloudEndpoint}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    // Not application/json: that needs a preflight, which the server's host refuses to the apps.
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });

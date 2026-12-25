@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain ES module without type declarations
 import { createBackupService, MAX_BODY, memoryStore } from '../../api/src/lib/backup.mjs';
 // @ts-expect-error plain ES module without type declarations
-import { clientAddress, readCapped } from '../../api/src/lib/request.mjs';
+import { allowedCaller, clientAddress, readCapped } from '../../api/src/lib/request.mjs';
 import { createRecoveryCode, normalizeCode } from '../../src/cloud/code';
 import { defaultData, type AppData } from '../../src/state/model';
 import { reducer } from '../../src/state/store';
@@ -26,7 +26,11 @@ async function client(handle: ReturnType<typeof createBackupService>) {
   vi.resetModules();
   vi.stubEnv('VITE_SYNC_ENDPOINT', '/api');
   vi.stubGlobal('fetch', async (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => {
-    const reply = await handle({ method: init.method, id: url.split('/').pop(), key: init.headers['X-Backup-Key'], body: init.body });
+    // Anything but a plain-text POST would need a preflight, which the host refuses to the apps.
+    if (init.method !== 'POST' || Object.keys(init.headers).join() !== 'Content-Type' || !init.headers['Content-Type'].startsWith('text/plain')) {
+      throw new Error('Not a simple request');
+    }
+    const reply = await handle({ method: init.method, id: url.split('/').pop(), body: init.body });
     return new Response(reply.body ? JSON.stringify(reply.body) : null, { status: reply.status });
   });
   return import('../../src/cloud/backup');
@@ -152,6 +156,12 @@ describe('backup service', () => {
     // Refused requests are not counted, so the client is served again a minute later.
     time += 61_000;
     expect(await handle({ method: 'GET', id: ID, key: KEY })).toMatchObject({ status: 200 });
+  });
+
+  it('turns away other websites, not the site, the apps or non-browsers', () => {
+    const from = (origin?: string, site?: string) => allowedCaller(new Headers({ ...(origin && { origin }), ...(site && { 'sec-fetch-site': site }) }));
+    expect([from('https://localhost', 'cross-site'), from('app://nakshatra'), from('https://any.site', 'same-origin'), from()]).toEqual([true, true, true, true]);
+    expect([from('https://evil.example', 'cross-site'), from('null')]).toEqual([false, false]);
   });
 
   it('identifies callers by the address Azure saw, not one they claim', () => {

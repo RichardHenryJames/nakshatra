@@ -32,7 +32,7 @@ export interface Settings {
   /** Festival and update alerts by push (Android builds with Firebase). */
   announcements?: boolean;
   cloudAi: boolean;
-  /** The in-chat offer of AI answers was accepted or declined. */
+  /** The person turned AI answers on or off in Settings; until then they are on. */
   aiChoice?: boolean;
   cloudBackup?: CloudBackup;
   /** "auto" (or unset) follows the device's animation setting. */
@@ -73,7 +73,7 @@ export const MAX_MESSAGES = 100;
 export function defaultData(lang: Lang): AppData {
   return {
     version: 1,
-    settings: { lang, theme: 'dark', chartStyle: 'north', reminder: { enabled: false, time: '07:30' }, cloudAi: false, opening: 'short' },
+    settings: { lang, theme: 'dark', chartStyle: 'north', reminder: { enabled: false, time: '07:30' }, cloudAi: true, opening: 'short' },
     profiles: [],
     activeProfileId: null,
     chats: {},
@@ -137,6 +137,8 @@ export function parseData(raw: string | null, lang: Lang): AppData {
     if (data.version !== 1) return fallback;
     const profiles = (data.profiles ?? []).filter(isValidProfile);
     const settings = { ...fallback.settings, ...data.settings };
+    // Earlier versions saved "off" as their default; only a choice made in Settings keeps AI off.
+    if (!settings.aiChoice) settings.cloudAi = true;
     if (settings.currentPlace && !isValidPlace(settings.currentPlace)) delete settings.currentPlace;
     const backup = settings.cloudBackup;
     if (backup && !(typeof backup.code === 'string' && normalizeCode(backup.code) === backup.code && Number.isInteger(backup.version))) {

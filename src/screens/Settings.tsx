@@ -1,6 +1,6 @@
 import { Download, Play, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { forgetInstallId, useCloudReady } from '../ai/cloud';
+import { forgetInstallId, cloudAvailable } from '../ai/cloud';
 import { backupAvailable, backupContent, deleteBackup } from '../cloud/backup';
 import { BackupCard } from '../components/BackupCard';
 import { Dialog } from '../components/Dialog';
@@ -27,7 +27,6 @@ export function Settings() {
   const { settings } = data;
   const update = (patch: Partial<SettingsData>) => dispatch({ type: 'settings', patch });
   const [blocked, setBlocked] = useState(false);
-  const cloudIsReady = useCloudReady();
   const notifying = settings.reminder.enabled || !!settings.announcements;
 
   // Android lets people switch notifications off outside the app; say so instead of failing silently.
@@ -153,8 +152,7 @@ export function Settings() {
           </section>
         )}
 
-        {/* Stays visible while on, so it can always be turned off. */}
-        {(cloudIsReady || settings.cloudAi) && (
+        {cloudAvailable && (
           <section className="card form">
             <label className="switch">
               <input type="checkbox" checked={settings.cloudAi} onChange={(e) => update({ cloudAi: e.target.checked, aiChoice: true })} />

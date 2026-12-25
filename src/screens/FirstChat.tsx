@@ -5,6 +5,7 @@
 import { ArrowLeft, Send } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import type { Place, TimeAccuracy } from '../astro/chart';
+import { AiNote } from '../components/AiNote';
 import { placeLabel } from '../components/PlaceSearch';
 import { searchPlaces } from '../data/places';
 import { formatCalendarDate, formatClock } from '../i18n/format';
@@ -176,6 +177,7 @@ export function FirstChat({ question, onBack, onPrivacy }: { question?: string; 
       </div>
 
       <div ref={list} className="messages" role="log" aria-live="polite">
+        <AiNote onPrivacy={onPrivacy} />
         {lines.map((line) => (
           <div key={line.id} className={`bubble ${line.from === 'me' ? 'user' : 'assistant plain'}`}>
             {line.from === 'me' && <span className="sr-only">{t.ask.you}: </span>}

@@ -1,7 +1,7 @@
 import { app } from '@azure/functions';
 import { MAX_ASK_BODY, createAskService } from '../lib/ask.mjs';
 import { blobStore } from '../lib/blobStore.mjs';
-import { clientAddress, corsHeaders, readCapped } from '../lib/request.mjs';
+import { allowedCaller, clientAddress, corsHeaders, readCapped } from '../lib/request.mjs';
 
 let service;
 const askService = () => (service ??= createAskService({
@@ -12,16 +12,8 @@ const askService = () => (service ??= createAskService({
 function endpoint(run) {
   return async (request, context) => {
     const headers = corsHeaders(request.headers.get('origin'));
-    if (request.method === 'OPTIONS') {
-      return {
-        status: 204,
-        headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' },
-      };
-    }
-    // A JSON type forces a CORS check, so other websites cannot post questions on a visitor's behalf.
-    if (request.method === 'POST' && !request.headers.get('content-type')?.startsWith('application/json')) {
-      return { status: 415, headers, jsonBody: { error: 'Send JSON' } };
-    }
+    // Stops other websites posting questions on a visitor's behalf (and spending the free quota).
+    if (request.method === 'POST' && !allowedCaller(request.headers)) return { status: 403, headers, jsonBody: { error: 'Not allowed' } };
     try {
       const reply = await run(request, clientAddress(request.headers.get('x-forwarded-for')));
       return { status: reply.status, headers, ...(reply.body ? { jsonBody: reply.body } : {}) };
@@ -33,7 +25,7 @@ function endpoint(run) {
 }
 
 app.http('ask', {
-  methods: ['GET', 'POST', 'OPTIONS'],
+  methods: ['GET', 'POST'],
   authLevel: 'anonymous',
   route: 'ask',
   handler: endpoint(async (request, client) => (request.method === 'GET'
@@ -42,7 +34,7 @@ app.http('ask', {
 });
 
 app.http('report', {
-  methods: ['POST', 'OPTIONS'],
+  methods: ['POST'],
   authLevel: 'anonymous',
   route: 'report',
   handler: endpoint(async (request, client) => askService().report({ text: await readCapped(request.body, MAX_ASK_BODY), client })),

@@ -6,6 +6,8 @@ import { expect, fillBirthForm, test } from './helpers';
 
 // Runs the real desktop shell (or the packaged .exe when NAKSHATRA_EXE is set) with a throwaway profile.
 test('desktop app onboards, searches places offline, answers and persists', async () => {
+  // It launches the desktop app twice, which is slow while other tests run.
+  test.setTimeout(60_000);
   const userData = mkdtempSync(join(tmpdir(), 'nak-desktop-'));
   const executablePath = process.env.NAKSHATRA_EXE;
   const launch = () => electron.launch({
@@ -23,6 +25,11 @@ test('desktop app onboards, searches places offline, answers and persists', asyn
   await fillBirthForm(page, 'Asha', '1996-04-09', '14:20');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Namaste, Asha' })).toBeVisible();
+  // Keep this test off the network: with AI off, answers come from the device.
+  await page.evaluate(() => { window.location.hash = '#/settings'; });
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  const ai = page.getByRole('checkbox', { name: /^AI answers/ });
+  if (await ai.count()) await ai.uncheck();
   await page.getByRole('navigation', { name: 'Main' }).filter({ visible: true }).getByRole('link', { name: 'Ask' }).click();
   await page.getByRole('button', { name: 'How is my day today?' }).click();
   await expect(page.getByRole('log').getByRole('heading', { name: /^Today:/ })).toBeVisible();

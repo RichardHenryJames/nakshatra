@@ -12,7 +12,7 @@ Website: https://ambitious-cliff-0e60a1f00.3.azurestaticapps.net · Project note
 - **Today**: daily score from Chandra bala, Tara bala and classical gochar, with the reasons, lucky picks, Rahu Kaal and a week view.
 - **Ask Nakshatra**: an on-device jyotish engine in English, हिन्दी and Hinglish that explains every answer and gives dasha + Jupiter
   timing windows. It refuses to predict death, shows helplines for crisis messages and never sells remedies.
-  Free AI answers can be switched on (see below). New visitors can simply ask; it collects the birth details in the chat.
+  Free AI answers (see below). New visitors can simply ask; it collects the birth details in the chat.
 - **Match** (36-point ashtakoota) with partner invite links, **Panchang**, **festival and vrat calendar**, **Shubh Muhurat**,
   live sky map (any date and time), tarot, numerology, share cards, kundli PDF, multiple profiles.
 - Android daily notification; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account, no ads.
@@ -52,8 +52,8 @@ Android push alerts switch on when `android/app/google-services.json` (from a fr
 
 ## Ask with AI
 
-Ask answers on the device by default. AI answers are optional: the app offers them before the first question, and the
-website's own API (`api/`) passes each question, with the birth details and chart (never the name), to free models:
+Ask answers with AI by default; people can turn it off in Settings, and a line at the top of the chat says what is sent.
+The website's own API (`api/`) passes each question, with the birth details and chart (never the name), to free models:
 [Groq](https://console.groq.com/keys) first, then [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/).
 The keys stay on the server. Add them once, after deploying:
 
@@ -61,11 +61,11 @@ The keys stay on the server. Add them once, after deploying:
 ./infra/set-ai-keys.ps1
 ```
 
-Without keys, the offer is not shown and nothing leaves the device. Questions that are not astrology (such as requests for
-code) are refused; crisis and death questions are answered on the device with care. Limits: 10 questions a minute and 200 a
-day per address, 25 a day per install and 1,000 a day in total (`AI_PER_MINUTE`, `AI_IP_DAILY`, `AI_DEVICE_DAILY`,
-`AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (roughly 400 AI answers a day; after that, answers come
-from the device). With no paid key there is no bill.
+Without keys or a connection, answers come from the device with no notice. Questions that are not astrology (such as
+requests for code) are refused; crisis and death questions are answered on the device with care. Limits: 10 questions a
+minute and 200 a day per address, 25 a day per install and 1,000 a day in total (`AI_PER_MINUTE`, `AI_IP_DAILY`,
+`AI_DEVICE_DAILY`, `AI_DAILY_CAP`), and the free provider quotas are the hard ceiling (about 140 AI answers a day with
+Cloudflare alone, a few hundred more with Groq; after that, answers come from the device). With no paid key there is no bill.
 
 To point the apps at the API, build with `VITE_AI_ENDPOINT=https://<site>/api` (`deploy.ps1` prints the commands).
 `GROQ_MODELS`/`CLOUDFLARE_MODELS` override the model list, and any other OpenAI-compatible service works with `AI_BASE_URL`,

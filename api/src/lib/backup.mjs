@@ -9,6 +9,15 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 const sha256 = (value) => createHash('sha256').update(value).digest();
 
+function unwrap(text) {
+  try {
+    const { method, key, body } = JSON.parse(text);
+    return { method, key, body };
+  } catch {
+    return {};
+  }
+}
+
 /**
  * @param store read(id) → {record, etag} | null; write(id, record, etag) → false if changed meanwhile; remove(id).
  * @param maxNewPerDay caps new backups, so abuse cannot keep filling storage.
@@ -34,11 +43,15 @@ export function createBackupService({ store, now = () => new Date(), limitPerMin
     return ++created.count > maxNewPerDay;
   };
 
-  /** @param body a string, or a function reading it (only called once the caller is allowed to write). */
+  /**
+   * @param body a string, or a function reading it (only called once the caller is allowed to write).
+   * A POST carries {method, key, body} instead, so the apps can send "simple" requests (see request.mjs).
+   */
   return async function handle({ method, id, key, body, client = 'unknown' }) {
     if (limited(client)) return { status: 429, body: { error: 'Too many requests' } };
     if (!ID.test(id ?? '')) return { status: 404, body: { error: 'Not found' } };
-    if (!KEY.test(key ?? '')) return { status: 401, body: { error: 'Missing key' } };
+    if (method === 'POST') ({ method, key, body } = unwrap(typeof body === 'function' ? await body() : body));
+    if (typeof key !== 'string' || !KEY.test(key)) return { status: 401, body: { error: 'Missing key' } };
 
     const existing = await store.read(id);
     if (existing && !timingSafeEqual(sha256(key), Buffer.from(existing.record.keyHash, 'hex'))) {

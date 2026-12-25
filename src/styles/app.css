@@ -890,12 +890,11 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 /* The first questions, before there is a profile. */
 .first-chat { display: flex; flex-direction: column; width: min(720px, 100%); height: 100dvh; margin: 0 auto; padding: calc(12px + var(--sat)) 16px calc(8px + var(--sab)); }
 .first-chat .consent { margin: 0; }
-.bubble.plain, .ai-offer { padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px 20px 20px 20px; background: var(--card-bg); }
+.ai-note { align-self: center; max-width: 46ch; margin: 0; color: var(--muted); font-size: 0.78rem; text-align: center; text-wrap: balance; }
+.ai-note .link-btn { min-height: 0; vertical-align: baseline; font-size: inherit; }
+.bubble.plain { padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px 20px 20px 20px; background: var(--card-bg); }
 .bubble.plain p, .bubble.user p { margin: 0; }
 .bubble.plain p + p { margin-top: 6px; }
-.ai-offer h3 { margin: 0 0 6px; font-size: 1.05rem; }
-.ai-offer p { margin: 0 0 12px; }
-.ai-offer .link-btn { align-self: flex-start; min-height: 36px; margin-top: 4px; font-size: 0.85rem; }
 .quick-replies { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .quick-replies input { width: auto; min-width: 0; flex: 1 1 160px; max-width: 220px; }
 .quick-replies .chip { white-space: normal; text-align: left; }

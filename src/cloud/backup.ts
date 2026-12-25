@@ -1,5 +1,5 @@
 /** End-to-end encrypted backup: the server only ever sees ciphertext under an unguessable id. */
-import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { losesData, parseData, type AppData } from '../state/model';
 import type { Lang } from '../oracle/engine';
 
@@ -88,15 +88,15 @@ export async function unseal(code: string, payload: { iv: string; data: string }
 interface Reply { status: number; body: Record<string, unknown> | null }
 
 async function call(method: 'GET' | 'PUT' | 'DELETE', id: string, key: string, body?: object): Promise<Reply> {
-  const url = `${ENDPOINT}/backup/${id}`;
-  const headers: Record<string, string> = { 'X-Backup-Key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) };
   try {
-    if (Capacitor.isNativePlatform()) {
-      // Native HTTP is not bound by the WebView's cross-origin rules.
-      const reply = await CapacitorHttp.request({ method, url, headers, data: body, connectTimeout: 15_000, readTimeout: 30_000 });
-      return { status: reply.status, body: typeof reply.data === 'object' ? reply.data : null };
-    }
-    const reply = await fetch(url, { method, headers, body: body && JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
+    // A plain-text POST needs no preflight, which the server's host would answer without CORS headers,
+    // blocking the desktop and Android apps.
+    const reply = await fetch(`${ENDPOINT}/backup/${id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ method, key, body: body && JSON.stringify(body) }),
+      signal: AbortSignal.timeout(30_000),
+    });
     return { status: reply.status, body: reply.status === 204 ? null : await reply.json().catch(() => null) };
   } catch {
     throw new BackupError('network');

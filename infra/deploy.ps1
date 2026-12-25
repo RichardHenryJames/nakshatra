@@ -9,7 +9,7 @@ param(
   [string]$Location = 'eastasia',
   [string]$Name = 'nakshatra',
   [string]$Domain,
-  # Origins of the Android and desktop apps that call the API; the website is same-origin.
+  # The Android and desktop apps' origins; the website's own addresses are added.
   [string]$AllowedOrigins = 'app://nakshatra,https://localhost'
 )
 $ErrorActionPreference = 'Stop'
@@ -28,11 +28,6 @@ $outputs = az deployment group create --subscription $Subscription --resource-gr
 Assert-Ok 'Creating Azure resources'
 
 $site = $outputs.siteName.value
-# Added to the existing settings, so AI keys set by set-ai-keys.ps1 stay in place.
-$connection = az storage account show-connection-string --subscription $Subscription --resource-group $ResourceGroup --name $outputs.storageAccount.value --query connectionString --output tsv
-Assert-Ok 'Reading the storage connection'
-az staticwebapp appsettings set --subscription $Subscription --resource-group $ResourceGroup --name $site --setting-names "BACKUP_STORAGE_CONNECTION=$connection" "ALLOWED_ORIGINS=$AllowedOrigins" --output none
-Assert-Ok 'Setting up the API'
 if ($Domain) {
   az staticwebapp hostname set --subscription $Subscription --resource-group $ResourceGroup --name $site --hostname $Domain --output none
   Assert-Ok "Connecting $Domain (is its CNAME record in place?)"
@@ -41,6 +36,13 @@ $hostname = if ($Domain) { $Domain } else {
   az staticwebapp hostname list --subscription $Subscription --resource-group $ResourceGroup --name $site --query "[?status=='Ready'].name | [0]" --output tsv
 }
 $siteUrl = if ($hostname) { "https://$hostname" } else { $outputs.url.value }
+
+# Added to the existing settings, so AI keys set by set-ai-keys.ps1 stay in place. The API turns away other websites.
+$connection = az storage account show-connection-string --subscription $Subscription --resource-group $ResourceGroup --name $outputs.storageAccount.value --query connectionString --output tsv
+Assert-Ok 'Reading the storage connection'
+$origins = ($AllowedOrigins, $outputs.url.value, $siteUrl | Select-Object -Unique) -join ','
+az staticwebapp appsettings set --subscription $Subscription --resource-group $ResourceGroup --name $site --setting-names "BACKUP_STORAGE_CONNECTION=$connection" "ALLOWED_ORIGINS=$origins" --output none
+Assert-Ok 'Setting up the API'
 
 $env:VITE_SITE_URL = $siteUrl
 $env:VITE_SYNC_ENDPOINT = '/api'

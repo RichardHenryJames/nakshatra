@@ -21,6 +21,14 @@ describe('chat replies', () => {
   });
 });
 
+describe('AI answers', () => {
+  it('are on unless the person turned them off themselves', () => {
+    const stored = (settings: object) => parseData(JSON.stringify({ version: 1, settings }), 'en').settings.cloudAi;
+    expect(stored({ cloudAi: false })).toBe(true);
+    expect(stored({ cloudAi: false, aiChoice: true })).toBe(false);
+  });
+});
+
 describe('unreadable data', () => {
   it('is detected so it can be backed up before saving', () => {
     for (const raw of ['{broken', JSON.stringify({ version: 2 }), JSON.stringify({ version: 1, profiles: [{ id: 'x' }] })]) {

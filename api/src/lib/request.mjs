@@ -1,4 +1,8 @@
-/** The website calls /api on its own origin; the Android and desktop apps are cross-origin. */
+/**
+ * The website calls /api on its own origin; the Android and desktop apps are cross-origin. Static Web Apps
+ * answers preflights itself without CORS headers, so clients send only "simple" requests (no preflight),
+ * and the API turns other websites away itself.
+ */
 const ORIGINS = new Set((process.env.ALLOWED_ORIGINS ?? 'app://nakshatra,https://localhost').split(',').map((o) => o.trim()));
 
 export const corsHeaders = (origin) => ({
@@ -6,6 +10,12 @@ export const corsHeaders = (origin) => ({
   'X-Content-Type-Options': 'nosniff',
   ...(origin && ORIGINS.has(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
 });
+
+/** Browsers send Origin with every POST, so another website cannot use the API through its visitors. */
+export function allowedCaller(headers) {
+  const origin = headers.get('origin');
+  return !origin || ORIGINS.has(origin) || headers.get('sec-fetch-site') === 'same-origin';
+}
 
 /** Reads a request body as text, giving up (null) once it exceeds the limit. */
 export async function readCapped(stream, limit) {

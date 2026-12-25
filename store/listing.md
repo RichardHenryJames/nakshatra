@@ -22,7 +22,7 @@ Every answer lists the planets, houses and dasha behind it.
 • Ask about marriage, love, career, business, money, health, studies, family, travel or property, in English, हिन्दी or Hinglish
 • See the timing windows from your dasha and Jupiter’s transit
 • Open “Why?” to see exactly which placements were used
-• Want more detail? Turn on free AI answers (AI-generated, with a report button)
+• Free AI answers to your questions (AI-generated, with a report button)
 
 🌞 Today
 • Your personal daily score with love, career, money and health
@@ -44,7 +44,7 @@ karana, choghadiya and good days for new work, vehicles, property, travel and ma
 
 🔒 Honest by design
 • No sign-up, no ads, no auto-pay, no per-minute charges
-• Works offline; your birth details stay on your device unless you turn on AI answers
+• Kundli works offline; AI answers use your birth details (never your name) and can be turned off
 • No fear-selling, no gemstone shop
 
 Astrology is for guidance, reflection and entertainment. It is not medical, legal, financial or psychological advice.
@@ -65,7 +65,7 @@ Astrology is for guidance, reflection and entertainment. It is not medical, lega
 ✨ नक्षत्र से पूछें
 • शादी, प्रेम, करियर, व्यापार, धन, सेहत, पढ़ाई, परिवार, विदेश या प्रॉपर्टी के बारे में हिन्दी, English या Hinglish में पूछें
 • दशा और गुरु के गोचर से शुभ समय जानें
-• विस्तार से जानना हो तो फ्री AI जवाब चालू करें
+• आपके हर सवाल का फ्री AI जवाब (रिपोर्ट बटन के साथ)
 
 🌞 आज का राशिफल
 • आपके दिन का भाग्य स्कोर: प्रेम, करियर, धन और सेहत
@@ -86,7 +86,7 @@ Astrology is for guidance, reflection and entertainment. It is not medical, lega
 
 🔒 बिना किसी झाँसे के
 • न रजिस्ट्रेशन, न विज्ञापन, न ऑटो-पे, न प्रति मिनट कोई चार्ज
-• बिना इंटरनेट भी चलता है; AI जवाब चालू न करें तो आपका जन्म विवरण आपके फ़ोन में ही रहता है
+• कुंडली बिना इंटरनेट भी बनती है; AI जवाब में जन्म विवरण भेजा जाता है (नाम नहीं), चाहें तो बंद करें
 • कोई डराना नहीं, कोई रत्न बेचना नहीं
 
 ज्योतिष मार्गदर्शन, आत्मचिंतन और मनोरंजन के लिए है। यह चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है।

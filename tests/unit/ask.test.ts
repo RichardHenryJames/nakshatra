@@ -53,11 +53,29 @@ describe('Ask service', () => {
     const { send, calls } = service(says('**Your 10th house** is strong.'));
     expect(await send('How is my career?')).toEqual({ status: 200, body: { answer: 'Your 10th house is strong.', model: 'groq/openai/gpt-oss-120b' } });
     const [system, question] = [calls[0].body.messages[0].content, calls[0].body.messages.at(-1)!];
-    expect(system).toContain('Born 1996-04-09 at 14:20 in Patna, Bihar, India');
+    expect(system).toContain('Born 9 April 1996 at 14:20 in Patna, Bihar, India');
     expect(system).toContain('Dasha now:');
     expect(system).toContain('The question is about: career.');
+    expect(system).toContain('Reply in English.');
     expect(system).not.toContain('Asha');
     expect(question).toEqual({ role: 'user', content: 'How is my career?' });
+  });
+
+  it('gives Hindi questions Hindi names and dates, and answers Hinglish in Roman letters', async () => {
+    const { send, calls } = service(says('ok.'));
+    await send('मेरा करियर कैसा रहेगा?', { lang: 'hi' });
+    await send('promotion kab milega?');
+    const [hindi, hinglish] = calls.map((c) => c.body.messages[0].content);
+    expect(hindi).toContain('अप्रैल 1996');
+    expect(hindi).toMatch(/गुरु: \S+, भाव \d+/);
+    expect(hinglish).toContain('Reply in Hinglish');
+  });
+
+  it('tidies what the model writes, including its usual Hindi slip', async () => {
+    const { send } = service(says('आपके कुंडली में और आपका जन्म कुंडली, पर आपके कुंडली मिलान में\u202fMoon\u2011Jupiter'));
+    expect((await send('मेरी कुंडली कैसी है?', { lang: 'hi' })).body).toMatchObject({
+      answer: 'आपकी कुंडली में और आपकी जन्म कुंडली, पर आपके कुंडली मिलान में Moon-Jupiter',
+    });
   });
 
   it('moves to the next model when one is busy, and rests it', async () => {

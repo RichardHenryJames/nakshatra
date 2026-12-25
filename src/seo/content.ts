@@ -49,7 +49,7 @@ export const CONTENT: Record<Slug, PageContent> = {
           h: 'How accurate is it?',
           p: 'Planet positions come from a high-precision astronomy engine checked against NASA data, with the Lahiri (Chitrapaksha) ayanamsa used by most Indian panchangs. The birth time matters most for the lagna: a few minutes can change houses, so use the time on your birth record if you can.',
         },
-        { h: 'Your data stays yours', p: 'There is no sign-up. Birth details stay on your device; the optional backup is encrypted before it leaves your phone.' },
+        { h: 'Your data stays yours', p: 'There is no sign-up, and your kundli is calculated on your device. AI answers use your birth details, never your name, and can be switched off; the optional backup is encrypted before it leaves your phone.' },
       ],
       faq: [
         ['Is it really free?', 'Yes. No ads, no subscription and no per-minute charges.'],
@@ -78,7 +78,7 @@ export const CONTENT: Record<Slug, PageContent> = {
           h: 'कुंडली कितनी सटीक है?',
           p: 'ग्रहों की गणना बेहद सटीक खगोलीय इंजन से होती है, जिसे NASA के आँकड़ों से जाँचा गया है। अयनांश वही लाहिरी (चित्रापक्ष) है जो ज़्यादातर भारतीय पंचांगों में चलता है। लग्न जन्म समय पर सबसे ज़्यादा निर्भर है; कुछ मिनट के फ़र्क से भी भाव बदल सकते हैं, इसलिए हो सके तो जन्म प्रमाण पत्र वाला समय ही डालें।',
         },
-        { h: 'आपकी जानकारी आपके पास', p: 'कोई रजिस्ट्रेशन नहीं। आपका जन्म विवरण आपके डिवाइस में ही रहता है। चाहें तो बैकअप लें; वह भी भेजने से पहले लॉक (एन्क्रिप्ट) हो जाता है।' },
+        { h: 'आपकी जानकारी आपके पास', p: 'कोई रजिस्ट्रेशन नहीं, और कुंडली आपके डिवाइस पर ही बनती है। AI से जवाब के लिए जन्म विवरण भेजा जाता है (नाम नहीं), इसे चाहें तो बंद कर सकते हैं। बैकअप लें तो वह भी भेजने से पहले लॉक (एन्क्रिप्ट) हो जाता है।' },
       ],
       faq: [
         ['क्या कुंडली सच में मुफ़्त है?', 'जी हाँ, पूरी तरह मुफ़्त। न विज्ञापन, न सब्सक्रिप्शन, न प्रति मिनट कोई चार्ज।'],

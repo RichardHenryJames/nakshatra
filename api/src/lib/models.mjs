@@ -1,7 +1,7 @@
 // Free OpenAI-compatible models, tried in order. A model that just failed sits out for a while, so it
 // does not cost every question its timeout; it is still tried when all the others fail too.
 
-const STEP_MS = 12_000;
+const STEP_MS = 15_000;
 const TOTAL_MS = 25_000;
 const MAX_REST_MS = 30 * 60_000;
 
@@ -26,7 +26,9 @@ export function providerSteps(env) {
   if (env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) {
     const url = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`;
     for (const model of list(env.CLOUDFLARE_MODELS, ['@cf/openai/gpt-oss-120b', '@cf/qwen/qwen3.8-27b'])) {
-      steps.push({ id: `cloudflare/${model}`, url, key: env.CLOUDFLARE_API_TOKEN, body: { model, max_tokens: 1500 } });
+      // Qwen's hidden reasoning is turned off: it costs free quota and time.
+      const thinking = model.includes('qwen') && { chat_template_kwargs: { enable_thinking: false } };
+      steps.push({ id: `cloudflare/${model}`, url, key: env.CLOUDFLARE_API_TOKEN, body: { model, max_tokens: 1500, ...thinking } });
     }
   }
   // Any other OpenAI-compatible service, such as a paid key.
@@ -49,7 +51,7 @@ async function call(step, messages, timeoutMs, fetchImpl) {
   const response = await fetchImpl(step.url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${step.key}` },
-    body: JSON.stringify({ ...step.body, messages, temperature: 0.6 }),
+    body: JSON.stringify({ ...step.body, messages, temperature: 0.4 }),
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!response.ok) {

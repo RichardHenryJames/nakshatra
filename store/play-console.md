@@ -1,26 +1,30 @@
 # Play Console answers
 
-Check these against the build you upload. They differ depending on whether Cloud AI is enabled.
+Check these against the build you upload. They differ depending on whether AI answers are enabled.
 
 ## Data safety
 
 ### Release build (cloud backup and AI answers, no Firebase file)
 
-Both are optional and off until the user turns them on. The end-to-end encrypted backup needs no declaration (confirm before
+AI answers are on by default and can be turned off in Settings; a line at the top of the chat says what is sent before the
+first question. Cloud backup is off until turned on; it is end-to-end encrypted and needs no declaration (confirm before
 submitting). AI answers do:
 
 | Question | Answer |
 |---|---|
-| Collects data | Yes, only when the user turns on AI answers |
+| Collects data | Yes |
 | Data types | Personal info → *Other info* (birth date, time and place; the name is **not** sent); Messages → *Other in-app messages* (questions and recent chat); App activity → *Other user-generated content* (reported answers); Device or other IDs (a random ID for the install, for the free daily limit) |
 | Collected or shared | Collected. Groq and Cloudflare act as service providers, which Play does not count as sharing. |
 | Processed ephemerally | Yes (nothing is stored), once Groq **Zero Data Retention** is on. Reported answers: no (kept 180 days for safety review). |
-| Required or optional | Optional |
+| Required or optional | Optional (users can turn AI answers off) |
 | Purpose | App functionality; the ID and reports also fraud prevention, security and compliance |
 | Encrypted in transit | Yes |
 | Deletion requests | Via the contact email on the listing |
 
 Providers checked 24 December 2026: neither Groq nor Cloudflare Workers AI trains on this data.
+
+If Play review asks for explicit consent (its User Data policy covers third-party AI), add one tap-to-accept step before the
+first AI question.
 
 ### Build with push alerts (`android/app/google-services.json` present)
 

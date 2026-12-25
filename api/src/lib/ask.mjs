@@ -22,7 +22,11 @@ const validAsk = (input) => typeof input?.question === 'string' && !!input.quest
   && input.history.every((h) => ['user', 'assistant'].includes(h?.role) && typeof h.content === 'string' && h.content.length <= 1500)
   && validContext(input.context);
 
-const plain = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/^#+\s*/gm, '').trim();
+const plain = (text) => text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/^#+\s*/gm, '')
+  // Models favour non-breaking hyphens and narrow spaces, which some phone fonts lack.
+  .replace(/\u2011/g, '-').replace(/[\u00a0\u202f]/g, ' ')
+  // Their most common Hindi slip: कुंडली is feminine (but कुंडली मिलान is not).
+  .replace(/आप(?:के|का)(?=\s+(?:जन्म\s+)?कुंडली(?!\s+मिलान))/g, 'आपकी').trim();
 
 /** @param reports where reported answers are kept (blobStore-like), if configured. */
 export function createAskService({ env, fetchImpl, now = Date.now, log = console, reports }) {

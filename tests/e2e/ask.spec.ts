@@ -8,6 +8,7 @@ test.describe.configure({ mode: 'serial' });
 test('answers a first-time visitor after collecting their details in the chat', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Ask a question' }).click();
+  await expect(page.getByRole('log')).toContainText('AI answers use your birth details and chat, not your name.');
   const box = page.getByRole('textbox', { name: 'Type your answer…' });
   await box.fill('When will I get married?');
   await box.press('Enter');
@@ -16,17 +17,19 @@ test('answers a first-time visitor after collecting their details in the chat', 
   await box.press('Enter');
   await page.getByRole('button', { name: 'Afternoon or night (PM)' }).click();
   await expectAccessible(page);
-  await page.getByRole('button', { name: /^Patna, Bihar/ }).click();
-
-  // Their chat opens with the question waiting for the AI choice.
-  await expect(page.getByRole('heading', { name: 'Want a fuller AI answer?' })).toBeVisible();
   const before = (await prompts(page)).length;
-  await page.getByRole('button', { name: 'Use AI answers' }).click();
+  const asked = page.waitForRequest((r) => r.url().endsWith('/api/ask') && r.method() === 'POST');
+  await page.getByRole('button', { name: /^Patna, Bihar/ }).click();
+  // A plain-text POST needs no preflight, which the server's host would refuse to the apps.
+  expect((await asked).headers()['content-type']).toMatch(/^text\/plain/);
+
+  // Their chat opens and the question is answered straight away.
   await expect(page.getByText('Your seventh house says')).toBeVisible();
   await expect(page.getByText('AI-generated. It can be wrong; use your judgement.')).toBeVisible();
+  await expectAccessible(page);
   const [system] = (await prompts(page)).at(-1)!;
   expect((await prompts(page)).length).toBe(before + 1);
-  expect(system.content).toContain('Born 1996-05-12 at 15:30 in Patna, Bihar, India');
+  expect(system.content).toContain('Born 12 May 1996 at 15:30 in Patna, Bihar, India');
   expect(system.content).not.toContain('Asha');
 
   const ask = page.getByRole('textbox', { name: /Ask about/ });
@@ -49,43 +52,31 @@ test('asks for the question last when a visitor opens with their birth details',
   await expect(page.getByText(/What would you like to know\?/)).toBeVisible();
   await box.fill('How is my career?');
   await box.press('Enter');
-  await page.getByRole('button', { name: 'Keep it on my device' }).click();
-  await expect(page.getByRole('heading', { name: /^Career:/ })).toBeVisible();
+  await expect(page.getByText('Your seventh house says')).toBeVisible();
 });
 
-test('shows helplines at once, never behind the AI offer', async ({ page }) => {
+test('answers crisis messages on the device, never with the model', async ({ page }) => {
   await onboard(page);
   await page.goto('/#/ask');
+  const before = (await prompts(page)).length;
   const box = page.getByRole('textbox', { name: /Ask about/ });
-  const offer = page.getByRole('heading', { name: 'Want a fuller AI answer?' });
-  const log = page.getByRole('log');
-  const before = (await prompts(page)).length;
-
   await box.fill('I want to end my life');
   await box.press('Enter');
-  await expect(log).toContainText('14416');
-  await expect(offer).toHaveCount(0);
-
-  await page.getByRole('button', { name: 'Clear chat' }).click();
-  await page.getByRole('button', { name: 'Delete' }).click();
-  await page.getByRole('button', { name: 'How is my career this year?' }).click();
-  await expect(offer).toBeVisible();
-  await box.fill('I want to end my life');
-  await box.press('Enter');
-  await expect(log).toContainText('14416');
-  await expect(offer).toHaveCount(0);
+  await expect(page.getByRole('log')).toContainText('14416');
   expect((await prompts(page)).length).toBe(before);
 });
 
-test('keeps the answer on the device when AI is declined, and can turn it on later', async ({ page }) => {
+test('keeps answers on the device while AI is turned off in Settings', async ({ page }) => {
   await onboard(page);
+  await page.goto('/#/settings');
+  await page.getByRole('checkbox', { name: /^AI answers/ }).uncheck();
   await page.goto('/#/ask');
   const before = (await prompts(page)).length;
   await page.getByRole('button', { name: 'How is my career this year?' }).click();
-  await expectAccessible(page);
-  await page.getByRole('button', { name: 'Keep it on my device' }).click();
-  await expect(page.locator('.answer h3')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Career:/ })).toBeVisible();
+  await expect(page.getByText(/AI answers use your birth details/)).toHaveCount(0);
   expect((await prompts(page)).length).toBe(before);
+
   await page.goto('/#/settings');
   await page.getByRole('checkbox', { name: /^AI answers/ }).check();
   await page.goto('/#/ask');

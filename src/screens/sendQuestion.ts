@@ -1,5 +1,5 @@
 import type { Dispatch } from 'react';
-import { CloudLimitError, askCloud, type CloudTurn } from '../ai/cloud';
+import { CloudLimitError, askCloud, cloudAvailable, cloudReady, type CloudTurn } from '../ai/cloud';
 import { chartContext } from '../ai/context';
 import type { Place } from '../astro/chart';
 import { answerQuestion, answerToText, offTopicAnswer, type Answer, type Lang } from '../oracle/engine';
@@ -18,34 +18,32 @@ interface Request {
   onWaiting: (waiting: boolean) => void;
 }
 
-/** The app's own answer, from the chart alone. */
-export function localAnswer({ question, profile, place, lang, history }: Pick<Request, 'question' | 'profile' | 'place' | 'lang' | 'history'>): Answer {
-  const previous = [...history].reverse().find((m) => m.answer)?.answer;
-  return answerQuestion(question, {
-    kundli: kundliOf(profile), name: profile.name.split(' ')[0], place, now: Date.now(), lang,
-    previousTopic: previous?.topic, afterCrisis: previous?.crisis,
-  });
-}
-
-/** Records the question, answers it on-device (or via cloud AI when enabled) and records the answer. */
+/** Records the question, answers it on-device (or with AI when enabled) and records the answer. */
 export async function sendQuestion({ question, profile, place, lang, history, useCloud, dispatch, onWaiting }: Request): Promise<void> {
   const add = (message: ChatMessage) => dispatch({ type: 'addMessage', profileId: profile.id, message });
   const questionId = crypto.randomUUID();
   add({ id: questionId, role: 'user', text: question, at: Date.now() });
 
-  const local = localAnswer({ question, profile, place, lang, history });
+  const kundli = kundliOf(profile);
+  const previous = [...history].reverse().find((m) => m.answer)?.answer;
+  const local = answerQuestion(question, {
+    kundli, name: profile.name.split(' ')[0], place, now: Date.now(), lang,
+    previousTopic: previous?.topic, afterCrisis: previous?.crisis,
+  });
   let message: ChatMessage = {
     id: crypto.randomUUID(), role: 'assistant', at: Date.now(), answer: local, source: 'builtin', replyTo: questionId,
   };
 
   // Safety, age-limit and off-topic replies always come from the app itself, never from a remote model.
-  if (useCloud && !local.guarded) {
+  if (useCloud && cloudAvailable && !local.guarded) {
     onWaiting(true);
     try {
-      const context = chartContext(profile, kundliOf(profile), place, local.topic, Date.now());
-      const reply = await askCloud(question, local.lang, cloudHistory(history), context);
-      if ('offTopic' in reply) message = { ...message, answer: offTopicAnswer(local.lang) };
-      else if ('answer' in reply) {
+      // Without keys or a connection, the on-device answer stands without a notice.
+      const reply = await cloudReady()
+        ? await askCloud(question, local.lang, cloudHistory(history), chartContext(profile, kundli, place, local.topic, Date.now()))
+        : null;
+      if (reply && 'offTopic' in reply) message = { ...message, answer: offTopicAnswer(local.lang) };
+      else if (reply && 'answer' in reply) {
         const answer: Answer = {
           topic: local.topic, lang: local.lang, title: '', paragraphs: reply.answer.split(/\n+/).filter(Boolean),
           windows: local.windows, why: local.why, suggestions: local.suggestions,
