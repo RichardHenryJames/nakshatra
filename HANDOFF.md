@@ -30,7 +30,7 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
 | Android | `release/Nakshatra-1.3.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Release APK smoke test on an Android 16 emulator: 1.3.0 first-visit chat to a live AI answer (1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
-| Play Store | Not uploaded yet. Ready in `Downloads\Nakshatra Play Store`: AAB, icon, feature graphic, phone and tablet screenshots (English/Hindi), listing text and every Console answer |
+| Play Store | In Play Console (checked 26 December 2026): first submission "Draft, changes in review", not public yet. Uploaded version not confirmed: App bundle explorer should show 10300 (1.3.0). Upload files: `Downloads\Nakshatra Play Store` |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
