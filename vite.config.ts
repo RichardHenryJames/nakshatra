@@ -17,7 +17,7 @@ type Links = typeof import('./src/seo/links');
 
 /** Search pages, sitemap, robots.txt and the home page's search and social tags. */
 function searchPages(links: Links, site: string, verification: string | undefined): Plugin {
-  const { SEO_PAGES, pagePath } = links;
+  const { SEO_PAGES, pagePath, playUrl } = links;
   let widgets = '';
   return {
     name: 'nakshatra-seo',
@@ -61,7 +61,7 @@ function searchPages(links: Links, site: string, verification: string | undefine
           tag: 'script', attrs: { type: 'application/ld+json' }, injectTo: 'head' as const,
           children: JSON.stringify({
             '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Nakshatra', url: `${site}/`, description,
-            applicationCategory: 'LifestyleApplication', operatingSystem: 'Web, Android',
+            applicationCategory: 'LifestyleApplication', operatingSystem: 'Web, Android', installUrl: playUrl('en'),
             inLanguage: ['en-IN', 'hi-IN'], offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
           }),
         },

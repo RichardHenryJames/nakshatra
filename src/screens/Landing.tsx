@@ -5,12 +5,13 @@ import { skyAt } from '../astro/sky';
 import { Art, PlanetArt } from '../components/Art';
 import { Horizon } from '../components/Horizon';
 import { Logo } from '../components/Logo';
+import { PlayBadge } from '../components/PlayBadge';
 import { Segmented } from '../components/Segmented';
 import { SkyWheel } from '../components/SkyWheel';
 import { formatDegree } from '../i18n/format';
 import { deviceReducesMotion } from '../platform/motion';
 import { isNative } from '../platform/native';
-import { SEO_PAGES, pagePath, type PageLang } from '../seo/links';
+import { PLAY_TRADEMARK, SEO_PAGES, pagePath, type PageLang } from '../seo/links';
 import { useI18n, useStore } from '../state/store';
 import { useNow } from '../state/useNow';
 
@@ -64,6 +65,7 @@ export function Landing({ startLabel, onStart, onAsk, onRestore, onPrivacy }: Pr
             <button type="button" className="btn btn-ghost" onClick={onAsk}><Sparkles aria-hidden />{t.firstChat.open}</button>
           </div>
           <p className="muted small">{t.landing.platforms}</p>
+          <PlayBadge />
           {(data.settings.motion ?? 'auto') === 'auto' && deviceReducesMotion() && (
             <p className="muted small">
               {t.landing.motionOff}{' '}
@@ -119,6 +121,7 @@ export function Landing({ startLabel, onStart, onAsk, onRestore, onPrivacy }: Pr
           </ul>
           <div className="landing-cta" style={{ justifyContent: 'flex-start', marginTop: 28 }}>
             <button type="button" className="btn btn-primary" onClick={onStart}>{t.landing.create}</button>
+            <PlayBadge />
           </div>
         </section>
       </main>
@@ -128,6 +131,7 @@ export function Landing({ startLabel, onStart, onAsk, onRestore, onPrivacy }: Pr
         <p className="small">
           {t.landing.earthCredit} · <button type="button" className="link-btn" onClick={onPrivacy}>{t.onboarding.privacyLink}</button>
         </p>
+        {!isNative && <p className="small play-mark">{PLAY_TRADEMARK[lang]}</p>}
       </footer>
     </div>
   );

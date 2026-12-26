@@ -568,6 +568,10 @@ a.list-item:hover, button.list-item:hover { transform: translateX(3px); }
 .landing-hero .lead { max-width: 62ch; margin: clamp(10px, 2dvh, 18px) auto clamp(16px, 3dvh, 26px); }
 .landing-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .landing-cta .btn { min-width: 180px; }
+.play-badge { display: inline-flex; align-self: center; border-radius: 10px; }
+.play-badge img { display: block; }
+/* There is no Google Play on iPhone or iPad. */
+@supports (-webkit-touch-callout: none) { .play-badge, .play-mark { display: none; } }
 @media (max-width: 599px) {
   .landing-hero .landing-cta { width: 100%; max-width: 420px; }
   .landing-hero .landing-cta .btn { flex: 1 1 140px; min-width: 0; padding: 0 12px; }

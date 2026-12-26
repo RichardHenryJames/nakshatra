@@ -26,7 +26,7 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 
 | Item | State |
 |---|---|
-| Website | Live (1.3.0): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
+| Website | Live (1.3.0, with a Google Play badge since 26 December): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
 | Android | `release/Nakshatra-1.3.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Release APK smoke test on an Android 16 emulator: 1.3.0 first-visit chat to a live AI answer (1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
@@ -34,8 +34,8 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 207 unit tests (`npm test`) and 66 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
-(`npm run test:e2e`) passed on 25 December 2026.
+Tests: 207 unit tests (`npm test`) and 68 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+(`npm run test:e2e`) passed on 26 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
 
 ## What is built
 
@@ -51,6 +51,8 @@ Tests: 207 unit tests (`npm test`) and 66 Playwright phone/desktop-browser/layou
 - Cinematic opening: WebGL shaders when a GPU exists, otherwise a CSS-transform flight of pre-rendered art. Without a GPU
   the app also uses a lighter background (no blur, no endless spins). Settings → Animations: Device / On / Off.
 - 11 public search pages × English/Hindi with live tools, `sitemap.xml`, `robots.txt`, Open Graph image, JSON-LD.
+- **Get it on Google Play** (Google's official English and Hindi badges) on the welcome page, More, About and the public
+  pages; hidden in the Android app and on iPhone/iPad. The link carries `utm_source=website` for Play Console.
 
 ## Daily content (no uploads needed)
 
@@ -211,8 +213,7 @@ needs Real-ESRGAN weights.
 
 - Delete the old East Asia site `nakshatra-zsbchd` (still serving 1.2.1) once the owner agrees.
 - Owner: roll the Groq and Cloudflare keys pasted in chat; turn on Groq Zero Data Retention.
-- The website does not link to the Play listing yet.
-- Play: later, add more countries. A contact email on the listing doubles as the privacy contact.
+- Play: add more countries (currently India). A contact email on the listing doubles as the privacy contact.
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
 - Test on a physical phone; iOS not built.

@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { MORE_LINKS } from '../components/Layout';
 import { Page } from '../components/Page';
+import { PlayBadge } from '../components/PlayBadge';
 import { useI18n } from '../state/store';
 
 export function More() {
@@ -19,6 +20,7 @@ export function More() {
           </li>
         ))}
       </ul>
+      <div className="center"><PlayBadge /></div>
     </Page>
   );
 }

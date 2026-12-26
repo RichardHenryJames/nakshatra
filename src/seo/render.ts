@@ -1,7 +1,7 @@
 /** Static HTML for the public pages, the sitemap and robots.txt, emitted by the Vite build. */
 import { CHROME, CONTENT } from './content';
 import { escapeHtml } from './html';
-import { SEO_PAGES, pagePath, type PageLang, type Slug } from './links';
+import { PLAY_BADGE, PLAY_TRADEMARK, SEO_PAGES, pagePath, playUrl, type PageLang, type Slug } from './links';
 import { renderBlock } from './prerender';
 
 export interface SiteOptions {
@@ -38,7 +38,11 @@ h1{font-size:clamp(1.9rem,5.4vw,3rem);font-weight:500;letter-spacing:-.02em;marg
 h2{font-size:1.3rem;margin:34px 0 10px}
 h3{font-size:1.05rem;margin:18px 0 6px}
 .lead{color:#bfc3de;font-size:1.12rem;margin:0}
-.btn{display:inline-flex;align-items:center;min-height:48px;margin:18px 0 6px;padding:0 26px;border-radius:999px;background:linear-gradient(100deg,#6b45f5,#2f63d9);color:#fff;font-weight:650;text-decoration:none}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;background:linear-gradient(100deg,#6b45f5,#2f63d9);color:#fff;font-weight:650;text-decoration:none}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 6px}
+.play-badge{display:inline-flex;border-radius:10px}
+.play-badge img{display:block}
+@supports (-webkit-touch-callout:none){.play-badge,.play-mark{display:none}}
 .panel,.widget{border:1px solid rgb(150 158 255/20%);border-radius:20px;background:rgb(16 18 34/72%);padding:6px 18px 16px;margin:22px 0;overflow-x:auto}
 .widget{min-height:220px;padding-top:16px}
 .widget[data-widget=sadesati]{min-height:96px}
@@ -82,6 +86,9 @@ export function renderPage(slug: Slug, lang: PageLang, { site, script, font, now
   const faq = text.faq.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('');
   const links = SEO_PAGES.filter((p) => p.slug !== slug)
     .map((p) => `<li><a href="/${pagePath(p.slug, lang)}">${e(p.label[lang])}</a></li>`).join('');
+  const badge = PLAY_BADGE[lang];
+  const actions = `<div class="actions"><a class="btn" href="${start}">${e(text.cta)} →</a>
+<a class="play-badge" href="${e(playUrl(lang))}"><img src="/${badge.file}" alt="${e(badge.alt)}" width="${badge.width}" height="${badge.height}"></a></div>`;
 
   return `<!doctype html>
 <html lang="${lang === 'hi' ? 'hi' : 'en'}">
@@ -133,18 +140,19 @@ ${jsonLd({
 <main>
 <h1>${e(text.h1)}</h1>
 <p class="lead">${e(text.lead)}</p>
-<a class="btn" href="${start}">${e(text.cta)} →</a>
+${actions}
 ${page.widget ? `<div class="widget" data-widget="${page.widget}" aria-live="polite"><p class="muted">${e(chrome.loading)}</p></div>` : ''}
 ${page.block ? renderBlock(page.block, lang, now) : ''}
 ${sections}
 <h2>${e(chrome.questions)}</h2>
 ${faq}
-<p><a class="btn" href="${start}">${e(text.cta)} →</a></p>
+${actions}
 </main>
 <footer>
 <p>${e(chrome.more)}</p>
 <ul>${links}</ul>
 <p>${e(chrome.note)} <a href="/privacy.html">${e(chrome.privacy)}</a></p>
+<p class="play-mark">${e(PLAY_TRADEMARK[lang])}</p>
 </footer>
 ${page.widget ? `<script type="module" src="/${script}"></script>` : ''}
 </body>

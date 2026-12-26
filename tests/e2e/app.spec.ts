@@ -200,6 +200,16 @@ test('shows the rashifal in the installed app before any details, then finds the
   await fillBirthForm(page, 'Asha', '1996-04-09', '14:20');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('button', { pressed: true })).toContainText('Your rashi');
+  await page.goto('/#/about');
+  await expect(page.getByRole('heading', { name: 'Nakshatra' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Get it on Google Play' })).toHaveCount(0);
+});
+
+test('offers the Android app on Google Play from the website', async ({ page }) => {
+  await page.goto('/');
+  const badge = page.getByRole('link', { name: 'Get it on Google Play' });
+  await expect(badge).toHaveCount(2);
+  await expect(badge.first()).toHaveAttribute('href', /\?id=app\.nakshatra\.jyotish&referrer=utm_source%3Dwebsite$/);
 });
 
 test('after cancelling the rashi lookup, Get started still lands on Today', async ({ page }) => {
@@ -350,6 +360,7 @@ test('public pages show live results and lead straight to the birth form', async
   await expect(page.getByRole('cell', { name: 'Rahu Kaal' })).toBeVisible();
   await page.goto('/hi/rashifal-today/');
   await expect(page.locator('[data-widget] article')).toHaveCount(12);
+  await expect(page.getByRole('link', { name: 'इसे Google Play पर पाएं' })).toHaveCount(2);
   await page.goto('/nakshatra-baby-names/');
   await page.getByLabel('Date of birth').fill('2026-12-01');
   await page.getByLabel('Time of birth').fill('09:30');

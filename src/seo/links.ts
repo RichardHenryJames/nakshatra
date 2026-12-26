@@ -18,3 +18,18 @@ export const SEO_PAGES = [
 export type Slug = (typeof SEO_PAGES)[number]['slug'];
 
 export const pagePath = (slug: Slug, lang: PageLang) => `${lang === 'hi' ? 'hi/' : ''}${slug}/`;
+
+/** The Android app on Google Play; the referrer lets Play Console count the installs that come from the website. */
+export const playUrl = (lang: PageLang) =>
+  `https://play.google.com/store/apps/details?id=app.nakshatra.jyotish&referrer=utm_source%3Dwebsite${lang === 'hi' ? '&hl=hi' : ''}`;
+
+/** Google's official badges. Their built-in margins differ, so these sizes make the artwork itself the same size. */
+export const PLAY_BADGE: Record<PageLang, { file: string; alt: string; width: number; height: number }> = {
+  en: { file: 'badges/google-play-en.png', alt: 'Get it on Google Play', width: 161, height: 62 },
+  hi: { file: 'badges/google-play-hi.png', alt: 'इसे Google Play पर पाएं', width: 141, height: 55 },
+};
+
+export const PLAY_TRADEMARK: Record<PageLang, string> = {
+  en: 'Google Play and the Google Play logo are trademarks of Google LLC.',
+  hi: 'Google Play और Google Play लोगो, Google LLC के ट्रेडमार्क हैं।',
+};

@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '../components/Logo';
 import { Page } from '../components/Page';
+import { PlayBadge } from '../components/PlayBadge';
 import { PrivacySummary } from '../components/PrivacySummary';
 import { isNative } from '../platform/native';
 import { useI18n } from '../state/store';
@@ -28,7 +29,10 @@ export function About() {
         </div>
         <p>{t.about.what}</p>
         {!isNative && (
-          <p><Link to="/welcome" className="link-btn">{t.landing.tour}<ChevronRight aria-hidden /></Link></p>
+          <>
+            <p className="center"><PlayBadge /></p>
+            <p><Link to="/welcome" className="link-btn">{t.landing.tour}<ChevronRight aria-hidden /></Link></p>
+          </>
         )}
       </section>
       <section className="card">
