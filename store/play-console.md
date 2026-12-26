@@ -97,7 +97,7 @@ optional, app functionality and developer communications, deleted when the user 
 | App name, descriptions, release notes | From [listing.md](listing.md), for en-IN and hi-IN |
 | Icon, feature graphic | `app-icon-512x512.png` and `feature-graphic-1024x500.png` |
 | Screenshots: phone, 7-inch and 10-inch tablet | The `screenshots` folder, split into `English` and `Hindi` |
-| Countries | India, plus any others you want |
+| Countries | India, United States, United Kingdom, Canada, United Arab Emirates, Australia, New Zealand, Singapore |
 
 ## 5. Release
 
