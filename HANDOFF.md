@@ -30,7 +30,7 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
 | Android | `release/Nakshatra-1.3.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Release APK smoke test on an Android 16 emulator: 1.3.0 first-visit chat to a live AI answer (1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
-| Play Store | In review (checked 26 December 2026): Production release 10204 (1.2.4), full rollout, India only, English (en-US) listing only. Publishes automatically once approved (managed publishing off). Upload files: `Downloads\Nakshatra Play Store` |
+| Play Store | 26 December 2026: 10204 (1.2.4) in review for Production (India; en-US and hi-IN listings; publishes itself once approved). 10300 (1.3.0) saved in Publishing overview, **not submitted**: needs the owner's yes. Console target age is all ages; it should be 18+. Upload files: `Downloads\Nakshatra Play Store` |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
@@ -211,8 +211,8 @@ needs Real-ESRGAN weights.
 
 - Delete the old East Asia site `nakshatra-zsbchd` (still serving 1.2.1) once the owner agrees.
 - Owner: roll the Groq and Cloudflare keys pasted in chat; turn on Groq Zero Data Retention.
-- After Play approves: release 1.3.0, then add the Hindi (hi-IN) listing and more countries (`store/listing.md`,
-  `store/play-console.md`). A contact email on the listing doubles as the privacy contact.
+- Play: change Target audience to 18+ only (`store/play-console.md`), then submit 1.3.0 from Publishing overview. Later,
+  add more countries. A contact email on the listing doubles as the privacy contact.
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
 - Test on a physical phone; iOS not built.

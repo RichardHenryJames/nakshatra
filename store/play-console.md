@@ -109,6 +109,8 @@ optional, app functionality and developer communications, deleted when the user 
 
 ## 6. Testing and production access
 
+The owner's account is an organisation account, so it releases straight to production; no closed test is needed.
+
 Personal developer accounts created after 13 November 2023 must run a **closed test with at least 12 testers opted in for 14
 days in a row** before applying for production. Older and organisation accounts can release straight away.
 
