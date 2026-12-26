@@ -75,8 +75,8 @@ first question. Cloud backup is off until turned on and is end-to-end encrypted,
 | Other user-generated content | No | Optional | App functionality; Fraud prevention, security and compliance |
 | Device or other IDs | No | Optional | App functionality; Fraud prevention, security and compliance |
 
-\* Only once **Zero Data Retention** is turned on in the Groq console; until then answer “No”. Cloudflare Workers AI, the
-fallback, does not keep prompts. Neither trains on this data (checked 24 December 2026).
+\* Only once **Zero Data Retention** is turned on in the Groq console; until then answer “No”. Cloudflare Workers AI
+(first for Hindi and Hinglish) does not keep prompts. Neither trains on this data (checked 24 December 2026).
 
 If review asks for explicit consent (the User Data policy covers third-party AI), add one tap-to-accept step before the
 first AI question.
