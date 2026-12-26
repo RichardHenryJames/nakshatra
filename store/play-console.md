@@ -55,7 +55,9 @@ first question. Cloud backup is off until turned on and is end-to-end encrypted,
 | Does your app collect or share any of the required user data types? | Yes |
 | Is all collected user data encrypted in transit? | Yes |
 | Account creation | My app does not allow users to create an account |
+| Can users log in with accounts created outside the app? | No |
 | Do you provide a way for users to request that their data is deleted? | Yes (Settings → Delete all data; reports via the contact email) |
+| Delete data URL | `https://yellow-tree-02f89cc0f.6.azurestaticapps.net/privacy.html#delete` |
 
 **Data types:** tick only these four.
 
@@ -70,13 +72,13 @@ first question. Cloud backup is off until turned on and is end-to-end encrypted,
 
 | Data type | Processed ephemerally | Required or optional | Purposes |
 |---|---|---|---|
-| Other info | Yes* | Optional | App functionality |
-| Other in-app messages | Yes* | Optional | App functionality |
+| Other info | No* | Optional | App functionality |
+| Other in-app messages | No* | Optional | App functionality |
 | Other user-generated content | No | Optional | App functionality; Fraud prevention, security and compliance |
 | Device or other IDs | No | Optional | App functionality; Fraud prevention, security and compliance |
 
-\* Only once **Zero Data Retention** is turned on in the Groq console; until then answer “No”. Cloudflare Workers AI
-(first for Hindi and Hinglish) does not keep prompts. Neither trains on this data (checked 24 December 2026).
+\* Can become “Yes” once **Zero Data Retention** is turned on in the Groq console. Cloudflare Workers AI (first for
+Hindi and Hinglish) does not keep prompts. Neither trains on this data (checked 24 December 2026).
 
 If review asks for explicit consent (the User Data policy covers third-party AI), add one tap-to-accept step before the
 first AI question.
