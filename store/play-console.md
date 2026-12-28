@@ -59,30 +59,21 @@ first question. Cloud backup is off until turned on and is end-to-end encrypted,
 | Do you provide a way for users to request that their data is deleted? | Yes (Settings → Delete all data; reports via the contact email) |
 | Delete data URL | `https://yellow-tree-02f89cc0f.6.azurestaticapps.net/privacy.html#delete` |
 
-**Data types:** the four below, plus the four shared with Google for ads (added with the ads release, 1.4.0).
+**Data types** (the last four were added for Google AdMob with 1.4.0; all collected, none processed ephemerally):
 
-| Data type | What it is here |
-|---|---|
-| Personal info → *Other info* | Birth date, time and place (the name is **not** sent) |
-| Messages → *Other in-app messages* | The question and the last few messages of that chat |
-| App activity → *Other user-generated content* | An answer the user reports, with its question, deleted after 180 days |
-| Device or other IDs | A random ID for this install, for the free daily limit; the advertising ID, for ads |
-| Location → *Approximate location* | Google AdMob, from the IP address |
-| App activity → *App interactions* | Google AdMob: ad impressions and taps |
-| App info and performance → *Diagnostics* | Google AdMob: ad load and crash diagnostics |
+| Data type | What it is here | Shared | Required or optional | Purposes |
+|---|---|---|---|---|
+| Personal info → *Other info* | Birth date, time and place (the name is **not** sent) | No | Optional | App functionality |
+| Messages → *Other in-app messages* | The question and the last few messages of that chat | No | Optional | App functionality |
+| App activity → *Other user-generated content* | An answer the user reports, with its question, deleted after 180 days | No | Optional | App functionality; Fraud prevention, security and compliance |
+| Device or other IDs | A random install ID for the free daily limit; the advertising ID for ads | **Yes** | Required | App functionality; Advertising or marketing; Analytics; Fraud prevention, security and compliance |
+| Location → *Approximate location* | Google AdMob, from the IP address | **Yes** | Required | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
+| App activity → *App interactions* | Google AdMob: ad impressions and taps | **Yes** | Required | Same three |
+| App info and performance → *Crash logs* | Google AdMob SDK | **Yes** | Required | Same three |
+| App info and performance → *Diagnostics* | Google AdMob: ad load and performance diagnostics | **Yes** | Required | Same three |
 
-**For each type:** Collected **yes**. Shared **no** for the first four except the advertising ID, which is **shared with Google**.
-The three AdMob types are collected and **shared**, never ephemeral, **optional**, purposes **Advertising or marketing**, plus
-**Analytics** (and **Fraud prevention, security and compliance** for the ID). Groq and Cloudflare stay service providers.
-
-| Data type | Processed ephemerally | Required or optional | Purposes |
-|---|---|---|---|
-| Other info | No* | Optional | App functionality |
-| Other in-app messages | No* | Optional | App functionality |
-| Other user-generated content | No | Optional | App functionality; Fraud prevention, security and compliance |
-| Device or other IDs | No | Optional | App functionality; Fraud prevention, security and compliance |
-
-\* Can become “Yes” once **Zero Data Retention** is turned on in the Groq console. Cloudflare Workers AI (first for
+Groq and Cloudflare are service providers, so what goes to them is not "shared". "Other info" and "Other in-app messages"
+could be declared ephemeral once **Zero Data Retention** is turned on in the Groq console; Cloudflare Workers AI (first for
 Hindi and Hinglish) does not keep prompts. Neither trains on this data (checked 24 December 2026).
 
 If review asks for explicit consent (the User Data policy covers third-party AI), add one tap-to-accept step before the

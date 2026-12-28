@@ -11,7 +11,9 @@ Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*`
 
 **App name (30):** Nakshatra: Aaj Ka Rashifal
 
-**Short description (80):** Aaj ka rashifal, janam kundli, kundli milan, panchang & AI jyotish. Free.
+**Short description (80):** Aaj ka rashifal, janam kundli, kundli milan, panchang & AI jyotish
+
+Do not add "Free" here: Play warns that price words may stop it promoting the app.
 
 **Full description:**
 
@@ -61,7 +63,7 @@ First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, pan
 
 **App name:** नक्षत्र कुंडली: आज का राशिफल
 
-**Short description:** आज का राशिफल, जन्म कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष। बिल्कुल मुफ़्त।
+**Short description:** आज का राशिफल, जन्म कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष।
 
 **Full description:**
 

@@ -29,10 +29,10 @@ decisions taken and what is still open. Last updated: 28 December 2026 (version 
 |---|---|
 | Website | Live (1.3.0, with a Google Play badge since 26 December): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.4.0.aab` (10400, ads; built 28 December 2026), signed with the upload key in `keystore/` (not in git). 1.4.0 was smoke-tested as a debug build with Google's test ads on an Android 16 emulator (banner, Ask without ad, interstitial, dialog); the release build with live IDs was checked statically (merged manifest, bundle contents) and never run on a device. Earlier: 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Android | **1.4.0 (10400, with ads) is live on Play since 28 December 2026.** `release/Nakshatra-1.4.0.aab`, signed with the upload key in `keystore/` (not in git). 1.4.0 was smoke-tested as a debug build with Google's test ads on an Android 16 emulator (banner, Ask without ad, interstitial, dialog); the release build with live IDs was checked statically (merged manifest, bundle contents) and never run on a device. Earlier: 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | Ads | AdMob app **Nakshatra: Aaj Ka Rashifal** (`ca-app-pub-2225161543339119~1103924870`, same publisher as IRL and Plax); units: Banner `…/4263394500`, Interstitial `…/6115532222`. Android only; the website has none. See "Ads" below |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
-| Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10300 / 1.3.0; India; US, UK, Canada, UAE, Australia, New Zealand and Singapore in review since 26 December; en-US and hi-IN listings; target age 18+). The corrected Data safety form was approved and is public (4 optional data types, none shared). Upload files: `Downloads\Nakshatra Play Store` |
+| Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10400 / 1.4.0; 8 countries; en-US and hi-IN listings; target age 18+). On 28 December, submissions 6 and 7 published the ads release, Ads = Yes, Advertising ID = Yes (advertising, analytics, fraud prevention), the new Data safety form (install ID, approximate location, app interactions, crash logs and diagnostics shared for ads) and listing text without "No ads". Upload files: `Downloads\Nakshatra Play Store` |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
@@ -121,7 +121,7 @@ Tests: 214 unit tests (`npm test`, 7 of them for the ad rules) and 68 Playwright
   ads. Never run a release (live-ID) build on a test device and never tap live ads (account ban risk).
 - Manifest: `APPLICATION_ID` meta-data in `android/app/src/main/AndroidManifest.xml`; the SDK merges in `AD_ID`.
 - `public/app-ads.txt` carries the publisher line. AdMob's check reads it from the developer website on the Play
-  listing; it only counts once that site is reachable at the root of a real domain.
+  listing, which is currently empty (see Open items).
 - Play declarations for 1.4.0: Ads = Yes, Advertising ID = Yes, Data safety updated (see `store/play-console.md`).
 - Revenue is near zero until installs grow; ad serving stays limited until AdMob finishes reviewing the app.
 
@@ -241,14 +241,14 @@ needs Real-ESRGAN weights.
 
 ## Open items
 
-- Ads: in AdMob → Apps → Nakshatra → "Check for updates" once the privacy policy and `app-ads.txt` are live; a verified
-  `app-ads.txt` may need a real domain. Create the EEA/UK consent message in AdMob → Privacy & messaging (without it
-  ads are blocked there, which is the safe default). Confirm after a day that the consent check no longer says
-  "Publisher misconfiguration" and that live ads fill.
+- Ads: the Play listing has no website, so AdMob cannot read `app-ads.txt`. Adding the Azure site URL in Play Console →
+  Store settings works (`6.azurestaticapps.net` is on the public suffix list), then AdMob → Apps → Nakshatra → "Check for
+  updates". Create the EEA/UK consent message in AdMob → Privacy & messaging (without it ads are blocked there, which is
+  the safe default). Confirm after a day that the consent check no longer says "Publisher misconfiguration" and that live
+  ads fill.
 - Delete the old East Asia site `nakshatra-zsbchd` (still serving 1.2.1) once the owner agrees.
 - Owner: roll the Groq and Cloudflare keys pasted in chat; turn on Groq Zero Data Retention.
-- Play: confirm the 7 new countries are approved (Publishing overview; managed publishing is off, so they publish
-  themselves). A contact email on the listing doubles as the privacy contact.
+- Play: a contact email on the listing doubles as the privacy contact.
 - Back up `keystore/` and `keystore.properties` outside this computer.
 - Review Hindi and interpretation text with a native speaker and a practising jyotishi (Hindi rewritten 24 December).
 - Test on a physical phone; iOS not built.
