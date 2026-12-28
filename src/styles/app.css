@@ -34,7 +34,9 @@
   --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
   --topbar-h: calc(65px + var(--sat));
-  --tabbar-h: calc(84px + var(--sab));
+  /* Height of the Android app's banner ad, set from ads.ts; 0 on the web and wherever no banner shows. */
+  --ad-h: 0px;
+  --tabbar-h: calc(84px + var(--sab) + var(--ad-h));
 }
 
 :root[data-theme='dark'] {
@@ -185,7 +187,7 @@ main:focus { outline: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 
 .tabbar {
-  position: fixed; left: calc(10px + var(--sal)); right: calc(10px + var(--sar)); bottom: calc(8px + var(--sab)); z-index: 10;
+  position: fixed; left: calc(10px + var(--sal)); right: calc(10px + var(--sar)); bottom: calc(8px + var(--sab) + var(--ad-h)); z-index: 10;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; border: 1px solid var(--border-strong);
   border-radius: 28px; background: color-mix(in srgb, var(--surface-solid) 97%, transparent);
   box-shadow: var(--bar-shadow);
@@ -234,7 +236,7 @@ main:focus { outline: none; }
   .topbar, .tabbar { display: none; }
   .sidebar {
     position: sticky; top: 0; display: flex; flex-direction: column; gap: 20px; height: 100dvh;
-    padding: calc(24px + var(--sat)) 14px 18px; border-right: 1px solid var(--border);
+    padding: calc(24px + var(--sat)) 14px calc(18px + var(--ad-h)); border-right: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 62%, transparent); overflow-y: auto; scrollbar-width: thin;
   }
   .sidebar .brand { padding: 0 10px; font-size: 1.15rem; }
@@ -253,7 +255,7 @@ main:focus { outline: none; }
   }
   .sidebar nav hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--border); }
   .sidebar .profile-chip { max-width: 100%; }
-  .main { padding: 36px 36px 56px; }
+  .main { padding: 36px 36px calc(56px + var(--ad-h)); }
 }
 
 /* ---------- Surfaces ---------- */

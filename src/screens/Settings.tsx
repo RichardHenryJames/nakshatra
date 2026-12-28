@@ -9,6 +9,7 @@ import { PlaceSearch } from '../components/PlaceSearch';
 import { Segmented } from '../components/Segmented';
 import { useToast } from '../components/Toast';
 import { REPLAY_EVENT } from '../intro/opening';
+import { adPrivacyRequired, showAdPrivacyChoices } from '../platform/ads';
 import { deviceReducesMotion, holdsStill } from '../platform/motion';
 import { isNative, notificationsAllowed, requestReminderPermission, shareText } from '../platform/native';
 import { disablePush, pushAvailable } from '../platform/push';
@@ -27,8 +28,12 @@ export function Settings() {
   const { settings } = data;
   const update = (patch: Partial<SettingsData>) => dispatch({ type: 'settings', patch });
   const [blocked, setBlocked] = useState(false);
+  const [adChoices, setAdChoices] = useState(false);
   const notifying = settings.reminder.enabled || !!settings.announcements;
 
+  useEffect(() => {
+    void adPrivacyRequired().then(setAdChoices);
+  }, []);
   // Android lets people switch notifications off outside the app; say so instead of failing silently.
   useEffect(() => {
     const check = () => void notificationsAllowed().then((allowed) => setBlocked(!allowed)).catch(() => {});
@@ -149,6 +154,15 @@ export function Settings() {
                 <span>{t.settings.announcements}<small>{t.settings.announcementsHint}</small></span>
               </label>
             )}
+          </section>
+        )}
+
+        {adChoices && (
+          <section className="card form">
+            <button type="button" className="btn btn-ghost" onClick={() => void showAdPrivacyChoices().catch(() => {})}>
+              {t.settings.adChoices}
+            </button>
+            <p className="field-hint">{t.settings.adChoicesHint}</p>
           </section>
         )}
 

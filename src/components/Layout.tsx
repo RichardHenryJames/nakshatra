@@ -2,8 +2,9 @@ import {
   CalendarDays, CalendarHeart, Clock3, Ellipsis, Hash, Heart, Info, Orbit, Settings2, Sparkles, Sun, SunMoon, Telescope, Users,
   WalletCards, ChevronsUpDown, Check, Plus,
 } from 'lucide-react';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { adsScreen } from '../platform/ads';
 import { useActiveProfile, useI18n, useStore } from '../state/store';
 import { Dialog } from './Dialog';
 import { Logo } from './Logo';
@@ -73,6 +74,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const inMore = pathname === '/more' || MORE_LINKS.some((e) => e.to === pathname);
   // Screens reached from the Today tiles (match, sky…) light up their own tab, or "More".
   const activeTab = inMore ? 4 : TABS.findIndex((tab) => tab.to === pathname);
+
+  useEffect(() => adsScreen(pathname), [pathname]);
 
   const link = ({ to, key, icon: Icon }: (typeof TABS)[number] | (typeof MORE_LINKS)[number]) => (
     <NavLink key={to} to={to} end={to === '/'} replace>

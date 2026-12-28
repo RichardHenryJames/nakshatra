@@ -1,6 +1,6 @@
 # Google Play listing
 
-Package: `app.nakshatra.jyotish` · Category: Lifestyle · Contains ads: No · In-app purchases: No
+Package: `app.nakshatra.jyotish` · Category: Lifestyle · Contains ads: Yes (Android app, Google AdMob) · In-app purchases: No
 
 Graphics: [icon 512×512](graphics/play-icon-512.png), [feature graphic 1024×500](graphics/feature-graphic-1024x500.png).
 Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*` (1260×2240) and `tablet10-*`
@@ -11,7 +11,7 @@ Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*`
 
 **App name (30):** Nakshatra: Aaj Ka Rashifal
 
-**Short description (80):** Aaj ka rashifal, janam kundli, kundli milan, panchang & AI jyotish. No ads.
+**Short description (80):** Aaj ka rashifal, janam kundli, kundli milan, panchang & AI jyotish. Free.
 
 **Full description:**
 
@@ -46,7 +46,8 @@ karana, choghadiya and good days for new work, vehicles, property, travel and ma
 🌌 Explore: live planet map, daily tarot card and numerology
 
 🔒 Honest by design
-• No sign-up, no ads, no auto-pay, no per-minute charges
+• No sign-up, no auto-pay, no per-minute charges
+• Free to use, supported by a few ads (Google AdMob). No ad ever appears in Ask Nakshatra
 • Kundli works offline; AI answers use your birth details (never your name) and can be turned off
 • No fear-selling, no gemstone shop
 
@@ -60,7 +61,7 @@ First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, pan
 
 **App name:** नक्षत्र कुंडली: आज का राशिफल
 
-**Short description:** आज का राशिफल, जन्म कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष। बिना विज्ञापन।
+**Short description:** आज का राशिफल, जन्म कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष। बिल्कुल मुफ़्त।
 
 **Full description:**
 
@@ -93,7 +94,8 @@ First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, pan
 🌌 और भी: लाइव ग्रह गोचर, रोज़ का टैरो कार्ड और अंक ज्योतिष
 
 🔒 बिना किसी झाँसे के
-• न रजिस्ट्रेशन, न विज्ञापन, न ऑटो-पे, न प्रति मिनट कोई चार्ज
+• न रजिस्ट्रेशन, न ऑटो-पे, न प्रति मिनट कोई चार्ज
+• मुफ़्त, कुछ विज्ञापनों (Google AdMob) के सहारे। “नक्षत्र से पूछें” में कोई विज्ञापन नहीं आता
 • कुंडली बिना इंटरनेट भी बनती है; AI जवाब के लिए सिर्फ़ जन्म विवरण भेजा जाता है (नाम नहीं), और इसे बंद भी कर सकते हैं
 • कोई डराना नहीं, कोई रत्न बेचना नहीं
 

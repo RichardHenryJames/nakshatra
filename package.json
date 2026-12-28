@@ -1,7 +1,7 @@
 {
   "name": "nakshatra",
   "productName": "Nakshatra",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Nakshatra: Vedic kundli, daily horoscope, guna milan, panchang and an explainable AI jyotish.",
   "author": "Nakshatra",
   "license": "UNLICENSED",
@@ -27,6 +27,7 @@
     "android:aab": "npm run android:sync && node scripts/gradle.mjs bundleRelease && node scripts/play-kit.mjs"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "8.7.1",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.7.1",

@@ -18,7 +18,7 @@ Website: https://yellow-tree-02f89cc0f.6.azurestaticapps.net · Project notes: [
   ask; it collects the birth details in the chat.
 - **Match** (36-point ashtakoota) with partner invite links, **Panchang**, **festival and vrat calendar**, **Shubh Muhurat**,
   live sky map (any date and time), tarot, numerology, share cards, kundli PDF, multiple profiles.
-- Android daily notification; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account, no ads.
+- Android daily notification; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account. Google AdMob ads in the Android app only (see `src/platform/ads.ts`); the website has none.
 - A cinematic space opening, and public search pages in English and Hindi (panchang, rashifal, kundli matching and more).
 
 ## Requirements

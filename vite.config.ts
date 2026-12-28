@@ -41,7 +41,7 @@ function searchPages(links: Links, site: string, verification: string | undefine
     },
     transformIndexHtml() {
       const title = 'Nakshatra: Free Kundli, Rashifal, Panchang & Matching';
-      const description = 'Free Vedic kundli, today’s rashifal and panchang, 36-gun kundli matching and muhurats. No sign-up, no ads, private.';
+      const description = 'Free Vedic kundli, today’s rashifal and panchang, 36-gun kundli matching and muhurats. No sign-up, private.';
       const meta = (attrs: Record<string, string>) => ({ tag: 'meta', attrs, injectTo: 'head' as const });
       const links = SEO_PAGES.flatMap(({ slug, label }) => (['en', 'hi'] as const)
         .map((lang) => `<li><a href="/${pagePath(slug, lang)}">${label[lang]}</a></li>`)).join('');

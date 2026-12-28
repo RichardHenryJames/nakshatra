@@ -29,7 +29,7 @@ export const CONTENT: Record<Slug, PageContent> = {
     route: 'kundli',
     en: {
       title: 'Free Kundli by Date of Birth – Janam Kundli Online | Nakshatra',
-      description: 'Make your free janam kundli in seconds: lagna chart, planets, Vimshottari dasha, yogas and doshas. No sign-up, no ads, calculated on your device.',
+      description: 'Make your free janam kundli in seconds: lagna chart, planets, Vimshottari dasha, yogas and doshas. No sign-up, calculated on your device.',
       h1: 'Free Kundli (Janam Kundli) by date of birth',
       lead: 'Enter your birth date, time and place to see your Vedic birth chart, calculated from real astronomy on your own device.',
       cta: 'Make my free kundli',
@@ -52,13 +52,13 @@ export const CONTENT: Record<Slug, PageContent> = {
         { h: 'Your data stays yours', p: 'There is no sign-up, and your kundli is calculated on your device. AI answers use your birth details, never your name, and can be switched off; the optional backup is encrypted before it leaves your phone.' },
       ],
       faq: [
-        ['Is it really free?', 'Yes. No ads, no subscription and no per-minute charges.'],
+        ['Is it really free?', 'Yes. No subscription and no per-minute charges. The website has no ads; the Android app shows a few to stay free.'],
         ['I don’t know my birth time. Can I still use it?', 'Yes. Nakshatra then uses a Moon-based chart and tells you which readings need the birth time.'],
       ],
     },
     hi: {
       title: 'फ्री जन्म कुंडली – जन्म तारीख से कुंडली बनाएँ | नक्षत्र',
-      description: 'कुछ ही सेकंड में अपनी जन्म कुंडली बनाएँ: लग्न कुंडली, ग्रहों की स्थिति, विंशोत्तरी महादशा, योग और दोष। बिल्कुल मुफ़्त, बिना रजिस्ट्रेशन और बिना विज्ञापन।',
+      description: 'कुछ ही सेकंड में अपनी जन्म कुंडली बनाएँ: लग्न कुंडली, ग्रहों की स्थिति, विंशोत्तरी महादशा, योग और दोष। बिल्कुल मुफ़्त और बिना रजिस्ट्रेशन।',
       h1: 'जन्म तारीख से मुफ़्त जन्म कुंडली',
       lead: 'अपनी जन्म तारीख, जन्म समय और जन्म स्थान भरिए और तुरंत वैदिक कुंडली देखिए। गणना असली खगोल विज्ञान से, आपके अपने फ़ोन या कंप्यूटर पर।',
       cta: 'अपनी कुंडली बनाएँ',
@@ -81,7 +81,7 @@ export const CONTENT: Record<Slug, PageContent> = {
         { h: 'आपकी जानकारी आपके पास', p: 'कोई रजिस्ट्रेशन नहीं, और कुंडली आपके डिवाइस पर ही बनती है। AI से जवाब के लिए जन्म विवरण भेजा जाता है (नाम नहीं), इसे चाहें तो बंद कर सकते हैं। बैकअप लें तो वह भी भेजने से पहले लॉक (एन्क्रिप्ट) हो जाता है।' },
       ],
       faq: [
-        ['क्या कुंडली सच में मुफ़्त है?', 'जी हाँ, पूरी तरह मुफ़्त। न विज्ञापन, न सब्सक्रिप्शन, न प्रति मिनट कोई चार्ज।'],
+        ['क्या कुंडली सच में मुफ़्त है?', 'जी हाँ, पूरी तरह मुफ़्त। न सब्सक्रिप्शन, न प्रति मिनट कोई चार्ज। वेबसाइट पर कोई विज्ञापन नहीं; Android ऐप मुफ़्त रखने के लिए कुछ विज्ञापन दिखाता है।'],
         ['जन्म समय पता न हो तो?', 'तब भी कुंडली बन सकती है। ऐसे में नक्षत्र ऐप चंद्र कुंडली बनाता है और साफ़ बताता है कि किन बातों के लिए जन्म समय ज़रूरी है।'],
       ],
     },
@@ -417,12 +417,12 @@ export const CONTENT: Record<Slug, PageContent> = {
 export const CHROME: Record<PageLang, Record<'open' | 'questions' | 'more' | 'other' | 'note' | 'privacy' | 'loading', string>> = {
   en: {
     open: 'Open app', questions: 'Questions', more: 'More free tools', other: 'हिन्दी',
-    note: 'Astrology is for guidance and reflection, not medical, legal or financial advice. Free, no ads, no sign-up.',
+    note: 'Astrology is for guidance and reflection, not medical, legal or financial advice. Free, no sign-up.',
     privacy: 'Privacy', loading: 'Calculating…',
   },
   hi: {
     open: 'ऐप खोलें', questions: 'अक्सर पूछे जाने वाले सवाल', more: 'और मुफ़्त सेवाएँ', other: 'English',
-    note: 'ज्योतिष सिर्फ़ मार्गदर्शन के लिए है; इसे डॉक्टरी, कानूनी या पैसों से जुड़ी सलाह न समझें। मुफ़्त, बिना विज्ञापन, बिना रजिस्ट्रेशन।',
+    note: 'ज्योतिष सिर्फ़ मार्गदर्शन के लिए है; इसे डॉक्टरी, कानूनी या पैसों से जुड़ी सलाह न समझें। मुफ़्त, बिना रजिस्ट्रेशन।',
     privacy: 'प्राइवेसी', loading: 'गणना हो रही है…',
   },
 };

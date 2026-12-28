@@ -7,6 +7,7 @@ import { PrivacySummary } from './components/PrivacySummary';
 import { Starfield } from './components/Starfield';
 import { Intro } from './intro/Intro';
 import { openingHome, openingMode, REPLAY_EVENT } from './intro/opening';
+import { startAds } from './platform/ads';
 import { applyMotion } from './platform/motion';
 import { isNative, initBackButton, onReminderOpened, setSystemBars } from './platform/native';
 import { enablePush, onPushOpened } from './platform/push';
@@ -208,6 +209,14 @@ export function App() {
   const profile = useActiveProfile();
   const { t } = useI18n();
   const { opening, shell, arrive, done } = useOpening();
+  const adsAllowed = !!profile && !opening;
+
+  // Ads wait for the opening to finish and the first screen to settle.
+  useEffect(() => {
+    if (!adsAllowed) return;
+    const timer = setTimeout(() => void startAds(), 3000);
+    return () => clearTimeout(timer);
+  }, [adsAllowed]);
 
   return (
     <>

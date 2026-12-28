@@ -1,7 +1,7 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 25 December 2026 (version 1.3.0).
+decisions taken and what is still open. Last updated: 28 December 2026 (version 1.4.0).
 
 ## Goal (the owner's words, tidied)
 
@@ -12,6 +12,7 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
   equally sharp on phones, fluid motion, respect reduced motion, consistent on every screen.
 - Free, private, with mass reach: search-friendly (SEO, sitemap), shareable and viral. The owner will buy a domain and
   send it so it can be plugged in.
+- Earn from the Android app with Google AdMob ads (owner, 28 December 2026), kept gentle and never in Ask.
 - Hosted on Azure at minimum (ideally zero) cost; code in GitHub; Android notifications properly covered.
 - Updates should reach users automatically (no "Update" button).
 - Feel fast and fluid everywhere (computers without a graphics card too) without weakening the animations on phones
@@ -28,14 +29,15 @@ decisions taken and what is still open. Last updated: 25 December 2026 (version 
 |---|---|
 | Website | Live (1.3.0, with a Google Play badge since 26 December): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | `release/Nakshatra-1.3.0.aab` and `.apk`, signed with the upload key in `keystore/` (not in git). Release APK smoke test on an Android 16 emulator: 1.3.0 first-visit chat to a live AI answer (1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Android | `release/Nakshatra-1.4.0.aab` (10400, ads; built 28 December 2026), signed with the upload key in `keystore/` (not in git). 1.4.0 was smoke-tested as a debug build with Google's test ads on an Android 16 emulator (banner, Ask without ad, interstitial, dialog); the release build with live IDs was checked statically (merged manifest, bundle contents) and never run on a device. Earlier: 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Ads | AdMob app **Nakshatra: Aaj Ka Rashifal** (`ca-app-pub-2225161543339119~1103924870`, same publisher as IRL and Plax); units: Banner `…/4263394500`, Interstitial `…/6115532222`. Android only; the website has none. See "Ads" below |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
 | Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10300 / 1.3.0; India; US, UK, Canada, UAE, Australia, New Zealand and Singapore in review since 26 December; en-US and hi-IN listings; target age 18+). The corrected Data safety form was approved and is public (4 optional data types, none shared). Upload files: `Downloads\Nakshatra Play Store` |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 207 unit tests (`npm test`) and 68 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
-(`npm run test:e2e`) passed on 26 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
+Tests: 214 unit tests (`npm test`, 7 of them for the ad rules) and 68 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+(`npm run test:e2e`) passed on 28 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
 
 ## What is built
 
@@ -100,9 +102,34 @@ Tests: 207 unit tests (`npm test`) and 68 Playwright phone/desktop-browser/layou
   (anyone can unzip an APK).
 - There is **no database**: profiles and chats stay on the device.
 
+## Ads (Android only, added 28 December 2026)
+
+- Code: `src/platform/ads.ts` (consent, AdMob, banner, interstitial) and `src/platform/adPolicy.ts` (pure rules, tested in
+  `tests/unit/ads.test.ts`). `App.tsx` starts ads 3 s after the opening ends and a profile exists; `Layout.tsx` calls
+  `adsScreen(pathname)` on every screen change. The web build never loads the plugin.
+- Consent: Google UMP first (`requestConsentInfo`, form where required, Settings → "Ad privacy choices" when the
+  privacy-options form is required). If the check fails (offline, or AdMob has not yet registered a new app: the log said
+  "Publisher misconfiguration" on 28 December) ads retry 3 times, 90 s apart, then next launch. Content rating capped at
+  Teen; not child-directed.
+- Banner: adaptive, bottom, on reading screens only (Today, Rashifal, Panchang, Calendar, Muhurat, Tarot, Numerology, Sky,
+  Kundli, More). Never on Ask, Match, Profiles, Settings, About, and hidden while a dialog is open. The plugin reports its
+  height; `ads.ts` sets the CSS variable `--ad-h` (0 when no ad is loaded), which lifts the tab bar and page padding.
+- Interstitial: only after 2 minutes in the app, every 5 reading screens, at least 3 minutes apart, at most 4 a day
+  (saved in `localStorage` key `nakshatra.ads`), never over a dialog or in the background.
+- Test vs live: `VITE_ADS_TEST=1` swaps in Google's sample **units**; the debug source set
+  (`android/app/src/debug/AndroidManifest.xml`) swaps in Google's sample **app ID**, so debug builds never touch live
+  ads. Never run a release (live-ID) build on a test device and never tap live ads (account ban risk).
+- Manifest: `APPLICATION_ID` meta-data in `android/app/src/main/AndroidManifest.xml`; the SDK merges in `AD_ID`.
+- `public/app-ads.txt` carries the publisher line. AdMob's check reads it from the developer website on the Play
+  listing; it only counts once that site is reachable at the root of a real domain.
+- Play declarations for 1.4.0: Ads = Yes, Advertising ID = Yes, Data safety updated (see `store/play-console.md`).
+- Revenue is near zero until installs grow; ad serving stays limited until AdMob finishes reviewing the app.
+
 ## Decisions and why
 
-- **Free, no ads, no sign-up, on-device calculation**: trust is the differentiator against paid-consultation apps.
+- **Free, no sign-up, on-device calculation**: trust is the differentiator against paid-consultation apps. **Ads (owner's
+  decision, 28 December 2026, replacing "no ads"):** the Android app shows AdMob ads; the website stays ad-free. All
+  "no ads" wording (app text, SEO pages, README, listing, privacy policy) was rewritten to say so; keep EN and HI in step.
 - **Azure Static Web Apps Free + Standard_LRS storage**, with a small cost-alert budget: effectively free.
 - **Website updates apply automatically** only when nothing can be lost: untouched page, screen change, or tab hidden
   with nothing typed (`src/platform/updates.ts`). Android updates come through Google Play.
@@ -158,7 +185,7 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 | `src/oracle`, `src/content`, `src/i18n` | Chat engine and English/Hindi text |
 | `src/screens`, `src/components`, `src/styles/app.css` | UI and design system |
 | `src/intro` | Opening animation |
-| `src/platform` | Native bridges, notifications, updates, invites, sharing |
+| `src/platform` | Native bridges, notifications, updates, invites, sharing, ads |
 | `src/seo` | Public search pages (content, renderer, build-time tables, widgets) |
 | `vite.config.ts` | Page generation, CSP, pre-paint theme script, service worker |
 | `android/`, `api/`, `infra/` | Android, backup and AI API, Azure |
@@ -208,9 +235,16 @@ needs Real-ESRGAN weights.
 - Android release builds are R8-shrunk: smoke-test the release APK after adding plugins. Its WebView is not debuggable,
   so drive it with `adb shell uiautomator dump` and `input tap`; set the emulator's animation scales to 0, because the
   software-GPU emulator on this PC otherwise hangs. Cold-boot it (`-no-snapshot`); a quick-boot snapshot hung.
+- A **debug** build's WebView is debuggable: `_android` from `playwright-core` (`android.devices()`, `device.webView({ pkg:
+  'app.nakshatra.jyotish' })`) drives it with the usual locators, much easier than `input tap`. The Pixel_9_Pro AVD
+  (Play Store image, `-port 5600`) is slow for several minutes after first boot while Play Services updates; wait.
 
 ## Open items
 
+- Ads: in AdMob → Apps → Nakshatra → "Check for updates" once the privacy policy and `app-ads.txt` are live; a verified
+  `app-ads.txt` may need a real domain. Create the EEA/UK consent message in AdMob → Privacy & messaging (without it
+  ads are blocked there, which is the safe default). Confirm after a day that the consent check no longer says
+  "Publisher misconfiguration" and that live ads fill.
 - Delete the old East Asia site `nakshatra-zsbchd` (still serving 1.2.1) once the owner agrees.
 - Owner: roll the Groq and Cloudflare keys pasted in chat; turn on Groq Zero Data Retention.
 - Play: confirm the 7 new countries are approved (Publishing overview; managed publishing is off, so they publish

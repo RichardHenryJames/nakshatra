@@ -228,6 +228,7 @@ export const uiEn = {
     reminderTime: 'Time', reminderDenied: 'Notifications are blocked. Allow them in Android settings.',
     reminderBlocked: 'Notifications are turned off for Nakshatra in Android settings, so nothing will arrive.',
     announcements: 'Festivals and updates', announcementsHint: 'Occasional alerts, sent through Google’s Firebase. No birth details are shared.',
+    adChoices: 'Ad privacy choices', adChoicesHint: 'Review or change how ads may use your data. Ads never see your name, birth details or chats.',
     cloudAi: 'AI answers', cloudAiHint: 'Sends your question, birth date, time and place, chart and recent chat (not your name) to our AI service for fuller answers.',
     data: 'Your data', exportData: 'Export my data', deleteAll: 'Delete all data',
     deleteAllConfirm: 'This removes every profile, chat and setting from this device. It cannot be undone.',
@@ -239,7 +240,7 @@ export const uiEn = {
     privacyTitle: 'Your privacy',
     privacy: [
       'No account. Your name, birth details and chats are stored only on this device (your phone’s own backup may include them).',
-      'No ads, no analytics and no third-party tracking.',
+      'The website has no ads. The Android app shows ads from Google AdMob, which may use your device’s advertising ID. Your name, birth details and chats are never shared with advertisers. There is no other analytics or tracking.',
       'For AI answers, your question, birth date, time and place, chart and recent chat are sent to our AI service; your name is not. Turn them off in Settings and answers stay on this device.',
       'Cloud backup, where offered, is off unless you turn it on. Your data is encrypted on your device first; the server stores only the unreadable copy and when it was saved.',
       'Delete a profile or all data at any time in Settings. Uninstalling removes it from this device.',
@@ -271,7 +272,7 @@ export const uiEn = {
   landing: {
     title: 'Your sky,', accent: 'read precisely.',
     lead: 'Vedic kundli, daily guidance, matching and a living map of the planets, calculated from real astronomy on your own device.',
-    platforms: 'Free · No ads · Web and Android',
+    platforms: 'Free · Web and Android',
     skyEyebrow: 'Live sky', skyTitle: 'Where the nine grahas are, this minute',
     skyText: 'A sidereal map you can move through time. In the app, every planet shows the house it touches in your own chart.',
     featuresTitle: 'Everything, in one calm place',
@@ -285,7 +286,7 @@ export const uiEn = {
     ],
     honestEyebrow: 'Our promise', honestTitle: 'Astrology without the tricks',
     honest: [
-      'No sign-up, no ads, no auto-pay, no per-minute charges.',
+      'No sign-up, no auto-pay, no per-minute charges. The website has no ads; the Android app shows a few to stay free.',
       'Planet positions checked against NASA data.',
       'Never predicts death. Crisis messages get real helplines.',
       'Your kundli is worked out on your device. AI answers can be switched off.',
