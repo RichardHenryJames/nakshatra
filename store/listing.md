@@ -8,44 +8,42 @@ Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*`
 `npm run android:aab` copies the bundle, these images and this text to `Downloads\Nakshatra Play Store`.
 Upload each device and language set in this order: Rashifal, Kundli, Ask, Today, Match, Vrats & festivals.
 
-## English (default: en-IN)
+## English (default: en-US in Play Console)
 
 **App name (30):** Rashifal & Kundli by Nakshatra
 
-**Short description (80):** Aaj ka rashifal and kundli in Hindi & English. No sign-up needed.
+**Short description (80):** Aaj ka rashifal, janam kundli, panchang, Rahu Kaal. Hindi & English. No sign-up.
 
 Do not add "Free" here: Play warns that price words may stop it promoting the app.
 
 **Full description:**
 
-Open straight to aaj ka rashifal for all 12 rashis. Choose your Moon sign once and Nakshatra will remember it. No birth details needed to start.
+Aaj ka rashifal (daily horoscope) for all 12 rashis opens the moment you start the app. Choose your Moon sign once and Nakshatra will remember it. No birth details needed to start.
 
-Nakshatra is a Vedic astrology companion. Your kundli is calculated on your phone with real astronomical positions
-(Lahiri ayanamsa), checked against NASA JPL data. Every answer lists the planets, houses and dasha behind it.
+Nakshatra is a Hindi and English Vedic astrology app: janam kundli (birth chart), kundli milan (gun milan), panchang, Rahu Kaal, vrat and festival dates, and shubh muhurat. Your kundli is calculated on your phone with real astronomical positions (Lahiri ayanamsa), checked against NASA JPL data. Every answer lists the planets, houses and dasha behind it.
 
 🌞 Aaj ka rashifal
-• Today’s and tomorrow’s rashifal for all 12 rashis, with lucky colour and number
+• Today’s and tomorrow’s rashifal (horoscope) for all 12 rashis, with lucky colour and number
 • Your personal daily score with love, career, money and health
 • See what changed from the previous day, plus your city's tithi, Rahu Kaal and next vrat
 • Share a card or a link that opens the same sign and date
 • Add a daily rashifal widget to your Android home screen, or set one-time vrat and Rahu Kaal reminders
 
 ✨ Ask Nakshatra
-• Ask about marriage, love, career, business, money, health, studies, family, travel or property, in English, हिन्दी or Hinglish
+• Ask “shaadi kab hogi?”, “job kab lagegi?” or about love, business, money, health, studies, family, travel or property, in English, हिन्दी or Hinglish
 • See the timing windows from your dasha and Jupiter’s transit
 • Open “Why?” to see exactly which placements were used
 • Free AI answers to your questions (AI-generated, with a report button)
 
-🪐 Kundli
-• North and South Indian charts, Navamsa (D9), planets, nakshatra and pada
+🪐 Janam kundli (birth chart)
+• Kundli in Hindi or English: North and South Indian charts, Navamsa (D9), planets, nakshatra and pada
 • Vimshottari dasha timeline
 • Yogas, Manglik, Kaal Sarp and Sade Sati
 • Save your kundli as a PDF
 
-💞 Kundli milan (matching): all eight kootas out of 36, dosha notes, Manglik comparison, and a link your partner can open
+💞 Kundli milan (gun milan): all eight kootas out of 36, dosha notes, Manglik comparison, and a link your partner can open
 
-📅 Panchang, festival and vrat calendar (Ekadashi, Purnima, Amavasya and more) and Shubh Muhurat: tithi, nakshatra, yoga,
-karana, choghadiya and good days for new work, vehicles, property, travel and marriage
+📅 Aaj ka panchang, festival and vrat calendar for 2026 and 2027 (Ekadashi, Purnima, Amavasya and more) and Shubh Muhurat: tithi, nakshatra, yoga, karana, choghadiya, Rahu Kaal and good days for new work, vehicles, property, travel and marriage
 
 🌌 Explore: live planet map, daily tarot card and numerology
 
@@ -65,14 +63,13 @@ Open straight to today's rashifal and save your rashi without entering birth det
 
 **App name:** राशिफल और कुंडली: नक्षत्र
 
-**Short description:** आज का राशिफल और जन्म कुंडली। रजिस्ट्रेशन की ज़रूरत नहीं।
+**Short description:** आज का राशिफल, जन्म कुंडली, पंचांग और राहुकाल। रजिस्ट्रेशन की ज़रूरत नहीं।
 
 **Full description:**
 
-ऐप खोलते ही सभी 12 राशियों का आज का राशिफल देखें। एक बार अपनी राशि चुनें, अगली बार सीधे उसी का फल खुलेगा। इसके लिए जन्म विवरण देने की ज़रूरत नहीं।
+ऐप खोलते ही सभी 12 राशियों का आज का राशिफल (होरोस्कोप) देखें। एक बार अपनी राशि चुनें, अगली बार सीधे उसी का फल खुलेगा। इसके लिए जन्म विवरण देने की ज़रूरत नहीं।
 
-नक्षत्र आपका वैदिक ज्योतिष साथी है। आपकी जन्म कुंडली आपके फ़ोन पर ही सटीक खगोलीय गणना (लाहिरी अयनांश) से बनती है,
-जिसे NASA JPL के डेटा से जाँचा गया है। हर जवाब के साथ बताया जाता है कि वह किस ग्रह, भाव और दशा के आधार पर है।
+नक्षत्र हिन्दी और English में आपका वैदिक ज्योतिष ऐप है: जन्म कुंडली, कुंडली मिलान (गुण मिलान), पंचांग, राहुकाल, व्रत-त्योहार और शुभ मुहूर्त। आपकी कुंडली आपके फ़ोन पर ही सटीक खगोलीय गणना (लाहिरी अयनांश) से बनती है, जिसे NASA JPL के डेटा से जाँचा गया है। हर जवाब के साथ बताया जाता है कि वह किस ग्रह, भाव और दशा के आधार पर है।
 
 🌞 आज का राशिफल
 • सभी 12 राशियों का आज और कल का राशिफल, शुभ रंग और शुभ अंक के साथ
@@ -82,7 +79,7 @@ Open straight to today's rashifal and save your rashi without entering birth det
 • होम स्क्रीन पर राशिफल का विजेट लगाएँ या किसी व्रत और राहुकाल का रिमाइंडर सेट करें
 
 ✨ नक्षत्र से पूछें
-• शादी, प्रेम, करियर, व्यापार, धन, सेहत, पढ़ाई, परिवार, विदेश या प्रॉपर्टी के बारे में हिन्दी, English या Hinglish में पूछें
+• शादी कब होगी, नौकरी कब लगेगी, या प्रेम, करियर, व्यापार, धन, सेहत, पढ़ाई, परिवार, विदेश और प्रॉपर्टी के बारे में हिन्दी, English या Hinglish में पूछें
 • दशा और गुरु के गोचर से शुभ समय जानें
 • आपके हर सवाल का फ्री AI जवाब (रिपोर्ट बटन के साथ)
 
@@ -94,7 +91,7 @@ Open straight to today's rashifal and save your rashi without entering birth det
 
 💞 कुंडली मिलान: अष्टकूट के 36 गुण, दोष और परिहार, मांगलिक मिलान, और साथी के लिए लिंक
 
-📅 पंचांग, व्रत-त्योहार कैलेंडर (एकादशी, पूर्णिमा, अमावस्या आदि) और शुभ मुहूर्त: तिथि, नक्षत्र, योग, करण, चौघड़िया और शुभ दिन
+📅 आज का पंचांग, 2026 और 2027 का व्रत-त्योहार कैलेंडर (एकादशी, पूर्णिमा, अमावस्या आदि) और शुभ मुहूर्त: तिथि, नक्षत्र, योग, करण, चौघड़िया, राहुकाल और शुभ दिन
 
 🌌 और भी: लाइव ग्रह गोचर, रोज़ का टैरो कार्ड और अंक ज्योतिष
 

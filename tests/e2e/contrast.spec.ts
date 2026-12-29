@@ -61,7 +61,8 @@ const textOnScreen = (page: Page) => page.evaluate(() => {
       if (!top || !(element.contains(top) || top.contains(element))) continue;
       // Text scrolled partly under a bar (or its raised button) is read after scrolling on.
       const bars = '.topbar, .tabbar';
-      if (!element.closest(bars) && [0.15, 0.85].some((part) => document.elementFromPoint(x + w / 2, y + h * part)?.closest(bars))) continue;
+      const underBar = [0.15, 0.85].some((down) => [0.1, 0.3, 0.5, 0.7, 0.9].some((across) => document.elementFromPoint(x + w * across, y + h * down)?.closest(bars)));
+      if (!element.closest(bars) && underBar) continue;
       const large = svg ? r.height >= 30 : size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66);
       found.push({ text: text.slice(0, 40), rect: { x, y, w, h }, colors, large });
     }

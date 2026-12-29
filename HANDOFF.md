@@ -1,7 +1,69 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 29 December 2026 (source version 1.5.0; store release pending).
+decisions taken and what is still open. Last updated: 30 December 2026 (source version 1.5.0; website deployed, signed
+bundle built and smoke-tested; Play listing saved as draft; release not yet sent).
+
+## Where the 1.5.0 release stands (30 December 2026, 00:30 IST)
+
+Done on this PC (has the upload key):
+- Pulled 1.5.0; typecheck, lint, 223 unit tests and 72/72 Playwright cases pass. One test fix: `tests/e2e/contrast.spec.ts`
+  now probes several x positions across a text line when deciding it sits under the tab bar (the raised Ask button's rim
+  overlapped the "Moon – Moon" dasha line at 320×640 and was flagged although it reads fine).
+- **Website deployed** with `./infra/deploy.ps1` (https://yellow-tree-02f89cc0f.6.azurestaticapps.net). Verified live from
+  a fresh browser: `/#/rashifal?sign=11&date=2026-12-29` opens Meena for that date in English and Hindi, no birth form.
+- **Signed bundle built**: `release/Nakshatra-1.5.0.aab` (versionCode 10500, 17.3 MB), signed with `keystore/upload.jks`
+  (same SHA-256 as the Play-accepted 1.4.0: `86:D8:08:25:…:03:99`). Copy and listing files are in
+  `Downloads\Nakshatra Play Store` (re-run `node scripts/play-kit.mjs` after editing `store/listing.md`).
+- **Emulator smoke test (Pixel_9_Pro, Android 16, release build with live ad IDs, Google test ads)** passed: guest first
+  open on Rashifal; save a rashi; add Patna; Rahu Kaal reminder (alarm at 11:51:51) and vrat reminder (08:00 on the vrat
+  date) set and removed (alarms cancelled); copied link is `…/#/rashifal?sign=11&date=2026-12-30`; share sheet carries
+  it; profile created; Live Sky scrub and Next Full Moon (22 Jan 2027 17:47 Patna, 100% lit); widget added from the
+  launcher, tap opens the app and the widget then shows the sign, tithi, Rahu Kaal and next vrat; Ask answers with no ad;
+  Hindi; airplane-mode relaunch shows Today in Hindi. **Not done: a physical low/mid-range phone** (none was attached).
+- **Play Console draft saved** (Main store listing → Default store listing, which is **en-US**, plus hi-IN): new title,
+  short and full descriptions (see "Store search research" below) and all 36 new screenshots (phone PNG, 7- and 10-inch
+  JPG; each set 1–6 in order; Foldable left empty). The review step is reached and shows no errors.
+
+Still to do (needs the signed-in Play Console in Chrome; Computer Use lost desktop access mid-way because the Windows
+session stopped being the active console session, so unlock/reconnect first):
+1. On the listing's Review step choose the **AI asset declaration** (Don't label / Label as created or edited using AI).
+   Owner's call: the in-app art (tarot, planets) was upscaled with Real-ESRGAN (`scripts/upscale-art.py`). Then **Save**.
+2. Test and release → Production → Create new release: upload `Nakshatra-1.5.0.aab`, paste the English and Hindi release
+   notes from `store/listing.md`, review, save.
+3. Publishing overview → send the listing and the release for review together (owner must approve the send).
+4. After release, watch visitors, installs and conversion per locale (see research below).
+
+Practical notes: C: had only ~1.7 GB free and the Android emulator refuses to boot below ~2 GB (about 86 GB of year-old
+`sc.*.etl` trace logs in `%TEMP%` are locked by a security agent and can't be deleted). The old 1.4.0 listing text on Play
+was hard-wrapped; `store/listing.md` is now one line per paragraph so pasting doesn't leave odd line breaks.
+
+## Store search research (30 December 2026)
+
+Method: Google autocomplete (India), Google Play and App Store India search results for rashifal, aaj ka rashifal,
+kundli, kundli in hindi, kundli matching, panchang, hindi horoscope, astrology; competitor titles and review counts.
+
+- What people want: (1) **daily check**: `rashifal today`, `aaj ka rashifal` + sign, `panchang today`, `rahu kaal today` +
+  city; (2) **seasonal** now: `rashifal 2027`, `… in hindi`, `… by date of birth`; (3) **tool**: `free kundli`, `janam
+  kundli`, `kundli in hindi`, `kundli milan by name`, `kundli app free download`; (4) **timing questions**: `shadi kab
+  hogi`. Hinglish (Roman script) dominates, so the English listing carries the transliterated terms.
+- Competition: head terms are held by AstroSage (≈800K Play reviews), Astrotalk (≈1.5M), Astroyogi and other paid
+  astrologer-call apps. "aaj ka rashifal" and "rashifal" are weakly held (many top apps have 10–500 installs on Play,
+  single-digit ratings on iOS), so that is the winnable ground. "Rashifal 2027 in Hindi" (Nithra, 9.8K reviews) leads
+  the seasonal term; our app has no 2027 rashifal content (only the website's `*-2027` pages), so the store text claims
+  only the 2026/2027 festival calendar.
+- Decisions: title stays "Rashifal & Kundli by Nakshatra" (exactly 30; leads with the two biggest terms). Short
+  description (80): "Aaj ka rashifal, janam kundli, panchang, Rahu Kaal. Hindi & English. No sign-up." (no "Free": Play
+  warns). English full description gained horoscope, janam kundli, birth chart, gun milan, "shaadi kab hogi?", "job kab
+  lagegi?", aaj ka panchang and Rahu Kaal; Hindi gained होरोस्कोप, गुण मिलान, शादी कब होगी, आज का पंचांग. Ranking
+  also depends on installs, ratings and retention, so no title guarantees a top spot.
+- Baseline from Play Console (28 days to 28 Dec): 20.6K device impressions, 54 store visitors, 7 install clicks,
+  listing conversion 9.5–12.9%. Impressions are plentiful but few open the page, so the search-result icon, title and
+  rating matter most; test the icon/first screenshots with a store listing experiment after this release.
+- **iOS** is not built (needs an Apple developer account and a Mac or cloud build). Prepared if it is ever done: name
+  "Rashifal & Kundli: Nakshatra" (28), subtitle "Aaj Ka Rashifal, Panchang" (25), keywords (≤100) `janam,kundli
+  milan,horoscope,hindi,rahu kaal,vrat,muhurat,tithi,gun milan,manglik,2027,jyotish`. On the App Store "aaj ka rashifal"
+  returns only 6 weak apps, so an iOS app could rank first quickly. Owner chose Android only for now.
 
 ## Next Play Console session: release 1.5.0 and update the listing
 
