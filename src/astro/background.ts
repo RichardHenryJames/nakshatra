@@ -25,7 +25,7 @@ function start(): Worker | null {
 
 export function inBackground<J extends Job>(job: J): Promise<JobResult<J>> {
   if (worker === undefined) worker = start();
-  if (!worker) return Promise.resolve(runJob(job) as JobResult<J>);
+  if (!worker) return Promise.resolve(runJob(job));
   const id = ++nextId;
   return new Promise((resolve) => {
     waiting.set(id, { job, resolve: resolve as (result: unknown) => void });

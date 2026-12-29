@@ -1,7 +1,61 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 28 December 2026 (version 1.4.0).
+decisions taken and what is still open. Last updated: 29 December 2026 (source version 1.5.0; store release pending).
+
+## Next Play Console session: release 1.5.0 and update the listing
+
+**Nothing was submitted to Play from the 1.5.0 development session.** Use the logged-in Play Console session and select
+the **existing** app `app.nakshatra.jyotish`, currently listed as “Nakshatra: Aaj Ka Rashifal”. Do not create a new app
+or change the package name or signing key. The launcher can continue to say “Nakshatra”.
+
+| Field | Existing default English listing | हिन्दी (hi-IN) |
+|---|---|---|
+| App name | Rashifal & Kundli by Nakshatra | राशिफल और कुंडली: नक्षत्र |
+| Short description | Aaj ka rashifal and kundli in Hindi & English. No sign-up needed. | आज का राशिफल और जन्म कुंडली। रजिस्ट्रेशन की ज़रूरत नहीं। |
+
+1. Pull the 1.5.0 source. Deploy its web build with the Azure commands below before releasing Android: the old website
+   doesn't read the shared sign/date parameters. Confirm a fresh browser opens `/#/rashifal?sign=11&date=2026-12-29`
+   to Meena for that date without asking for birth details. On the machine with the existing Play upload key, use the
+   Android build commands below with the production URLs. `npm run android:aab` must produce a **signed**
+   `Nakshatra-1.5.0.aab` (10500) and stage it,
+   listing text, icon, feature graphic and screenshots in `Downloads\Nakshatra Play Store`. An old 1.4.0 bundle or a
+   debug APK is not a release deliverable. This checkout does not have the upload key; do not generate a replacement.
+2. Before production, smoke-test the signed build on Android: guest first open, save a rashi, add a city, tap a
+   vrat/Rahu Kaal reminder and remove it, add the widget and tap back into the app, share a link to the same sign/date,
+   and scrub Live Sky and use Next Full Moon. Check both languages, an offline return, a low/mid-range phone, and that
+   Ask still never shows ads.
+3. In **Grow users → Store presence → Main store listing**, replace both localized titles, short descriptions and
+   full descriptions using [store/listing.md](store/listing.md). Replace the screenshots in each locale/device set
+   with the numbered assets: **Rashifal → Kundli → Ask → Today → Match → Vrats & festivals**. Keep the existing icon
+   and feature graphic unless you reviewed new ones. The install badge was 10+ on 29 December; use familiar search
+   words in the title without claiming a rename by itself will grow traffic.
+4. Create the production release with the 1.5.0 AAB and localized 1.5.0 release notes from the listing. Keep Ads = Yes,
+   the existing age targeting and existing data safety answers after reviewing them. The new reminders and widget use
+   on-device data, no Firebase or new network destination, and no new permissions. Submit the listing and the new
+   build together so the live screenshots match the app.
+5. After release, watch listing visitors, first-time installs and conversion by locale and traffic source. If visitors
+   are low, work on discovery. If visits don't convert, test the opening screenshots first; Play listing experiments
+   can test graphics/descriptions, not the title.
+
+### What changed in 1.5.0
+
+- Android starts on Rashifal before birth details. Guests can save a Moon sign and choose a city; existing profiles
+  still open personalized Today. The full intro is still available in Settings; Android no longer forces it on launch.
+- The reading comes before the score and sign grid. Daily timing shows tithi, Rahu Kaal and an upcoming observance.
+  Sign-only shares open a fixed sign and date without carrying birth details or the user's name.
+- Individual occasion reminders are opt-in, separate from the existing 60-day daily notes. Vrat reminders start at
+  8 am in the timing city and Rahu Kaal reminders use the window start; Android may delay inexact notifications.
+- The Android home-screen widget caches 30 days locally after opening the app with the widget installed. It follows
+  the chosen city's date (or the device clock without a city) on Android's widget update schedule. The launcher add
+  flow is opt-in. The widget and reminder additions don't require Firebase.
+- Today/Tomorrow has a moving pill, and Live Sky previews the thumb immediately, updates the wheel in short batches,
+  and settles on the exact date. Now and Next Full Moon are quick actions. Reduced motion is still respected.
+
+Verification on 29 December: typecheck, lint, production web build, 223 unit tests, and all 72 Playwright cases across
+the full run and the targeted contrast/layout rerun. The Android debug APK built as 1.5.0 (10500); SDK tooling verified
+the widget receiver in the packaged manifest. All 36 Play screenshots were regenerated and checked for order and dimensions.
+No Android device was attached, so the signed, on-device smoke test and production upload are still pending.
 
 ## Goal (the owner's words, tidied)
 

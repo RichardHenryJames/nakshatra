@@ -3,12 +3,14 @@
 Listing text is in [listing.md](listing.md). The images are in the `Downloads\Nakshatra Play Store` folder that
 `npm run android:aab` fills. Answers assume the release build with cloud backup and AI answers on, and no Firebase file.
 
-## 1. Create app
+## 1. Existing app
+
+For 1.5.0, update the existing listing and release for `app.nakshatra.jyotish`. Do not create a new app.
 
 | Field | Answer |
 |---|---|
-| App name | Nakshatra: Aaj Ka Rashifal |
-| Default language | English (India) – en-IN (add Hindi hi-IN under **Store listing → Manage translations**) |
+| App name | Rashifal & Kundli by Nakshatra |
+| Default language | Keep the existing default English locale; update Hindi (hi-IN) under **Store listing → Manage translations** |
 | App or game | App |
 | Free or paid | Free (a free app can never become paid) |
 | Declarations | Tick Developer Program Policies and US export laws |

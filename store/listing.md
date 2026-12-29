@@ -6,18 +6,19 @@ Graphics: [icon 512×512](graphics/play-icon-512.png), [feature graphic 1024×50
 Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*` (1260×2240) and `tablet10-*`
 (2560×1440), with `-en-` for English and `-hi-` for Hindi. `npm run screenshots` retakes them.
 `npm run android:aab` copies the bundle, these images and this text to `Downloads\Nakshatra Play Store`.
+Upload each device and language set in this order: Rashifal, Kundli, Ask, Today, Match, Vrats & festivals.
 
 ## English (default: en-IN)
 
-**App name (30):** Nakshatra: Aaj Ka Rashifal
+**App name (30):** Rashifal & Kundli by Nakshatra
 
-**Short description (80):** Aaj ka rashifal, janam kundli, kundli milan, panchang & AI jyotish
+**Short description (80):** Aaj ka rashifal and kundli in Hindi & English. No sign-up needed.
 
 Do not add "Free" here: Play warns that price words may stop it promoting the app.
 
 **Full description:**
 
-Aaj ka rashifal for all 12 rashis, your free kundli, and answers that show you why.
+Open straight to aaj ka rashifal for all 12 rashis. Choose your Moon sign once and Nakshatra will remember it. No birth details needed to start.
 
 Nakshatra is a Vedic astrology companion. Your kundli is calculated on your phone with real astronomical positions
 (Lahiri ayanamsa), checked against NASA JPL data. Every answer lists the planets, houses and dasha behind it.
@@ -25,8 +26,9 @@ Nakshatra is a Vedic astrology companion. Your kundli is calculated on your phon
 🌞 Aaj ka rashifal
 • Today’s and tomorrow’s rashifal for all 12 rashis, with lucky colour and number
 • Your personal daily score with love, career, money and health
-• Chandra bala and tara bala, good time and Rahu Kaal
-• Share it as a card, or get a reminder every morning
+• See what changed from the previous day, plus your city's tithi, Rahu Kaal and next vrat
+• Share a card or a link that opens the same sign and date
+• Add a daily rashifal widget to your Android home screen, or set one-time vrat and Rahu Kaal reminders
 
 ✨ Ask Nakshatra
 • Ask about marriage, love, career, business, money, health, studies, family, travel or property, in English, हिन्दी or Hinglish
@@ -55,19 +57,19 @@ karana, choghadiya and good days for new work, vehicles, property, travel and ma
 
 Astrology is for guidance, reflection and entertainment. It is not medical, legal, financial or psychological advice.
 
-**Release notes (first release):**
+**Release notes (1.5.0):**
 
-First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, panchang, vrat calendar and AI jyotish.
+Open straight to today's rashifal and save your rashi without entering birth details. See local tithi, Rahu Kaal and upcoming vrats, set individual reminders, and add a home-screen widget. Share the exact rashi and date. Smoother Today/Tomorrow controls and Live Sky time travel.
 
 ## हिन्दी (hi-IN)
 
-**App name:** नक्षत्र कुंडली: आज का राशिफल
+**App name:** राशिफल और कुंडली: नक्षत्र
 
-**Short description:** आज का राशिफल, जन्म कुंडली, कुंडली मिलान, पंचांग और AI ज्योतिष।
+**Short description:** आज का राशिफल और जन्म कुंडली। रजिस्ट्रेशन की ज़रूरत नहीं।
 
 **Full description:**
 
-सभी 12 राशियों का आज का राशिफल, आपकी फ्री जन्म कुंडली, और हर जवाब की पूरी वजह।
+ऐप खोलते ही सभी 12 राशियों का आज का राशिफल देखें। एक बार अपनी राशि चुनें, अगली बार सीधे उसी का फल खुलेगा। इसके लिए जन्म विवरण देने की ज़रूरत नहीं।
 
 नक्षत्र आपका वैदिक ज्योतिष साथी है। आपकी जन्म कुंडली आपके फ़ोन पर ही सटीक खगोलीय गणना (लाहिरी अयनांश) से बनती है,
 जिसे NASA JPL के डेटा से जाँचा गया है। हर जवाब के साथ बताया जाता है कि वह किस ग्रह, भाव और दशा के आधार पर है।
@@ -75,8 +77,9 @@ First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, pan
 🌞 आज का राशिफल
 • सभी 12 राशियों का आज और कल का राशिफल, शुभ रंग और शुभ अंक के साथ
 • आपके दिन का भाग्य स्कोर: प्रेम, करियर, धन और सेहत
-• चंद्र बल, तारा बल, शुभ समय और राहुकाल
-• राशिफल कार्ड बनाकर शेयर करें, या रोज़ सुबह नोटिफ़िकेशन पाएँ
+• पिछले दिन से क्या बदला, साथ में आपके शहर की तिथि, राहुकाल और अगला व्रत
+• कार्ड या लिंक शेयर करें। लिंक उसी राशि और तारीख का राशिफल खोलेगा
+• होम स्क्रीन पर राशिफल का विजेट लगाएँ या किसी व्रत और राहुकाल का रिमाइंडर सेट करें
 
 ✨ नक्षत्र से पूछें
 • शादी, प्रेम, करियर, व्यापार, धन, सेहत, पढ़ाई, परिवार, विदेश या प्रॉपर्टी के बारे में हिन्दी, English या Hinglish में पूछें
@@ -103,6 +106,6 @@ First release: aaj ka rashifal for all 12 rashis, free kundli, kundli milan, pan
 
 ज्योतिष मार्गदर्शन, आत्मचिंतन और मनोरंजन के लिए है। यह चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है।
 
-**Release notes:**
+**Release notes (1.5.0):**
 
-पहला संस्करण: सभी 12 राशियों का आज का राशिफल, फ्री कुंडली, कुंडली मिलान, पंचांग, व्रत-त्योहार और AI ज्योतिष।
+अब ऐप खुलते ही आज का राशिफल देखें और बिना जन्म विवरण के अपनी राशि सेव करें। अपने शहर की तिथि, राहुकाल और अगला व्रत देखें। रिमाइंडर सेट करें या होम स्क्रीन पर विजेट लगाएँ। राशि और तारीख का लिंक शेयर करें। आज-कल बदलना और ग्रह गोचर में तारीख चुनना पहले से आसान।

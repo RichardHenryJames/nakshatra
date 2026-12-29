@@ -28,23 +28,23 @@ export function Onboarding() {
   const direct = intent.fromSearch || !!invite;
   const [step, setStep] = useState<'welcome' | 'details' | 'chat' | 'rashifal'>(
     window.location.hash.startsWith('#/ask') ? 'chat' : window.location.hash.startsWith('#/rashifal') ? 'rashifal'
-      : direct ? 'details' : 'welcome',
+      : direct ? 'details' : isNative ? 'rashifal' : 'welcome',
   );
   // Where to land once the details are in: someone looking up their rashi returns to the rashifal.
   const after = useRef('#/');
   const [privacy, setPrivacy] = useState(false);
   const [restore, setRestore] = useState(false);
-  // The website introduces itself first; the Android app goes straight to the welcome card.
   const isWeb = !isNative;
 
-  // The Android back button returns from the rashifal to the welcome screen.
   useEffect(() => {
-    if (step !== 'rashifal') return;
-    const back = () => {
-      if (!window.location.hash.startsWith('#/rashifal')) setStep('welcome');
+    const changed = () => {
+      const { hash } = location;
+      if (hash.startsWith('#/rashifal')) setStep('rashifal');
+      else if (hash.startsWith('#/ask')) setStep('chat');
+      else if (step === 'rashifal') setStep('welcome');
     };
-    window.addEventListener('hashchange', back);
-    return () => window.removeEventListener('hashchange', back);
+    window.addEventListener('hashchange', changed);
+    return () => window.removeEventListener('hashchange', changed);
   }, [step]);
 
   const finish = (details: Omit<Profile, 'id'>) => {
@@ -104,8 +104,8 @@ export function Onboarding() {
       showForm('#/rashifal');
     };
     return (
-      <Suspense fallback={null}>
-        <Rashifal onBack={leaveScreen} onFindRashi={findRashi} />
+      <Suspense fallback={<p className="loading-row">{t.common.loading}</p>}>
+        <Rashifal onBack={leaveScreen} onFindRashi={findRashi} onAsk={openChat} />
       </Suspense>
     );
   }

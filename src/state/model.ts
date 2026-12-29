@@ -1,4 +1,5 @@
 import type { BirthDetails, Place } from '../astro/chart';
+import { isRashi } from '../astro/daily';
 import { normalizeCode } from '../cloud/code';
 import type { Answer, Lang } from '../oracle/engine';
 
@@ -21,12 +22,24 @@ export interface CloudBackup {
   conflict?: 'newer' | 'deleted';
 }
 
+export interface OccasionReminder {
+  key: string;
+  at: number;
+  title: string;
+  body: string;
+}
+
+export const MAX_OCCASION_REMINDERS = 24;
+
 export interface Settings {
   lang: Lang;
   theme: 'system' | 'light' | 'dark';
   chartStyle: 'north' | 'south';
   currentPlace?: Place;
+  /** A Moon sign chosen without creating a birth profile. */
+  savedRashi?: number;
   reminder: { enabled: boolean; time: string };
+  occasions?: OccasionReminder[];
   /** The daily note was offered on the Today screen. */
   reminderPrompted?: boolean;
   /** Festival and update alerts by push (Android builds with Firebase). */
@@ -140,6 +153,13 @@ export function parseData(raw: string | null, lang: Lang): AppData {
     // Earlier versions saved "off" as their default; only a choice made in Settings keeps AI off.
     if (!settings.aiChoice) settings.cloudAi = true;
     if (settings.currentPlace && !isValidPlace(settings.currentPlace)) delete settings.currentPlace;
+    if (!isRashi(settings.savedRashi)) delete settings.savedRashi;
+    if (settings.occasions !== undefined) {
+      settings.occasions = Array.isArray(settings.occasions) ? settings.occasions.filter(
+        (item) => item && typeof item.key === 'string' && item.key.length <= 160
+          && Number.isFinite(item.at) && typeof item.title === 'string' && typeof item.body === 'string',
+      ).slice(0, MAX_OCCASION_REMINDERS) : [];
+    }
     const backup = settings.cloudBackup;
     if (backup && !(typeof backup.code === 'string' && normalizeCode(backup.code) === backup.code && Number.isInteger(backup.version))) {
       delete settings.cloudBackup;

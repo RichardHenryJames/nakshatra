@@ -9,9 +9,9 @@ import { addDays, deviceTimeZone, sameClock, weekday, zonedDate, zonedToUtc } fr
 import { timingsAt } from '../astro/timing';
 import { forecast, saturnPhase, type AreaKey } from '../astro/transits';
 import { Art, PlanetArt } from '../components/Art';
+import { DailyPlan, ReadingChange } from '../components/DailyPlan';
 import { Horizon } from '../components/Horizon';
 import { MoonIcon } from '../components/MoonIcon';
-import { ObservanceCard } from '../components/ObservanceCard';
 import { Page } from '../components/Page';
 import { ReminderPrompt } from '../components/ReminderPrompt';
 import { ScoreRing, scoreTone } from '../components/ScoreRing';
@@ -100,32 +100,29 @@ export function Today({ profile }: { profile: Profile }) {
         <p className="notice">{t.today.awayNotice(placeName(place, lang))} <Link to="/settings">{t.common.change}</Link></p>
       )}
       <div className="grid">
-        <ReminderPrompt />
-
-        <section className="card hero hero-cosmic span-2" aria-live="polite">
+        <section className="card hero hero-cosmic hero-digest span-2">
           <Horizon className="hero-horizon" wide eager />
-          <div className="orbit">
-            <span className="orbit-ring" aria-hidden />
-            <span className="orbit-ring" aria-hidden />
-            <ScoreRing value={day.overall} label={t.today.overall} size={150} />
+          <div className="rashi-head" aria-live="polite">
+            <div className="grow">
+              <span className="moon-chip">
+                <MoonIcon angle={phase.angle} />
+                {t.today.moonIn(t.sky.phases[phase.key], names.signs[moonSign])}
+              </span>
+              <h2>{headline.title}</h2>
+              <p>{headline.text}</p>
+            </div>
+            <ScoreRing value={day.overall} label={t.today.overall} size={72} />
           </div>
-          <div className="grow">
-            <span className="moon-chip">
-              <MoonIcon angle={phase.angle} />
-              {t.today.moonIn(t.sky.phases[phase.key], names.signs[moonSign])}
-            </span>
-            <p className="eyebrow">{t.today.overall}</p>
-            <h2>{headline.title}</h2>
-            <p>{headline.text}</p>
+          <ReadingChange reading={day} sign={kundli.planets.moon.sign} nakshatra={kundli.planets.moon.nakshatra} place={place} />
+          <DailyPlan place={place} date={day.date} calendarLink />
+          <details className="why">
+            <summary><ChevronDown aria-hidden />{t.today.why}</summary>
             <p className="muted">{taraNote(day, content)}</p>
-            <details className="why">
-              <summary><ChevronDown aria-hidden />{t.today.why}</summary>
-              <ul>{day.factors.map((f, i) => <li key={i}>{describeFactor(f, names, content, lang, weekday(day.date))}</li>)}</ul>
-            </details>
-          </div>
+            <ul>{day.factors.map((f, i) => <li key={i}>{describeFactor(f, names, content, lang, weekday(day.date))}</li>)}</ul>
+          </details>
         </section>
 
-        {rest && <ObservanceCard place={place} date={today} />}
+        <ReminderPrompt />
 
         <section className="card span-2">
           <h2>{t.today.now}</h2>

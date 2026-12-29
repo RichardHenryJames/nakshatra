@@ -124,12 +124,16 @@ test('manages profiles and deletes all data', async ({ page }) => {
 });
 
 test('explores the live sky, tarot and numerology from Today', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T10:00:00+05:30'));
   await onboard(page);
   await page.getByRole('navigation', { name: 'Explore' }).getByRole('link', { name: /Live Sky/ }).click();
   await expect(page.getByRole('heading', { name: 'Live Sky' })).toBeVisible();
   await expect(page.getByRole('img', { name: /^Zodiac wheel: Sun in/ })).toBeVisible();
   await page.getByRole('slider', { name: 'Travel through time' }).fill('200');
   await expect(page.getByText('200 days ahead')).toBeVisible();
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2027-07-20');
+  await page.getByRole('button', { name: 'Next Full Moon' }).click();
+  await expect(page.locator('.moon-card')).toContainText('Full Moon');
   await page.getByRole('button', { name: 'Now' }).click();
   // Typing a year passes through 0001, 0019 and 0194 before 1947; only the full date moves the sky.
   await page.getByLabel('Time', { exact: true }).fill('00:00');
@@ -165,6 +169,7 @@ test('reads today’s and tomorrow’s rashifal for all twelve rashis, own one f
   await onboard(page);
   await page.getByRole('navigation', { name: 'Explore' }).getByRole('link', { name: /Aaj Ka Rashifal/ }).click();
   await expect(page.getByRole('heading', { name: 'Aaj Ka Rashifal' })).toBeVisible();
+  await page.getByRole('button', { name: 'Change rashi' }).click();
   const rashis = page.getByRole('group', { name: 'Choose a rashi' }).getByRole('button');
   await expect(rashis).toHaveCount(12);
   await expect(page.getByRole('button', { pressed: true })).toContainText('Your rashi');
@@ -187,22 +192,49 @@ test('moves the rashifal on to the new day at midnight, without a reload', async
   await expect(headline).not.toHaveText(before);
 });
 
-test('shows the rashifal in the installed app before any details, then finds the user’s rashi', async ({ page }) => {
+test('opens Android directly to the rashifal and remembers a sign without a birth profile', async ({ page }) => {
   await page.addInitScript(() => Object.assign(window, { CapacitorCustomPlatform: { name: 'android' } }));
   await page.goto('/');
-  const open = page.getByRole('button', { name: 'Today’s rashifal' });
-  await open.click();
   await expect(page.getByRole('heading', { name: 'Aaj Ka Rashifal' })).toBeVisible();
+  await expect(page.locator('.intro')).toHaveCount(0);
   await expect(page.getByText('Your rashi', { exact: true })).toHaveCount(0);
-  await page.goBack();
-  await open.click();
-  await page.getByRole('button', { name: 'Find it from your birth details' }).click();
+  await page.getByRole('button', { name: /Meena.*Pisces/ }).click();
+  await expect(page.getByRole('article')).toContainText('Meena · Pisces');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('CapacitorStorage.nakshatra.data') ?? '{}')))
+    .toMatchObject({ profiles: [], settings: { savedRashi: 11 } });
+  await page.reload();
+  await expect(page.getByRole('article')).toContainText('Meena · Pisces');
+  await page.getByRole('button', { name: 'Make my Kundli' }).click();
   await fillBirthForm(page, 'Asha', '1996-04-09', '14:20');
   await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Change rashi' }).click();
   await expect(page.getByRole('button', { pressed: true })).toContainText('Your rashi');
   await page.goto('/#/about');
   await expect(page.getByRole('heading', { name: 'Nakshatra' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Get it on Google Play' })).toHaveCount(0);
+});
+
+test('opens a shared sign and date before onboarding and keeps the date after midnight', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-30T23:58:00+05:30') });
+  await page.goto('/#/rashifal?sign=11&date=2026-12-30');
+  await expect(page.getByRole('article')).toContainText('Meena · Pisces');
+  await expect(page.getByText('Wednesday, 30 December 2026')).toBeVisible();
+  await page.clock.fastForward('05:00');
+  await expect(page.getByText('Wednesday, 30 December 2026')).toBeVisible();
+  await page.getByRole('radio', { name: 'Today' }).check({ force: true });
+  await expect(page.getByText('Thursday, 31 December 2026')).toBeVisible();
+});
+
+test('shows local timings without asking a rashifal reader for birth details', async ({ page }) => {
+  await page.goto('/#/rashifal');
+  await page.getByRole('button', { name: 'Choose a city for tithi and Rahu Kaal' }).click();
+  await page.getByRole('combobox', { name: 'Daily timings' }).fill('Patna');
+  await page.getByRole('option', { name: /^Patna,/ }).first().click();
+  const daily = page.getByRole('article');
+  await expect(daily.getByText('Patna', { exact: true })).toBeVisible();
+  await expect(daily.getByText('Tithi', { exact: true })).toBeVisible();
+  await expect(daily.getByText('Rahu Kaal', { exact: true })).toBeVisible();
+  await expect(daily.getByText('Next vrat', { exact: true })).toBeVisible();
 });
 
 test('offers the Android app on Google Play from the website', async ({ page }) => {
@@ -215,7 +247,6 @@ test('offers the Android app on Google Play from the website', async ({ page }) 
 test('after cancelling the rashi lookup, Get started still lands on Today', async ({ page }) => {
   await page.addInitScript(() => Object.assign(window, { CapacitorCustomPlatform: { name: 'android' } }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Today’s rashifal' }).click();
   await page.getByRole('button', { name: 'Find it from your birth details' }).click();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Get started' }).click();

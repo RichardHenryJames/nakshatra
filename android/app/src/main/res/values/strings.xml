@@ -4,4 +4,6 @@
     <string name="title_activity_main">Nakshatra</string>
     <string name="package_name">app.nakshatra.jyotish</string>
     <string name="custom_url_scheme">app.nakshatra.jyotish</string>
+    <string name="daily_widget_label">Daily Rashifal</string>
+    <string name="daily_widget_refresh">Open Nakshatra to get your daily reading.</string>
 </resources>

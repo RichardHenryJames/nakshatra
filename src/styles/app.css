@@ -171,6 +171,7 @@ main:focus { outline: none; }
 .brand { display: flex; align-items: center; gap: 10px; flex: none; font-size: 1.08rem; font-weight: 600; letter-spacing: 0.04em; }
 .main { width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px 16px calc(var(--tabbar-h) + 20px); }
 .page { display: flex; flex-direction: column; gap: 16px; animation: page-in 0.5s var(--ease-out) both; }
+:root[data-native='true'] .page { animation-duration: 0.18s; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .page-head > div { min-width: 0; }
 .page-head p { margin: 4px 0 0; }
@@ -342,6 +343,16 @@ input[aria-invalid='true'] { border-color: var(--low); }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--primary); }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .card .segmented + .segmented { margin-top: 10px; }
+.segmented-slide { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); isolation: isolate; }
+.segmented-slide::before {
+  content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 12px) / 2);
+  z-index: -1; border-radius: 999px; background: var(--surface-solid);
+  box-shadow: inset 0 0 0 1px var(--border-strong); transition: transform 0.17s var(--ease-out), opacity 0.12s;
+}
+.segmented-slide[data-active='1']::before { transform: translateX(calc(100% + 4px)); }
+.segmented-slide[data-active='-1']::before { opacity: 0; }
+.segmented-slide label { min-height: 48px; }
+.segmented-slide label.selected { background: transparent; box-shadow: none; }
 
 input[type='range'] { width: 100%; min-height: 44px; margin: 0; background: transparent; appearance: none; }
 input[type='range']::-webkit-slider-runnable-track {
@@ -621,16 +632,6 @@ a.list-item:hover, button.list-item:hover { transform: translateX(3px); }
   .hero { flex-direction: column; text-align: center; }
   .hero .grow { width: 100%; }
 }
-.orbit { position: relative; display: grid; place-items: center; width: 196px; height: 196px; flex: none; }
-.orbit-ring { position: absolute; inset: 0; border: 1px solid var(--border-strong); border-radius: 50%; animation: orbit 26s linear infinite; }
-.orbit-ring::after {
-  content: ''; position: absolute; top: -4px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%;
-  background: #eac070; box-shadow: 0 0 12px #eac070;
-}
-.orbit-ring + .orbit-ring { inset: 18px; border-style: dashed; animation-duration: 17s; animation-direction: reverse; }
-.orbit-ring + .orbit-ring::after { width: 6px; height: 6px; top: -3px; left: calc(50% - 3px); background: #8fd7ff; box-shadow: 0 0 10px #8fd7ff; }
-.orbit::before { content: ''; position: absolute; inset: 34px; border-radius: 50%; box-shadow: 0 0 36px 6px rgb(120 96 255 / 30%); }
-.orbit .score-ring { position: relative; }
 .score-ring { display: block; max-width: 100%; }
 .score-ring .ring-bg { fill: var(--surface-solid); opacity: 0.82; }
 .score-ring .ring-track { fill: none; stroke: var(--surface-2); stroke-width: 7; }
@@ -690,7 +691,7 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 /* ---------- Rashifal ---------- */
 .rashi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .rashi-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 2px; border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 10px 2px; border: 1px solid var(--border);
   border-radius: var(--r-md); background: var(--card-bg); color: var(--text); font: inherit; cursor: pointer;
   transition: border-color 0.25s, transform 0.25s var(--ease-out);
 }
@@ -703,8 +704,35 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 @media (min-width: 900px) { .rashi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .rashi-card { display: grid; gap: 14px; }
 .rashi-card p, .rashi-card h2 { margin: 0; }
-.rashi-head { display: flex; align-items: center; gap: 16px; }
+.rashi-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .rashi-head > div { min-width: 0; }
+.rashi-head > .score-ring { flex: none; }
+.rashi-card .rashi-head { animation: reading-in 0.16s var(--ease-out) both; }
+.rashi-head h2 + p { margin-top: 6px; }
+@keyframes reading-in { from { opacity: 0.55; } }
+.hero.hero-digest { display: grid; gap: 12px; padding-bottom: 20px; text-align: start; }
+.hero-digest .hero-horizon { opacity: 0.22; }
+.hero-digest .rashi-head > .grow { width: auto; }
+.hero-digest .rashi-head p { margin-bottom: 0; }
+.reading-change { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.reading-change strong { color: var(--text); }
+.daily-plan { display: grid; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }
+.daily-city, .guest-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daily-city, .daily-city-button { font-size: 0.82rem; }
+.daily-city > span, .daily-event a { display: inline-flex; align-items: center; gap: 4px; }
+.daily-city .link-btn, .daily-city-button, .daily-event a, .guest-nav .link-btn {
+  min-width: 48px; min-height: 48px;
+}
+.daily-timings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.daily-timings > div { min-width: 0; }
+.daily-timings dt { font-size: 0.78rem; color: var(--muted); }
+.daily-timings dd { margin: 0; font-size: 0.86rem; font-weight: 600; }
+.daily-value { display: flex; align-items: center; flex-wrap: wrap; column-gap: 4px; }
+.occasion-button { width: 48px; height: 48px; flex: none; }
+.occasion-button[data-set='true'] { color: var(--primary); }
+.daily-event { grid-column: 1 / -1; }
+.rashi-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rashi-actions .btn { min-height: 48px; }
 .standalone { max-width: 720px; padding-top: calc(12px + var(--sat)); padding-bottom: calc(24px + var(--sab)); }
 
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -758,13 +786,16 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 .sky-wheel .sign { fill: var(--muted); font-size: 10.5px; text-anchor: middle; dominant-baseline: central; }
 .sky-wheel .sign.mine { fill: var(--accent); font-weight: 700; }
 .sky-wheel .orbit-line { fill: none; stroke: var(--border); stroke-width: 0.7; }
-.sky-wheel .body { cursor: pointer; transition: transform 0.55s var(--ease-out); }
+.sky-wheel .body { cursor: pointer; transition: transform 0.12s var(--ease-out); }
 .sky-wheel .halo { fill: none; stroke: #b0a2ff; stroke-width: 1.4; }
 .sky-wheel .label { fill: var(--text); font-size: 8.5px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 2.5px; stroke-linejoin: round; }
 .sky-wheel .hit { fill: transparent; }
 .travel { display: grid; gap: 2px; width: 100%; max-width: 520px; }
 .travel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
 .travel-head strong { font-family: var(--font-display); }
+.travel input[type='range'] { min-height: 48px; }
+.travel-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.travel-shortcuts .btn { min-height: 48px; }
 .planet-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .planet-list button {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 10px; border: 1px solid transparent;
@@ -990,7 +1021,7 @@ details[open] > :not(summary) { animation: page-in 0.4s var(--ease-out); }
 :root[data-gpu='none'] :is(.twinkle, .meteor) { display: none; }
 :root[data-gpu='none'] .reveal { animation: none; }
 /* Endless spins repaint the screen 60 times a second for as long as it is open. */
-:root[data-gpu='none'] :is(.orbit-ring, .numbers-head img, .chat-empty img) { animation: none; }
+:root[data-gpu='none'] :is(.numbers-head img, .chat-empty img) { animation: none; }
 /* Soft black shadows are invisible on the black sky but slow to draw. */
 :root[data-gpu='none'][data-theme='dark'] { --shadow: inset 0 1px 0 rgb(255 255 255 / 5%); --bar-shadow: none; }
 

@@ -4,6 +4,7 @@ import { forgetInstallId, cloudAvailable } from '../ai/cloud';
 import { backupAvailable, backupContent, deleteBackup } from '../cloud/backup';
 import { BackupCard } from '../components/BackupCard';
 import { Dialog } from '../components/Dialog';
+import { OccasionList } from '../components/OccasionButton';
 import { Page } from '../components/Page';
 import { PlaceSearch } from '../components/PlaceSearch';
 import { Segmented } from '../components/Segmented';
@@ -12,10 +13,12 @@ import { REPLAY_EVENT } from '../intro/opening';
 import { adPrivacyRequired, showAdPrivacyChoices } from '../platform/ads';
 import { deviceReducesMotion, holdsStill } from '../platform/motion';
 import { isNative, notificationsAllowed, requestReminderPermission, shareText } from '../platform/native';
+import { upcomingOccasions } from '../platform/occasions';
 import { disablePush, pushAvailable } from '../platform/push';
 import type { Settings as SettingsData } from '../state/model';
 import { clearBackup } from '../state/storage';
 import { currentPlaceOf, useActiveProfile, useI18n, useStore } from '../state/store';
+import { useNow } from '../state/useNow';
 
 export function Settings() {
   const { data, dispatch } = useStore();
@@ -29,7 +32,9 @@ export function Settings() {
   const update = (patch: Partial<SettingsData>) => dispatch({ type: 'settings', patch });
   const [blocked, setBlocked] = useState(false);
   const [adChoices, setAdChoices] = useState(false);
-  const notifying = settings.reminder.enabled || !!settings.announcements;
+  const now = useNow();
+  const occasions = upcomingOccasions(settings.occasions, now);
+  const notifying = settings.reminder.enabled || !!settings.announcements || occasions.length > 0;
 
   useEffect(() => {
     void adPrivacyRequired().then(setAdChoices);
@@ -113,10 +118,12 @@ export function Settings() {
         </section>
 
         <section className="card form">
-          <Segmented label={t.intro.setting} value={settings.opening} onChange={(opening) => update({ opening, openingChosen: true })}
+          <Segmented label={t.intro.setting} value={isNative && !settings.openingChosen ? 'off' : settings.opening}
+            onChange={(opening) => update({ opening, openingChosen: true })}
             options={(['full', 'short', 'off'] as const).map((value) => ({ value, label: t.intro.modes[value] }))} />
           <p className="field-hint">
-            {holdsStill(settings.motion) && !settings.openingChosen && settings.opening !== 'full' ? t.intro.reducedHint : t.intro.hint}
+            {isNative ? t.daily.openingHint
+              : holdsStill(settings.motion) && !settings.openingChosen && settings.opening !== 'full' ? t.intro.reducedHint : t.intro.hint}
           </p>
           <button type="button" className="btn btn-ghost" onClick={() => window.dispatchEvent(new Event(REPLAY_EVENT))}>
             <Play aria-hidden />{t.intro.replay}
@@ -153,6 +160,12 @@ export function Settings() {
                   onChange={(e) => void toggleAnnouncements(e.target.checked)} />
                 <span>{t.settings.announcements}<small>{t.settings.announcementsHint}</small></span>
               </label>
+            )}
+            {occasions.length > 0 && (
+              <>
+                <h2>{t.daily.alerts}</h2>
+                <OccasionList items={occasions} now={now} />
+              </>
             )}
           </section>
         )}

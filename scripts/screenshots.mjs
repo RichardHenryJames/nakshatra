@@ -1,18 +1,18 @@
-// Captures the Google Play screenshots (phone, 7-inch and 10-inch tablet) in English and Hindi, from a production
-// build with AI answers on. The Ask screen shows a real answer from the live server.
+// Captures the localized Play screenshots from a production build with a sample on-device Ask answer.
 import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { build, preview } from 'vite';
 
 const SITE = 'https://yellow-tree-02f89cc0f.6.azurestaticapps.net';
 process.env.VITE_SITE_URL ||= SITE;
-process.env.VITE_AI_ENDPOINT = '/api';
+process.env.VITE_AI_ENDPOINT = '';
 await build({ build: { outDir: 'dist-shots' }, logLevel: 'error' });
 const server = await preview({ build: { outDir: 'dist-shots' }, preview: { port: 4175, strictPort: true }, logLevel: 'error' });
 const url = 'http://localhost:4175/';
 const folder = new URL('../store/screenshots/', import.meta.url);
 mkdirSync(folder, { recursive: true });
-for (const file of readdirSync(folder)) if (/\.(png|jpg)$/.test(file)) rmSync(new URL(file, folder));
+const old = new Set(readdirSync(folder).filter((file) =>
+  /^(phone|tablet7|tablet10)-(en|hi)-[1-6]-(today|rashifal|ask|kundli|match|festivals)\.(png|jpg)$/.test(file)));
 
 // Play wants 9:16 or 16:9. The 10-inch set is landscape, the way most people hold a big tablet.
 const DEVICES = [
@@ -26,7 +26,7 @@ const data = (lang) => ({
   version: 1,
   settings: {
     lang, theme: 'dark', chartStyle: 'north', reminder: { enabled: false, time: '07:30' }, reminderPrompted: true,
-    cloudAi: true, aiChoice: true, opening: 'off', introSeen: true,
+    cloudAi: false, aiChoice: true, opening: 'off', introSeen: true,
   },
   activeProfileId: 'a',
   profiles: [
@@ -39,9 +39,6 @@ const WORDS = {
   en: { question: 'When will I get married?', nextMonth: 'Next month' },
   hi: { question: 'मेरी शादी कब होगी?', nextMonth: 'अगला महीना' },
 };
-// One live answer per language, shown on every device.
-const replies = new Map();
-
 const browser = await chromium.launch();
 
 for (const device of DEVICES) for (const lang of ['en', 'hi']) {
@@ -54,23 +51,12 @@ for (const device of DEVICES) for (const lang of ['en', 'hi']) {
     if (!localStorage.getItem('nakshatra.data')) localStorage.setItem('nakshatra.data', value);
   }, JSON.stringify(data(lang)));
   const page = await context.newPage();
-  await page.route('**/api/ask', async (route) => {
-    const request = route.request();
-    if (request.method() === 'GET') return route.fulfill({ json: { ready: true } });
-    if (!replies.has(lang)) {
-      const response = await route.fetch({
-        url: `${SITE}/api/ask`, headers: { 'content-type': request.headers()['content-type'], origin: 'https://localhost' }, timeout: 40_000,
-      });
-      const body = await response.json();
-      if (!body.answer) throw new Error(`No AI answer for the screenshot (${response.status()})`);
-      replies.set(lang, body);
-    }
-    return route.fulfill({ json: replies.get(lang) });
-  });
   const shot = async (name) => {
     await page.waitForTimeout(1500);
-    const path = `store/screenshots/${device.name}-${lang}-${name}.${device.ext}`;
+    const file = `${device.name}-${lang}-${name}.${device.ext}`;
+    const path = `store/screenshots/${file}`;
     await page.screenshot({ path, ...(device.ext === 'jpg' && { quality: 90 }) });
+    old.delete(file);
   };
   const open = async (route) => {
     await page.goto(`${url}#/${route}`);
@@ -86,22 +72,24 @@ for (const device of DEVICES) for (const lang of ['en', 'hi']) {
       globalThis.scrollTo(0, element.getBoundingClientRect().top + globalThis.scrollY - bar - 12);
     });
   };
-  await open('');
-  await shot('1-today');
   await open('rashifal');
-  await shot('2-rashifal');
+  await page.locator('.rashi-card .daily-event').waitFor();
+  await shot('1-rashifal');
+  await open('kundli');
+  // Tablets have room for the tabs above the chart.
+  await scrollTo(device.name === 'phone' ? '.card:has(figure.chart)' : '.page .segmented');
+  await shot('2-kundli');
   await open('');
   await page.getByRole('link', { name: WORDS[lang].question }).click();
-  await page.locator('.answer-ai').waitFor();
+  await page.locator('.answer').waitFor();
   // The question, then the start of the reading.
   await page.locator('.bubble.user').evaluate((bubble) => {
     bubble.parentElement.scrollTop = bubble.offsetTop - bubble.parentElement.offsetTop - 8;
   });
   await shot('3-ask');
-  await open('kundli');
-  // Tablets have room for the tabs above the chart.
-  await scrollTo(device.name === 'phone' ? '.card:has(figure.chart)' : '.page .segmented');
-  await shot('4-kundli');
+  await open('');
+  await page.locator('.hero-digest .daily-event').waitFor();
+  await shot('4-today');
   await open('match');
   await scrollTo('.card:has(.score-ring)');
   await shot('5-match');
@@ -116,5 +104,6 @@ for (const device of DEVICES) for (const lang of ['en', 'hi']) {
 
 await browser.close();
 await new Promise((resolve) => server.httpServer.close(resolve));
+for (const file of old) rmSync(new URL(file, folder));
 rmSync(new URL('../dist-shots', import.meta.url), { recursive: true, force: true });
 console.log('Screenshots saved to store/screenshots');

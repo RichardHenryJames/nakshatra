@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { nameNumber, numerology, reduceNumber } from '../../src/astro/numerology';
 import { nightChoghadiya } from '../../src/astro/panchang';
-import { moonPhase, skyEvents, type SkyEvent } from '../../src/astro/sky';
+import { moonPhase, nextFullMoon, skyEvents, type SkyEvent } from '../../src/astro/sky';
 import { dailyCard, drawCards, MAJOR_ARCANA } from '../../src/astro/tarot';
 import { zonedDate, zonedToUtc } from '../../src/astro/time';
 import { horas, timingsAt } from '../../src/astro/timing';
@@ -42,6 +42,13 @@ describe('moon phase', () => {
   it('knows the April 2024 eclipse new moon and the March 2025 eclipse full moon', () => {
     expect(moonPhase(Date.UTC(2024, 3, 8, 18, 20))).toMatchObject({ key: 'new', illumination: 0 });
     expect(moonPhase(Date.UTC(2025, 2, 14, 6, 55))).toMatchObject({ key: 'full', illumination: 100 });
+  });
+
+  it('jumps to the next full moon rather than the previous one', () => {
+    const next = nextFullMoon(Date.UTC(2025, 2, 1));
+    expect(next).not.toBeNull();
+    expect(zonedDate(next!, 'Asia/Kolkata')).toBe('2025-03-14');
+    expect(moonPhase(next!).angle).toBeCloseTo(180, 3);
   });
 });
 

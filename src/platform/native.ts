@@ -66,9 +66,10 @@ export async function notificationsAllowed(): Promise<boolean> {
 }
 
 /** Runs when a reminder is tapped, including a tap that started the app. */
-export function onReminderOpened(open: () => void): () => void {
+export function onReminderOpened(open: (route: '/' | '/rashifal') => void): () => void {
   if (!isNative) return () => {};
-  const listener = LocalNotifications.addListener('localNotificationActionPerformed', () => open());
+  const listener = LocalNotifications.addListener('localNotificationActionPerformed',
+    ({ notification }) => open(notification.extra?.route === '/rashifal' ? '/rashifal' : '/'));
   return () => void listener.then((l) => l.remove());
 }
 
@@ -82,20 +83,24 @@ export interface Reminder {
 }
 
 const CHANNEL = 'daily-guidance';
+export const OCCASION_ID = 2000;
 
-export async function replaceReminders(reminders: Reminder[], channelName: string): Promise<void> {
+export async function replaceReminders(reminders: Reminder[], channelName: string, kind: 'daily' | 'occasion' = 'daily'): Promise<void> {
   if (!isNative) return;
   const { notifications } = await LocalNotifications.getPending();
-  if (notifications.length) await LocalNotifications.cancel({ notifications });
+  const replacing = notifications.filter(({ id }) => kind === 'daily' ? id >= 1000 && id < OCCASION_ID : id >= OCCASION_ID);
+  if (replacing.length) await LocalNotifications.cancel({ notifications: replacing });
   if (!reminders.length || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
-  await LocalNotifications.createChannel({ id: CHANNEL, name: channelName, importance: 3 });
+  const channelId = kind === 'daily' ? CHANNEL : 'occasion-reminders';
+  await LocalNotifications.createChannel({ id: channelId, name: channelName, importance: 3 });
   await LocalNotifications.schedule({
     notifications: reminders.map((r) => ({
       id: r.id,
       title: r.title,
       body: r.body,
       largeBody: r.details,
-      channelId: CHANNEL,
+      channelId,
+      ...(kind === 'occasion' && { extra: { route: '/rashifal' } }),
       schedule: { at: r.at, allowWhileIdle: true },
       // Inexact is fine for a morning note and avoids the special exact-alarm permission.
       isExactNotification: false,

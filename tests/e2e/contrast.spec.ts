@@ -147,7 +147,7 @@ for (const [width, height] of [[1366, 650], [1920, 950], [390, 844], [320, 640]]
       await context.close();
     }
 
-    // First visit to the website, the birth form, and the welcome screen the installed apps show.
+    // First visits to the website and Android, plus the birth form and Android start menu.
     const web = await open(browser, width, height);
     const visitor = await web.newPage();
     await visitor.goto('/');
@@ -162,6 +162,9 @@ for (const [width, height] of [[1366, 650], [1920, 950], [390, 844], [320, 640]]
     await app.addInitScript(() => Object.assign(window, { CapacitorCustomPlatform: { name: 'android' } }));
     const installed = await app.newPage();
     await installed.goto('/');
+    await expect(installed.getByRole('heading', { name: 'Aaj Ka Rashifal' })).toBeVisible();
+    report.push(...(await scan(installed, 'app rashifal')));
+    await installed.getByRole('button', { name: 'Start menu' }).click();
     await expect(installed.getByRole('button', { name: 'Get started' })).toBeVisible();
     await expect(installed.locator('.landing-cta')).toHaveCount(0);
     report.push(...(await scan(installed, 'app welcome')));

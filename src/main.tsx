@@ -21,6 +21,7 @@ if (losesData(stored, data)) await backupRaw(stored!).catch(() => {});
 
 // Before the first render, so a still page never starts moving.
 document.documentElement.dataset.motion = holdsStill(data.settings.motion) ? 'reduced' : 'full';
+if (isNative) document.documentElement.dataset.native = 'true';
 markSlowGraphics();
 
 createRoot(document.getElementById('root')!).render(

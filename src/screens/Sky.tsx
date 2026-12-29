@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { inBackground } from '../astro/background';
 import { houseFrom } from '../astro/chart';
 import { PLANETS, type Planet } from '../astro/constants';
-import { moonPhase, skyAt, type SkyEvent } from '../astro/sky';
+import { moonPhase, nextFullMoon, skyAt, type SkyEvent } from '../astro/sky';
 import { addDays, daysBetween, zonedDate, zonedParts, zonedToUtc } from '../astro/time';
 import { PlanetArt } from '../components/Art';
 import { MoonIcon } from '../components/MoonIcon';
 import { Page } from '../components/Page';
 import { SkyWheel } from '../components/SkyWheel';
-import { formatDate, formatDegree, formatTime, placeName } from '../i18n/format';
+import { useToast } from '../components/Toast';
+import { formatCalendarDate, formatDate, formatDegree, formatTime, placeName } from '../i18n/format';
 import type { Profile } from '../state/model';
 import { kundliOf, useCurrentPlace, useI18n } from '../state/store';
 import { useNow } from '../state/useNow';
@@ -16,8 +17,54 @@ import { useNow } from '../state/useNow';
 /** A chosen moment on the current city's clock. A null time follows the clock, as the slider does. */
 interface Moment { date: string; time: string | null }
 
+function SkyScrubber({ today, offset, dateText, canReset, onMove, onReset, onFullMoon }: {
+  today: string; offset: number; dateText: string; canReset: boolean;
+  onMove: (days: number) => void; onReset: () => void; onFullMoon: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const [preview, setPreview] = useState<number | null>(null);
+  const pending = useRef<number | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const clear = () => {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    pending.current = null;
+    setPreview(null);
+  };
+  const flush = () => {
+    const days = pending.current;
+    clear();
+    if (days !== null) onMove(days);
+  };
+  const move = (days: number) => {
+    setPreview(days);
+    pending.current = days;
+    // The thumb and date stay responsive while the ephemeris and wheel update less frequently.
+    timer.current ??= window.setTimeout(flush, 90);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const position = preview ?? offset;
+  return (
+    <>
+      <div className="travel-head">
+        <label htmlFor="time-travel">{t.sky.travel}</label>
+        <strong aria-hidden>{position === 0 ? t.sky.today : Math.abs(position) <= 365 ? t.sky.offset(position) : dateText}</strong>
+      </div>
+      <input id="time-travel" type="range" min={-365} max={365} value={Math.max(-365, Math.min(365, position))}
+        aria-valuetext={preview === null ? dateText : formatCalendarDate(addDays(today, preview), lang)}
+        onChange={(e) => move(Number(e.target.value))} onPointerUp={flush} onPointerCancel={flush} onKeyUp={flush} onBlur={flush} />
+      <div className="travel-shortcuts">
+        <button type="button" className="btn btn-ghost" disabled={!canReset && preview === null}
+          onClick={() => { clear(); onReset(); }}>{t.sky.now}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => { clear(); onFullMoon(); }}>{t.sky.nextFullMoon}</button>
+      </div>
+    </>
+  );
+}
+
 export function Sky({ profile }: { profile: Profile }) {
   const { t, names, content, lang } = useI18n();
+  const toast = useToast();
   const place = useCurrentPlace(profile);
   const now = useNow();
   const [picked, setPicked] = useState<Moment | null>(null);
@@ -43,7 +90,16 @@ export function Sky({ profile }: { profile: Profile }) {
       move({ date: next.date, time: next.time === clock && !picked?.time ? null : next.time });
     } else setDraft(next);
   };
-  const bodies = skyAt(at);
+  const { bodies, phase } = useMemo(() => ({ bodies: skyAt(at), phase: moonPhase(at) }), [at]);
+  const fullMoon = () => {
+    const next = nextFullMoon(now);
+    if (next === null) {
+      toast(t.common.error);
+      return;
+    }
+    const local = zonedParts(next, place.tz);
+    move({ date: zonedDate(next, place.tz), time: `${String(local.hour).padStart(2, '0')}:${String(local.minute).padStart(2, '0')}` });
+  };
   const eventsKey = `${today}|${place.tz}`;
 
   useEffect(() => {
@@ -58,7 +114,6 @@ export function Sky({ profile }: { profile: Profile }) {
   const body = bodies.find((b) => b.planet === selected)!;
   const house = houseFrom(body.sign, reference);
   const fromHouse = kundli.useMoonChart ? t.sky.fromMoon : t.sky.fromLagna;
-  const phase = moonPhase(at);
   const dateText = formatDate(at, lang, place.tz);
   const summary = bodies.map((b) => t.sky.inSign(names.planets[b.planet], names.signs[b.sign])).join(', ');
   const fields = draft ?? shown;
@@ -69,14 +124,9 @@ export function Sky({ profile }: { profile: Profile }) {
         <section className="card wheel-card span-2">
           <SkyWheel bodies={bodies} mySign={reference} selected={selected} onSelect={setSelected} label={t.sky.wheel(summary)} />
           <div className="travel">
-            <div className="travel-head">
-              <label htmlFor="time-travel">{t.sky.travel}</label>
-              <strong aria-live="polite">{offset === 0 ? t.sky.today : Math.abs(offset) <= 365 ? t.sky.offset(offset) : dateText}</strong>
-              <button type="button" className="btn btn-ghost" disabled={!picked && !draft}
-                onClick={() => { setPicked(null); setDraft(null); }}>{t.sky.now}</button>
-            </div>
-            <input id="time-travel" type="range" min={-365} max={365} value={Math.max(-365, Math.min(365, offset))} aria-valuetext={dateText}
-              onChange={(e) => move({ date: addDays(today, Number(e.target.value)), time: picked?.time ?? null })} />
+            <SkyScrubber today={today} offset={offset} dateText={dateText} canReset={!!picked || !!draft}
+              onMove={(days) => move({ date: addDays(today, days), time: picked?.time ?? null })}
+              onReset={() => { setPicked(null); setDraft(null); }} onFullMoon={fullMoon} />
             <div className="field-row">
               <div className="field">
                 <label htmlFor="sky-date">{t.sky.date}</label>

@@ -2,10 +2,12 @@ import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { addDays, zonedDate } from '../astro/time';
+import { OccasionButton } from '../components/OccasionButton';
 import { Page } from '../components/Page';
 import { Segmented } from '../components/Segmented';
 import { describeEvent, isFestival } from '../content/festivals';
 import { formatMonthName, formatTime, formatWeekday, placeName } from '../i18n/format';
+import { vratReminder } from '../platform/occasions';
 import type { Profile } from '../state/model';
 import { useCurrentPlace, useI18n } from '../state/store';
 import { useCalendar } from '../state/useCalendar';
@@ -21,7 +23,8 @@ const shiftMonth = (first: string, by: number) => {
 export function Calendar({ profile }: { profile: Profile }) {
   const { t, lang } = useI18n();
   const place = useCurrentPlace(profile);
-  const today = zonedDate(useNow(), place.tz);
+  const now = useNow();
+  const today = zonedDate(now, place.tz);
   const thisMonth = `${today.slice(0, 7)}-01`;
   const [picked, setPicked] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
@@ -69,6 +72,7 @@ export function Calendar({ profile }: { profile: Profile }) {
                     )}
                   </div>
                   {event.date === today && <span className="badge">{t.sky.today}</span>}
+                  <OccasionButton item={vratReminder(event, place, lang)} now={now} />
                 </li>
               );
             })}

@@ -1,5 +1,6 @@
 import { intent, justUpdated } from '../platform/intent';
 import { holdsStill } from '../platform/motion';
+import { isNative } from '../platform/native';
 import type { AppData } from '../state/model';
 import { currentPlaceOf } from '../state/store';
 import type { Viewpoint } from './scene';
@@ -13,7 +14,8 @@ export function openingMode(data: AppData): 'full' | 'short' | null {
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   // A device with animations turned off is respected until the person asks for the flight in Settings.
   const reduced = !openingChosen && opening !== 'full' && holdsStill(data.settings.motion);
-  if (opening === 'off' || saveData || reduced || justUpdated) return null;
+  if (opening === 'off' || saveData || reduced || justUpdated || (isNative && !openingChosen)
+    || location.hash.startsWith('#/rashifal?')) return null;
   // Someone arriving from a search came for something specific, so keep the first flight short.
   return (!introSeen && !intent.fromSearch) || opening === 'full' ? 'full' : 'short';
 }

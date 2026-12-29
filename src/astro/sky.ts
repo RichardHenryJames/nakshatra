@@ -1,4 +1,4 @@
-import { MoonPhase } from 'astronomy-engine';
+import { MoonPhase, SearchMoonPhase } from 'astronomy-engine';
 import { describePoint, type Point } from './chart';
 import { PLANETS, type Planet } from './constants';
 import { isRetrograde, siderealLongitude, toAstroTime } from './ephemeris';
@@ -30,6 +30,9 @@ export function moonPhase(utc: number): { angle: number; illumination: number; k
   const illumination = Math.round(((1 - Math.cos((angle * Math.PI) / 180)) / 2) * 100);
   return { angle, illumination, key: PHASES[Math.round(angle / 45) % 8] };
 }
+
+export const nextFullMoon = (now: number): number | null =>
+  SearchMoonPhase(180, new Date(now), 31)?.date.getTime() ?? null;
 
 export interface SkyEvent {
   at: number;

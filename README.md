@@ -11,15 +11,16 @@ Website: https://yellow-tree-02f89cc0f.6.azurestaticapps.net · Project notes: [
   Vimshottari dasha, yogas, Manglik, Kaal Sarp, Sade Sati and name letter. Unknown or approximate birth times are handled openly.
 - **Today**: daily score from Chandra bala, Tara bala and classical gochar, with the reasons, lucky picks, Rahu Kaal and a week view.
 - **Aaj ka rashifal** for all 12 rashis, today and tomorrow, your own rashi first; in the Android app it opens before any
-  birth details. It is calculated on the device for each date, so it stays current without app updates.
+  birth details. Choose and save a sign without creating a profile, see what changed since yesterday, and share a link to
+  the exact rashi and date. Pick a city for local tithi, Rahu Kaal and the next vrat. The readings stay current offline.
 - **Ask Nakshatra**: an on-device jyotish engine in English, हिन्दी and Hinglish that explains every answer and gives dasha + Jupiter
   timing windows. It refuses to predict death, shows helplines for crisis messages and never sells remedies.
   Free AI answers add a dated 12-month timeline, a remedy and follow-up questions (see below). New visitors can simply
   ask; it collects the birth details in the chat.
 - **Match** (36-point ashtakoota) with partner invite links, **Panchang**, **festival and vrat calendar**, **Shubh Muhurat**,
   live sky map (any date and time), tarot, numerology, share cards, kundli PDF, multiple profiles.
-- Android daily notification; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account. Google AdMob ads in the Android app only (see `src/platform/ads.ts`); the website has none.
-- A cinematic space opening, and public search pages in English and Hindi (panchang, rashifal, kundli matching and more).
+- Android daily notification, individual vrat/Rahu Kaal alerts, and a home-screen rashifal widget; optional end-to-end encrypted cloud backup; light and dark themes; offline; no account. Google AdMob ads in the Android app only (see `src/platform/ads.ts`); the website has none.
+- A cinematic space opening (optional on Android), and public search pages in English and Hindi (panchang, rashifal, kundli matching and more).
 
 ## Requirements
 
@@ -38,7 +39,7 @@ Node 22+. For Android: JDK 21 and the Android SDK (API 36) with `ANDROID_HOME` s
 | `npm run android:aab` | Signed release bundle → `release/Nakshatra-<version>.aab`, then the bundle, store images and listing text → `Downloads\Nakshatra Play Store` |
 | `npm run android:apk` | Debug APK for a device |
 | `npm run assets` | Regenerate every icon and graphic from `scripts/make-assets.mjs` |
-| `npm run screenshots` | Regenerate store screenshots (builds its own copy; the Ask screen shows a live AI answer) |
+| `npm run screenshots` | Regenerate store screenshots in both languages and all three device sizes. Ask uses a sample profile and a real on-device answer; no live AI is called. |
 | `npm run places` | Refresh the offline place database from GeoNames |
 
 The version in `package.json` drives the web and Android version (`versionCode` = major×10000 + minor×100 + patch).

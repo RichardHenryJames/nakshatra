@@ -11,7 +11,7 @@ export const uiEn = {
     sky: 'Live Sky', tarot: 'Tarot', numerology: 'Numerology', calendar: 'Festivals', rashifal: 'Rashifal',
   },
   rashifal: {
-    title: { today: 'Aaj Ka Rashifal', tomorrow: 'Kal Ka Rashifal' },
+    title: { today: 'Aaj Ka Rashifal', tomorrow: 'Kal Ka Rashifal', shared: 'Rashifal for this date' },
     when: 'Day', today: 'Today', tomorrow: 'Tomorrow', pick: 'Choose a rashi', yours: 'Your rashi',
     name: (rashi: string) => rashi,
     open: 'Today’s rashifal', hint: 'All 12 rashis, today and tomorrow',
@@ -20,6 +20,23 @@ export const uiEn = {
     share: 'Share this rashifal',
     message: (rashi: string, title: string, score: number, headline: string) =>
       `${title} for ${rashi}: ${score}/100, ${headline}. (Nakshatra app)`,
+  },
+  daily: {
+    choose: 'Choose a rashi once to start with it next time.',
+    otherSigns: 'Change rashi', makeKundli: 'Make my Kundli', welcome: 'Start menu', copyLink: 'Copy reading link',
+    timingCity: 'Daily timings', chooseCity: 'Choose a city for tithi and Rahu Kaal',
+    nextVrat: 'Next vrat', noTiming: 'No local sunrise', dayChanged: 'What changed since the day before?',
+    moonChanged: (before: string, after: string) => `The Moon moved from ${before} to ${after}.`,
+    sameDay: 'The main factors in this reading are unchanged.',
+    alerts: 'One-time reminders', noAlerts: 'No upcoming reminders.', remind: 'Remind me', removeReminder: 'Remove reminder',
+    alertFor: (title: string) => `Remind me: ${title}`, removeAlertFor: (title: string) => `Remove reminder: ${title}`,
+    alertBlocked: 'Allow notifications in Android settings to set a reminder.',
+    alertFull: 'Remove an upcoming reminder before adding another.',
+    alertError: 'Could not update reminders. Try again.',
+    vratAlert: (name: string, city: string) => `${name} today in ${city}.`,
+    timingAlert: (city: string, range: string) => `${city} · ${range}`,
+    widgetRefresh: 'Open Nakshatra to refresh your daily reading.', widgetChoose: 'Choose your rashi in Nakshatra.',
+    openingHint: 'Android opens directly to your reading. Choose a flight here or replay it anytime.',
   },
   calendar: {
     title: 'Festivals & vrats', prev: 'Previous month', next: 'Next month', thisMonth: 'This month', show: 'Show',
@@ -93,7 +110,7 @@ export const uiEn = {
   sky: {
     title: 'Live Sky', subtitle: (date: string) => `Sidereal positions on ${date}`,
     wheel: (planets: string) => `Zodiac wheel: ${planets}`, inSign: (planet: string, sign: string) => `${planet} in ${sign}`,
-    travel: 'Travel through time', now: 'Now', today: 'Today',
+    travel: 'Travel through time', now: 'Now', today: 'Today', nextFullMoon: 'Next Full Moon',
     offset: (days: number) => (days > 0 ? `${days} days ahead` : `${-days} days ago`),
     date: 'Date', time: 'Time', timeIn: (place: string) => `Any date from 1900 to 2100, on the clock in ${place}.`,
     planets: 'Planets', retro: 'Retrograde', fromLagna: (house: string) => `${house} house from your lagna`,

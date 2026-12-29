@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daily_widget_label">आज का राशिफल</string>
+    <string name="daily_widget_refresh">आज का राशिफल देखने के लिए नक्षत्र खोलें।</string>
+</resources>

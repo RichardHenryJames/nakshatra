@@ -17,7 +17,7 @@ export const uiHi: UI = {
     sky: 'ग्रह गोचर', tarot: 'टैरो', numerology: 'अंक ज्योतिष', calendar: 'व्रत-त्योहार', rashifal: 'राशिफल',
   },
   rashifal: {
-    title: { today: 'आज का राशिफल', tomorrow: 'कल का राशिफल' },
+    title: { today: 'आज का राशिफल', tomorrow: 'कल का राशिफल', shared: 'इस तारीख का राशिफल' },
     when: 'किस दिन का', today: 'आज', tomorrow: 'कल', pick: 'अपनी राशि चुनें', yours: 'आपकी राशि',
     name: (rashi: string) => `${rashi} राशि`,
     open: 'आज का राशिफल', hint: 'सभी 12 राशियों का आज और कल का हाल',
@@ -26,6 +26,23 @@ export const uiHi: UI = {
     share: 'यह राशिफल शेयर करें',
     message: (rashi: string, title: string, score: number, headline: string) =>
       `${rashi} का ${title}: ${score}/100, ${headline}। (नक्षत्र ऐप)`,
+  },
+  daily: {
+    choose: 'एक बार राशि चुनें। अगली बार सीधे उसी का राशिफल खुलेगा।',
+    otherSigns: 'राशि बदलें', makeKundli: 'मेरी कुंडली बनाएँ', welcome: 'शुरुआत पर जाएँ', copyLink: 'राशिफल का लिंक कॉपी करें',
+    timingCity: 'आज के समय', chooseCity: 'तिथि और राहुकाल के लिए शहर चुनें',
+    nextVrat: 'अगला व्रत', noTiming: 'यहाँ सूर्योदय नहीं है', dayChanged: 'पिछले दिन से क्या बदला?',
+    moonChanged: (before: string, after: string) => `चंद्रमा ${before} से ${after} राशि में आ गया है।`,
+    sameDay: 'फलादेश के मुख्य योग पिछले दिन जैसे हैं।',
+    alerts: 'एक बार के रिमाइंडर', noAlerts: 'कोई रिमाइंडर सेट नहीं है।', remind: 'याद दिलाएँ', removeReminder: 'याद हटाएँ',
+    alertFor: (title: string) => `याद दिलाएँ: ${title}`, removeAlertFor: (title: string) => `याद हटाएँ: ${title}`,
+    alertBlocked: 'याद सेट करने के लिए फ़ोन की सेटिंग में नोटिफ़िकेशन चालू करें।',
+    alertFull: 'नई याद सेट करने से पहले एक पुरानी याद हटाएँ।',
+    alertError: 'याद अपडेट नहीं हुई। दोबारा कोशिश करें।',
+    vratAlert: (name: string, city: string) => `${city} में आज ${name} है।`,
+    timingAlert: (city: string, range: string) => `${city} · ${range}`,
+    widgetRefresh: 'आज का राशिफल देखने के लिए नक्षत्र खोलें।', widgetChoose: 'नक्षत्र में अपनी राशि चुनें।',
+    openingHint: 'Android पर नक्षत्र सीधे राशिफल खोलता है। यहाँ से शुरुआत की उड़ान चुनें या कभी भी फिर देखें।',
   },
   calendar: {
     title: 'व्रत और त्योहार', prev: 'पिछला महीना', next: 'अगला महीना', thisMonth: 'इस महीने', show: 'दिखाएँ',
@@ -99,7 +116,7 @@ export const uiHi: UI = {
   sky: {
     title: 'लाइव ग्रह गोचर', subtitle: (date: string) => `${date} की ग्रह स्थिति (निरयन)`,
     wheel: (planets: string) => `राशि चक्र: ${planets}`, inSign: (planet: string, sign: string) => `${planet} ${sign} राशि में`,
-    travel: 'किसी और तारीख के ग्रह देखें', now: 'अभी', today: 'आज',
+    travel: 'किसी और तारीख के ग्रह देखें', now: 'अभी', today: 'आज', nextFullMoon: 'अगली पूर्णिमा',
     offset: (days: number) => (days > 0 ? `${days} दिन बाद` : `${-days} दिन पहले`),
     date: 'तारीख', time: 'समय', timeIn: (place: string) => `1900 से 2100 तक कोई भी तारीख चुनें। समय ${place} के अनुसार।`,
     planets: 'ग्रह', retro: 'वक्री', fromLagna: (house: string) => `आपके लग्न से ${house} भाव`,

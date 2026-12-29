@@ -1,15 +1,18 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { useAutoBackup } from './cloud/useAutoBackup';
+import { DailyWidgetSync } from './components/DailyWidgetSync';
 import { Dialog } from './components/Dialog';
 import { Layout } from './components/Layout';
 import { PrivacySummary } from './components/PrivacySummary';
 import { Starfield } from './components/Starfield';
+import { useToast } from './components/Toast';
 import { Intro } from './intro/Intro';
 import { openingHome, openingMode, REPLAY_EVENT } from './intro/opening';
 import { startAds } from './platform/ads';
 import { applyMotion } from './platform/motion';
 import { isNative, initBackButton, onReminderOpened, setSystemBars } from './platform/native';
+import { syncOccasions } from './platform/occasions';
 import { enablePush, onPushOpened } from './platform/push';
 import { syncReminders } from './platform/reminders';
 import { screenChanged } from './platform/updates';
@@ -83,6 +86,7 @@ function ScrollToTop() {
 function useAppEffects() {
   const { data } = useStore();
   const { t } = useI18n();
+  const toast = useToast();
   const { theme, lang, reminder, motion } = data.settings;
   const profile = useActiveProfile();
   const place = profile && currentPlaceOf(data, profile);
@@ -112,7 +116,7 @@ function useAppEffects() {
   }, [lang]);
 
   useEffect(() => initBackButton(), []);
-  useEffect(() => onReminderOpened(() => { window.location.hash = '#/'; }), []);
+  useEffect(() => onReminderOpened((route) => { window.location.hash = `#${route}`; }), []);
   useEffect(() => onPushOpened((route) => { window.location.hash = `#/${route}`; }), []);
 
   useEffect(() => {
@@ -124,6 +128,17 @@ function useAppEffects() {
     if (!isNative) return;
     void syncReminders(profile && place ? { profile, place } : null, { reminder, lang });
   }, [profile, reminder, lang, place]);
+
+  const occasions = data.settings.occasions;
+  useEffect(() => {
+    if (!isNative) return;
+    let active = true;
+    void syncOccasions(occasions, t.daily.alerts).catch((error: unknown) => {
+      console.warn('Could not schedule occasion reminders', error);
+      if (active && occasions) toast(t.daily.alertError);
+    });
+    return () => { active = false; };
+  }, [occasions, t.daily.alerts, t.daily.alertError, toast]);
 }
 
 /** The cinematic flight over the app while it gets ready underneath. */
@@ -221,6 +236,7 @@ export function App() {
   return (
     <>
       <Starfield />
+      <DailyWidgetSync />
       <div className={shell} inert={!!opening && shell === 'shell shell-waiting'}>
         {profile ? (
           <HashRouter>
