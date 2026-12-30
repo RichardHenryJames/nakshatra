@@ -1,10 +1,10 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 30 December 2026, 20:20 IST (1.6.0 live on Play and on the website;
-new store pictures not uploaded yet).
+decisions taken and what is still open. Last updated: 30 December 2026, 23:00 IST (1.6.0 live on Play and on the website;
+new store pictures sent for Play review).
 
-## New store pictures (made 30 December, **not uploaded yet**)
+## New store pictures (sent for Play review 30 December)
 
 Owner: the plain app captures weren't attractive; wanted device frames, a pandit ji and an aesthetic design.
 - `npm run screenshots` now composes them (`scripts/listing-art.mjs`): gold headline (Rozha One) over AI art in
@@ -13,13 +13,12 @@ Owner: the plain app captures weren't attractive; wanted device frames, a pandit
   which the app reads as "your chart is supportive" for marriage. Order: Rashifal, Ask, Kundli, Match, Today, Vrats.
   No price or ranking words (Play policy), and the pandit ji sits with the "AI Jyotish" wording so no human astrologer
   is implied.
-- **To do:** in Main store listing (`…/app/4975630356116555523/store-listings/default/edit`, en-US then "Next
-  language") replace the phone and tablet screenshots and the feature graphic, label all as AI, Save, then send from
-  Publishing overview. Files with unique names (`v2-en-phone-1-rashifal.jpg` …, `v2-hi-feature.png`) are in
-  `Downloads\Nakshatra Play Store\upload-v2`. Don't click "Delete" in the asset library.
-- **Approval:** the owner asked for the upload, but has not yet said yes to sending it for review; ask before that step.
-- **Blocked so far:** the Windows PC keeps locking, so Computer Use loses Play Console. Nothing on the listing has been
-  changed yet. The PC has to stay unlocked until the upload is finished.
+- **Uploaded and sent for review** on 30 December (owner approved): en-US and hi-IN feature graphic and phone, 7" and
+  10" screenshots, 8 changes under "Changes in review". Managed publishing is off, so they go live on approval.
+- **AI labels: the owner chose not to label these pictures as AI for now** ("Don't label assets"). Google says
+  labelling is required "under certain circumstances"; labels can be turned on later per image in the asset library.
+- Uploading tips: the library assets are named `v2-en-phone-1-rashifal.jpg`, `v2-hi-feature.png`, … (older ones share
+  plain names). Files attach in random order, so re-add them by ticking in the library in order. Never click "Delete".
 - Idea, not done: the icon drives clicks from search most (20.6K impressions but 54 page visitors in 28 days); a warmer
   icon (pandit ji or a brighter gold star on saffron) could be tried with a store listing experiment.
 
@@ -49,8 +48,8 @@ interaction" plus fix the three Play recommendations on 1.5.0.
   theme) and Android 12 with three-button navigation and WebView 91 (edge-to-edge, keyboard). No physical phone.
 - **Release state:** website deployed with 1.6.0 (checked live). On Play it was released at 100% on 30 December
   (Console dashboard at about 20:00 IST: "App update published", no unpublished changes). The final release steps were
-  done outside the agent's session, so **check that the release has the English and Hindi notes** from
-  `store/listing.md`.
+  done outside the agent's session and the release had no notes; the English and Hindi notes from `store/listing.md`
+  were added afterwards (release details → Add release notes; no separate review).
 
 ## The 1.5.0 release (live on Google Play since 30 December 2026)
 
