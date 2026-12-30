@@ -22,6 +22,7 @@ rmSync(join(kit, 'screenshots'), { recursive: true, force: true });
 copyFileSync(bundle, join(kit, `Nakshatra-${version}.aab`));
 copyFileSync(join(root, 'store/graphics/play-icon-512.png'), join(kit, 'app-icon-512x512.png'));
 copyFileSync(join(root, 'store/graphics/feature-graphic-1024x500.png'), join(kit, 'feature-graphic-1024x500.png'));
+copyFileSync(join(root, 'store/graphics/feature-graphic-hi-1024x500.png'), join(kit, 'feature-graphic-hindi-1024x500.png'));
 
 const LANGUAGES = { en: 'English', hi: 'Hindi' };
 const DEVICES = { phone: 'phone', tablet7: '7-inch tablet', tablet10: '10-inch tablet' };

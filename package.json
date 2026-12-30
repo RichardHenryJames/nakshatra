@@ -47,6 +47,8 @@
     "@axe-core/playwright": "4.14.1",
     "@capacitor/cli": "8.7.1",
     "@eslint/js": "10.0.1",
+    "@fontsource/mukta": "^5.3.1",
+    "@fontsource/rozha-one": "^5.3.1",
     "@playwright/test": "1.66.0",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",

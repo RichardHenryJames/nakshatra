@@ -54,20 +54,8 @@ for (const [density, scale] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhd
 }
 await png(foreground, 640, `${res}/drawable-nodpi/splash_icon.png`);
 
-// The feature graphic sits on the app's own Earth horizon.
-mkdirSync(join(root, 'store/graphics'), { recursive: true });
-const earth = await sharp(join(root, 'public/visuals/horizon-wide-1920.webp')).resize(1024, 576).extract({ left: 0, top: 76, width: 1024, height: 500 }).png().toBuffer();
-const feature = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">${DEFS}
-  <g transform="translate(84 62) scale(0.52)">${emblem('url(#gold)', '#0b0a20')}</g>
-  <text x="360" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="78" font-weight="300" letter-spacing="14" fill="#fff">NAKSHATRA</text>
-  <text x="364" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#cfd3f5">Aaj Ka Rashifal · Kundli · Matching · Live sky</text>
-  <text x="364" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#f5c65a">Private. Offline. Shows you why.</text>
-</svg>`;
-// Play refuses transparency here. sharp flattens before it composites, so flattening takes a second pass.
-const composed = await sharp(earth).composite([{ input: Buffer.from(feature) }]).png().toBuffer();
-await sharp(composed).flatten({ background: '#020207' }).png().toFile(join(root, 'store/graphics/feature-graphic-1024x500.png'));
-
-// Preview card shown when a link is shared on WhatsApp and other apps.
+// Preview card shown when a link is shared on WhatsApp and other apps. (The Play feature graphic comes from
+// screenshots.mjs.)
 const sky = await sharp(join(root, 'public/visuals/horizon-wide-1920.webp')).resize(1200, 675)
   .extract({ left: 0, top: 40, width: 1200, height: 630 }).png().toBuffer();
 const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">

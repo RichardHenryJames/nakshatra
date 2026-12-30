@@ -93,8 +93,9 @@ optional, app functionality and developer communications, deleted when the user 
 | Contact email | Required and public; use one you are happy to show |
 | Website | Optional: the site above, or your domain |
 | App name, descriptions, release notes | From [listing.md](listing.md), for en-IN and hi-IN |
-| Icon, feature graphic | `app-icon-512x512.png` and `feature-graphic-1024x500.png` |
+| Icon, feature graphic | `app-icon-512x512.png` and `feature-graphic-1024x500.png`; for hi-IN also `feature-graphic-hindi-1024x500.png` |
 | Screenshots: phone, 7-inch and 10-inch tablet | The `screenshots` folder, split into `English` and `Hindi` |
+| AI asset declaration | Label all screenshots and feature graphics: the backgrounds and people are AI-generated |
 | Countries | India, United States, United Kingdom, Canada, United Arab Emirates, Australia, New Zealand, Singapore |
 
 ## 5. Release

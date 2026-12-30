@@ -4,6 +4,21 @@ Read this first in a new session, then keep it current. It records what the owne
 decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 live on Play; 1.6.0 sent for review; the
 website is on 1.6.0).
 
+## New store pictures (made 30 December, **not uploaded yet**)
+
+Owner: the plain app captures weren't attractive; wanted device frames, a pandit ji and an aesthetic design.
+- `npm run screenshots` now composes them (`scripts/listing-art.mjs`): gold headline (Rozha One) over AI art in
+  `art/store/` (pandit ji with a kundli, zodiac wheel, couple, temple sunrise), with the real app screen in a drawn device.
+  36 JPEGs (phone, 7", 10"; EN/HI) plus English and Hindi feature graphics. Sample profile born 8 March 2000 13:00 Patna,
+  which the app reads as "your chart is supportive" for marriage. Order: Rashifal, Ask, Kundli, Match, Today, Vrats.
+  No price or ranking words (Play policy), and the pandit ji sits with the "AI Jyotish" wording so no human astrologer
+  is implied.
+- To do: the owner approves, then in Main store listing replace the phone and tablet screenshots and the feature graphic
+  (both languages, `Downloads\Nakshatra Play Store`), label all as AI, and send for review. The PC was locked, so
+  Computer Use couldn't reach Play Console.
+- Idea, not done: the icon drives clicks from search most (20.6K impressions but 54 page visitors in 28 days); a warmer
+  icon (pandit ji or a brighter gold star on saffron) could be tried with a store listing experiment.
+
 ## 1.6.0: motion polish and Play recommendations (sent for Play review 30 December)
 
 Owner (30 December): "better app sliding for menu… more polished with animation wherever, professional for any
@@ -315,13 +330,12 @@ node scripts/gradle.mjs assembleRelease   # signed APK
 ```
 
 Azure resources are in resource group `rg-nakshatra`: Static Web App `nakshatra-eastus2` (East US 2), storage account and
-budget (East Asia). `npm run assets` regenerates icons, store graphics and the share image; `python scripts/upscale-art.py`
-needs Real-ESRGAN weights.
+budget (East Asia). `npm run assets` regenerates icons and the share image; `npm run screenshots` regenerates the store
+screenshots and feature graphics; `python scripts/upscale-art.py` needs Real-ESRGAN weights.
 
 ## Gotchas learned the hard way
 
-- Play refuses a feature graphic with an alpha channel, and sharp flattens before it composites, so `make-assets.mjs`
-  flattens in a second pass. Screenshots must be opaque too (Playwright's are).
+- Play refuses a feature graphic with an alpha channel, so `screenshots.mjs` flattens every picture it renders.
 - A machine with Windows animations off reports "reduced motion", and one without a GPU cannot run the WebGL flight; the
   opening then plays only when chosen in Settings, using `LiteFlight`.
 - The stylesheet's default tokens are light; `index.html` starts `data-theme="dark"` and a CSP-hashed script switches to

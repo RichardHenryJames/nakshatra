@@ -2,11 +2,13 @@
 
 Package: `app.nakshatra.jyotish` · Category: Lifestyle · Contains ads: Yes (Android app, Google AdMob) · In-app purchases: No
 
-Graphics: [icon 512×512](graphics/play-icon-512.png), [feature graphic 1024×500](graphics/feature-graphic-1024x500.png).
+Graphics: [icon 512×512](graphics/play-icon-512.png), feature graphic 1024×500 in [English](graphics/feature-graphic-1024x500.png)
+and [Hindi](graphics/feature-graphic-hi-1024x500.png) (upload the Hindi one in the hi-IN listing).
 Screenshots in [screenshots/](screenshots/): `phone-*` (1080×1920), `tablet7-*` (1260×2240) and `tablet10-*`
-(2560×1440), with `-en-` for English and `-hi-` for Hindi. `npm run screenshots` retakes them.
+(2560×1440), with `-en-` for English and `-hi-` for Hindi. `npm run screenshots` remakes all of them: real app screens
+over the art in `art/store/` (AI-generated, so label every picture as AI in Play Console).
 `npm run android:aab` copies the bundle, these images and this text to `Downloads\Nakshatra Play Store`.
-Upload each device and language set in this order: Rashifal, Kundli, Ask, Today, Match, Vrats & festivals.
+Upload each device and language set in this order: Rashifal, Ask, Kundli, Match, Today, Vrats & festivals.
 
 ## English (default: en-US in Play Console)
 
