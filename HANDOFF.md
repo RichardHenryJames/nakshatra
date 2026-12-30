@@ -1,10 +1,10 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 live on Play; 1.6.0 built, tested and
-committed, **not yet released**).
+decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 live on Play; 1.6.0 sent for review; the
+website is on 1.6.0).
 
-## 1.6.0: motion polish and Play recommendations (ready to release, owner's OK needed)
+## 1.6.0: motion polish and Play recommendations (sent for Play review 30 December)
 
 Owner (30 December): "better app sliding for menu… more polished with animation wherever, professional for any
 interaction" plus fix the three Play recommendations on 1.5.0.
@@ -28,7 +28,10 @@ interaction" plus fix the three Play recommendations on 1.5.0.
   `release/Nakshatra-1.6.0.aab` (10600, same upload key and permissions as 1.5.0), kit in `Downloads\Nakshatra Play Store`.
   Emulators: Android 16 (upgrade over 1.5.0 kept data; banner and interstitial; swipe; sheet closes with Back; light
   theme) and Android 12 with three-button navigation and WebView 91 (edge-to-edge, keyboard). No physical phone.
-- **To release:** `./infra/deploy.ps1` for the website, then upload the AAB with the 1.6.0 notes in `store/listing.md`.
+- **Release state:** website deployed with 1.6.0 (checked live). Play Console Publishing overview showed "Changes in
+  review: Production 10600 (1.6.0), Start full rollout" at about 13:25 IST, with quick checks still running. Managed
+  publishing is off, so it goes live on approval. The final release steps were done outside the agent's session, so
+  **check that the release has the English and Hindi notes** from `store/listing.md`.
 
 ## The 1.5.0 release (live on Google Play since 30 December 2026)
 
@@ -124,7 +127,7 @@ kundli, kundli in hindi, kundli matching, panchang, hindi horoscope, astrology; 
 
 | Item | State |
 |---|---|
-| Website | Live (1.5.0, deployed 29 December 2026): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
+| Website | Live (1.6.0, deployed 30 December 2026): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
 | Android | **1.5.0 (10500) is live on Play since 30 December 2026.** `release/Nakshatra-1.5.0.aab`, signed with the upload key in `keystore/` (not in git). Smoke-tested on an Android 16 emulator, not on a physical phone (see "The 1.5.0 release"). Earlier: 1.4.0 added ads (debug build and shipped bundle run on the emulator with test ads); 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | Ads | AdMob app **Nakshatra: Aaj Ka Rashifal** (`ca-app-pub-2225161543339119~1103924870`, same publisher as IRL and Plax); units: Banner `…/4263394500`, Interstitial `…/6115532222`. Android only; the website has none. See "Ads" below |
