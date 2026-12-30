@@ -1,8 +1,8 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 live on Play; 1.6.0 sent for review; the
-website is on 1.6.0).
+decisions taken and what is still open. Last updated: 30 December 2026, 20:20 IST (1.6.0 live on Play and on the website;
+new store pictures not uploaded yet).
 
 ## New store pictures (made 30 December, **not uploaded yet**)
 
@@ -13,13 +13,17 @@ Owner: the plain app captures weren't attractive; wanted device frames, a pandit
   which the app reads as "your chart is supportive" for marriage. Order: Rashifal, Ask, Kundli, Match, Today, Vrats.
   No price or ranking words (Play policy), and the pandit ji sits with the "AI Jyotish" wording so no human astrologer
   is implied.
-- To do: the owner approves, then in Main store listing replace the phone and tablet screenshots and the feature graphic
-  (both languages, `Downloads\Nakshatra Play Store`), label all as AI, and send for review. The PC was locked, so
-  Computer Use couldn't reach Play Console.
+- **To do:** in Main store listing (`…/app/4975630356116555523/store-listings/default/edit`, en-US then "Next
+  language") replace the phone and tablet screenshots and the feature graphic, label all as AI, Save, then send from
+  Publishing overview. Files with unique names (`v2-en-phone-1-rashifal.jpg` …, `v2-hi-feature.png`) are in
+  `Downloads\Nakshatra Play Store\upload-v2`. Don't click "Delete" in the asset library.
+- **Approval:** the owner asked for the upload, but has not yet said yes to sending it for review; ask before that step.
+- **Blocked so far:** the Windows PC keeps locking, so Computer Use loses Play Console. Nothing on the listing has been
+  changed yet. Keep the PC unlocked (not just for a moment) for about 20 minutes.
 - Idea, not done: the icon drives clicks from search most (20.6K impressions but 54 page visitors in 28 days); a warmer
   icon (pandit ji or a brighter gold star on saffron) could be tried with a store listing experiment.
 
-## 1.6.0: motion polish and Play recommendations (sent for Play review 30 December)
+## 1.6.0: motion polish and Play recommendations (live on Google Play since 30 December)
 
 Owner (30 December): "better app sliding for menu… more polished with animation wherever, professional for any
 interaction" plus fix the three Play recommendations on 1.5.0.
@@ -43,10 +47,10 @@ interaction" plus fix the three Play recommendations on 1.5.0.
   `release/Nakshatra-1.6.0.aab` (10600, same upload key and permissions as 1.5.0), kit in `Downloads\Nakshatra Play Store`.
   Emulators: Android 16 (upgrade over 1.5.0 kept data; banner and interstitial; swipe; sheet closes with Back; light
   theme) and Android 12 with three-button navigation and WebView 91 (edge-to-edge, keyboard). No physical phone.
-- **Release state:** website deployed with 1.6.0 (checked live). Play Console Publishing overview showed "Changes in
-  review: Production 10600 (1.6.0), Start full rollout" at about 13:25 IST, with quick checks still running. Managed
-  publishing is off, so it goes live on approval. The final release steps were done outside the agent's session, so
-  **check that the release has the English and Hindi notes** from `store/listing.md`.
+- **Release state:** website deployed with 1.6.0 (checked live). On Play it was released at 100% on 30 December
+  (Console dashboard at about 20:00 IST: "App update published", no unpublished changes). The final release steps were
+  done outside the agent's session, so **check that the release has the English and Hindi notes** from
+  `store/listing.md`.
 
 ## The 1.5.0 release (live on Google Play since 30 December 2026)
 
@@ -144,10 +148,10 @@ kundli, kundli in hindi, kundli matching, panchang, hindi horoscope, astrology; 
 |---|---|
 | Website | Live (1.6.0, deployed 30 December 2026): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | **1.5.0 (10500) is live on Play since 30 December 2026.** `release/Nakshatra-1.5.0.aab`, signed with the upload key in `keystore/` (not in git). Smoke-tested on an Android 16 emulator, not on a physical phone (see "The 1.5.0 release"). Earlier: 1.4.0 added ads (debug build and shipped bundle run on the emulator with test ads); 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Android | **1.6.0 (10600) is live on Play since 30 December 2026.** `release/Nakshatra-1.6.0.aab`, signed with the upload key in `keystore/` (not in git). Smoke-tested on Android 16 and 12 emulators, not on a physical phone. Earlier: 1.5.0 (see "The 1.5.0 release"); 1.4.0 added ads (debug build and shipped bundle run on the emulator with test ads); 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | Ads | AdMob app **Nakshatra: Aaj Ka Rashifal** (`ca-app-pub-2225161543339119~1103924870`, same publisher as IRL and Plax); units: Banner `…/4263394500`, Interstitial `…/6115532222`. Android only; the website has none. See "Ads" below |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
-| Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10500 / 1.5.0; 8 countries; en-US and hi-IN listings titled "Rashifal & Kundli by Nakshatra" / "राशिफल और कुंडली: नक्षत्र"; target age 18+). Ads = Yes, Advertising ID = Yes (advertising, analytics, fraud prevention), Data safety covers what the ads SDK shares (since 28 December). Upload files: `Downloads\Nakshatra Play Store` |
+| Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10600 / 1.6.0; 8 countries; en-US and hi-IN listings titled "Rashifal & Kundli by Nakshatra" / "राशिफल और कुंडली: नक्षत्र"; target age 18+). Ads = Yes, Advertising ID = Yes (advertising, analytics, fraud prevention), Data safety covers what the ads SDK shares (since 28 December). Upload files: `Downloads\Nakshatra Play Store` |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
@@ -361,9 +365,9 @@ screenshots and feature graphics; `python scripts/upscale-art.py` needs Real-ESR
 
 ## Open items
 
-- Play Console's 1.5.0 recommendations are addressed in 1.6.0 (see above); recheck after it is released. The upload also
-  warned that native debug symbols are missing (advisory).
-- Smoke-test 1.5.0 from Play on a physical low or mid-range phone.
+- Play Console's 1.5.0 recommendations are addressed in 1.6.0 (see above); recheck now that it is released. The upload
+  also warned that native debug symbols are missing (advisory).
+- Smoke-test 1.6.0 from Play on a physical low or mid-range phone.
 
 - **Ads need a published AdMob consent message for every app.** Without one the consent check (UMP) fails with
   "Publisher misconfiguration", `canRequestAds` stays false, and no ad is requested anywhere in the world. Debug builds
