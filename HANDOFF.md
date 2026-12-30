@@ -19,7 +19,7 @@ Owner: the plain app captures weren't attractive; wanted device frames, a pandit
   `Downloads\Nakshatra Play Store\upload-v2`. Don't click "Delete" in the asset library.
 - **Approval:** the owner asked for the upload, but has not yet said yes to sending it for review; ask before that step.
 - **Blocked so far:** the Windows PC keeps locking, so Computer Use loses Play Console. Nothing on the listing has been
-  changed yet. Keep the PC unlocked (not just for a moment) for about 20 minutes.
+  changed yet. The PC has to stay unlocked until the upload is finished.
 - Idea, not done: the icon drives clicks from search most (20.6K impressions but 54 page visitors in 28 days); a warmer
   icon (pandit ji or a brighter gold star on saffron) could be tried with a store listing experiment.
 
