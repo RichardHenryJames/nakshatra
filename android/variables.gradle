@@ -13,4 +13,8 @@ ext {
     androidxJunitVersion = '1.3.0'
     androidxEspressoCoreVersion = '3.7.0'
     cordovaAndroidVersion = '14.0.1'
+    // Newer than the AdMob plugin's default; it fixes a start-up crash in Google's ads helper. That SDK is built with
+    // Kotlin 2.4, which needs at least Kotlin 2.3 in the plugins.
+    playServicesAdsVersion = '25.6.0'
+    kotlin_version = '2.3.21'
 }

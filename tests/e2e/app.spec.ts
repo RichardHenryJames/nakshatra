@@ -64,6 +64,30 @@ test('asks a question tapped on the Today screen exactly once', async ({ page })
   await expect(page.getByRole('log').getByText('Am I in Sade Sati?')).toHaveCount(1);
 });
 
+test('slides screens the way you move and swipes between tabs on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch gestures');
+  await onboard(page);
+  const main = page.getByRole('main');
+  await go(page, 'Match');
+  await expect(main).toHaveAttribute('data-nav', 'forward');
+  await go(page, 'Kundli');
+  await expect(main).toHaveAttribute('data-nav', 'back');
+
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (from: number, to: number) => {
+    const y = 420;
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
+    for (let step = 1; step <= 6; step++) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + ((to - from) * step) / 6, y }] });
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await swipe(320, 80);
+  await expect(page.getByRole('textbox', { name: /Ask about/ })).toBeVisible();
+  await swipe(80, 320);
+  await expect(page).toHaveURL(/#\/kundli$/);
+});
+
 test('matches two people and lists all eight kootas', async ({ page }) => {
   await onboard(page);
   await go(page, 'Match');

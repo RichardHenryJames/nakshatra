@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Found by name at run time (capacitor.config.ts and the local-notifications plugin), so the shrinker can't see the use. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_nakshatra" />

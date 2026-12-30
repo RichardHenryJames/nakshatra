@@ -1,5 +1,5 @@
 import { App } from '@capacitor/app';
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Share } from '@capacitor/share';
 
@@ -37,7 +37,8 @@ export function initBackButton(): () => void {
   const listener = App.addListener('backButton', ({ canGoBack }) => {
     const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
     if (dialog) {
-      dialog.close();
+      // Like Escape: the dialog handles it (and animates out), or else it simply closes.
+      if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
     } else if (location.hash === '' || location.hash === '#/') {
       void App.minimizeApp();
     } else if (canGoBack) {
@@ -49,9 +50,15 @@ export function initBackButton(): () => void {
   return () => void listener.then((l) => l.remove());
 }
 
+const WindowTheme = registerPlugin<{ set(options: { dark: boolean }): Promise<void> }>('WindowTheme');
+
 export function setSystemBars(dark: boolean): void {
   if (!isNative) return;
-  void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
+  // The window theme goes first: setStyle then paints behind the bars in that theme's colour.
+  void WindowTheme.set({ dark })
+    .catch(() => {})
+    .then(() => SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }))
+    .catch(() => {});
 }
 
 export async function requestReminderPermission(): Promise<boolean> {

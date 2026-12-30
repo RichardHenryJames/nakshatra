@@ -7,6 +7,7 @@ import { ToastProvider } from './components/Toast';
 import { markSlowGraphics } from './platform/graphics';
 import { holdsStill } from './platform/motion';
 import { isNative } from './platform/native';
+import { installPressFeedback } from './platform/pressFeedback';
 import { startServiceWorker } from './platform/updates';
 import { losesData, parseData } from './state/model';
 import { backupRaw, loadRaw } from './state/storage';
@@ -23,6 +24,7 @@ if (losesData(stored, data)) await backupRaw(stored!).catch(() => {});
 document.documentElement.dataset.motion = holdsStill(data.settings.motion) ? 'reduced' : 'full';
 if (isNative) document.documentElement.dataset.native = 'true';
 markSlowGraphics();
+installPressFeedback();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

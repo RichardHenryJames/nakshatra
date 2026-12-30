@@ -55,9 +55,9 @@ Nakshatra is a Hindi and English Vedic astrology app: janam kundli (birth chart)
 
 Astrology is for guidance, reflection and entertainment. It is not medical, legal, financial or psychological advice.
 
-**Release notes (1.5.0):**
+**Release notes (1.6.0):**
 
-Open straight to today's rashifal and save your rashi without entering birth details. See local tithi, Rahu Kaal and upcoming vrats, set individual reminders, and add a home-screen widget. Share the exact rashi and date. Smoother Today/Tomorrow controls and Live Sky time travel.
+A smoother, more polished app: the menu highlight glides between tabs, screens slide as you move, and you can swipe between Today, Kundli, Ask, Match and More. Buttons respond to your touch and pop-ups rise from the bottom. Cleaner full-screen display, with clear status icons in the light theme.
 
 ## हिन्दी (hi-IN)
 
@@ -103,6 +103,6 @@ Open straight to today's rashifal and save your rashi without entering birth det
 
 ज्योतिष मार्गदर्शन, आत्मचिंतन और मनोरंजन के लिए है। यह चिकित्सा, कानूनी, आर्थिक या मनोवैज्ञानिक सलाह नहीं है।
 
-**Release notes (1.5.0):**
+**Release notes (1.6.0):**
 
-अब ऐप खुलते ही आज का राशिफल देखें और बिना जन्म विवरण के अपनी राशि सेव करें। अपने शहर की तिथि, राहुकाल और अगला व्रत देखें। रिमाइंडर सेट करें या होम स्क्रीन पर विजेट लगाएँ। राशि और तारीख का लिंक शेयर करें। आज-कल बदलना और ग्रह गोचर में तारीख चुनना पहले से आसान।
+ऐप अब और स्मूद: नीचे के मेन्यू का हाइलाइट फिसलकर अगले टैब पर पहुँचता है, और आज, कुंडली, पूछें, मिलान और ‘और’ के बीच स्वाइप करके जा सकते हैं। हर टच पर हल्का एनिमेशन, पॉप-अप नीचे से खुलते हैं और लाइट थीम में ऊपर के आइकन साफ़ दिखते हैं।

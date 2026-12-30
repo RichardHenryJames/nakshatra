@@ -5,5 +5,7 @@
     <color name="colorAccent">#E9A93A</color>
     <color name="notificationAccent">#E29C2C</color>
     <color name="app_background">#020207</color>
+    <!-- The light page colour, the CSS background in app.css. -->
+    <color name="app_background_light">#F5F4FA</color>
     <color name="splash_background">#020207</color>
 </resources>

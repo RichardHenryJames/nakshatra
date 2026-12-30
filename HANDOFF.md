@@ -1,8 +1,34 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 and the new listing are live on Play and
-the website is deployed).
+decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 live on Play; 1.6.0 built, tested and
+committed, **not yet released**).
+
+## 1.6.0: motion polish and Play recommendations (ready to release, owner's OK needed)
+
+Owner (30 December): "better app sliding for menu… more polished with animation wherever, professional for any
+interaction" plus fix the three Play recommendations on 1.5.0.
+
+- **Motion** (`app.css`, transform/opacity, all off with reduced motion): springy tab highlight that stretches as it moves,
+  icon pop, Ask pulse; screens slide forward/back by tab order (`Layout` sets `data-nav`); **swipe between the five tabs**
+  with the page following the finger (`src/platform/swipe.ts`; ignores screen edges, inputs, toggles and sideways
+  scrollers); touch ripples (`src/platform/pressFeedback.ts`); dialogs are bottom sheets on phones and animate closed;
+  every segmented toggle has a gliding pill; top-bar shadow on scroll; smooth `<details>`; staggered More list.
+- **Edge-to-edge:** `EdgeToEdge.enable()` in `MainActivity` (the app theme is set first: the launch theme shows a title bar)
+  with an R8 keep rule. `WindowThemePlugin` makes the area behind the bars follow the app's light/dark theme (before,
+  light theme had dark status icons on black when the WebView is older than 140).
+- **R8:** `android.r8.optimizedResourceShrinking=true` (bundle metadata now says enabled, which is what Play checks);
+  `res/raw/keep.xml` keeps the notification icon, which is named only in config.
+- **Deprecated edge-to-edge APIs (Play item 2) cannot be fully removed:** the remaining calls are inside AndroidX
+  `EdgeToEdge` itself, Google's ads SDK and Play's `hsdp` (checked with mapping.txt and dexdump). They run only on
+  Android 14 and older. Play will likely keep listing it; nothing in our code.
+- Google Mobile Ads SDK 25.6.0 (fixes a start-up crash in `hsdp`), which needs `kotlin_version` 2.3.x in
+  `variables.gradle`. Android Lint logs harmless "metadata 2.4.0" lines for it.
+- Verified: typecheck, lint, 226 unit tests, 73 browser tests (new: swipe unit tests, a phone swipe/slide test); signed
+  `release/Nakshatra-1.6.0.aab` (10600, same upload key and permissions as 1.5.0), kit in `Downloads\Nakshatra Play Store`.
+  Emulators: Android 16 (upgrade over 1.5.0 kept data; banner and interstitial; swipe; sheet closes with Back; light
+  theme) and Android 12 with three-button navigation and WebView 91 (edge-to-edge, keyboard). No physical phone.
+- **To release:** `./infra/deploy.ps1` for the website, then upload the AAB with the 1.6.0 notes in `store/listing.md`.
 
 ## The 1.5.0 release (live on Google Play since 30 December 2026)
 
@@ -107,8 +133,8 @@ kundli, kundli in hindi, kundli matching, panchang, hindi horoscope, astrology; 
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 223 unit tests (`npm test`) and 72 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
-(`npm run test:e2e`) passed on 29 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
+Tests: 226 unit tests (`npm test`) and 73 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+(`npm run test:e2e`) passed on 30 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
 
 ## What is built
 
@@ -318,9 +344,8 @@ needs Real-ESRGAN weights.
 
 ## Open items
 
-- Play Console recommends three things on 1.5.0 (seen 30 December; none block anything; not fixed, awaiting the owner's
-  OK): edge-to-edge may not display for all users, deprecated edge-to-edge APIs are used, and R8 optimisation could
-  reduce memory use. The upload also warned that native debug symbols are missing.
+- Play Console's 1.5.0 recommendations are addressed in 1.6.0 (see above); recheck after it is released. The upload also
+  warned that native debug symbols are missing (advisory).
 - Smoke-test 1.5.0 from Play on a physical low or mid-range phone.
 
 - **Ads need a published AdMob consent message for every app.** Without one the consent check (UMP) fails with

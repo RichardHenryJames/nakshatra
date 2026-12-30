@@ -1,6 +1,9 @@
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../state/store';
+
+/** Matches the dialog's closing animation in app.css. */
+const CLOSE_MS = 220;
 
 interface Props {
   open: boolean;
@@ -13,18 +16,37 @@ export function Dialog({ open, onClose, title, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { t } = useI18n();
+  // The content stays on screen while the dialog slides away.
+  const [shown, setShown] = useState(open);
+  if (open && !shown) setShown(true);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    else if (!open && dialog.open) dialog.close();
+    delete dialog.dataset.closing;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+    const close = () => {
+      delete dialog.dataset.closing;
+      if (dialog.open) dialog.close();
+      setShown(false);
+    };
+    if (!dialog.open || document.documentElement.dataset.motion === 'reduced') {
+      close();
+      return;
+    }
+    dialog.dataset.closing = '';
+    const timer = setTimeout(close, CLOSE_MS);
+    return () => clearTimeout(timer);
   }, [open]);
 
   return (
     <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}
+      onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => e.target === ref.current && onClose()}>
-      {open && (
+      {shown && (
         <div className="dialog-body">
           <div className="dialog-head">
             <h2 id={titleId}>{title}</h2>
