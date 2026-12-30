@@ -1,10 +1,10 @@
 # Nakshatra: project handoff
 
 Read this first in a new session, then keep it current. It records what the owner asked for, what exists, the
-decisions taken and what is still open. Last updated: 30 December 2026 (source version 1.5.0; website deployed, signed
-bundle built and smoke-tested; release and listing saved in Publishing overview, not yet submitted).
+decisions taken and what is still open. Last updated: 30 December 2026 (1.5.0 and the new listing are live on Play and
+the website is deployed).
 
-## Where the 1.5.0 release stands (30 December 2026, 01:40 IST)
+## The 1.5.0 release (live on Google Play since 30 December 2026)
 
 Done on this PC (has the upload key):
 - Pulled 1.5.0; typecheck, lint, 223 unit tests and 72/72 Playwright cases pass. One test fix: `tests/e2e/contrast.spec.ts`
@@ -21,16 +21,13 @@ Done on this PC (has the upload key):
   it; profile created; Live Sky scrub and Next Full Moon (22 Jan 2027 17:47 Patna, 100% lit); widget added from the
   launcher, tap opens the app and the widget then shows the sign, tithi, Rahu Kaal and next vrat; Ask answers with no ad;
   Hindi; airplane-mode relaunch shows Today in Hindi. **Not done: a physical low/mid-range phone** (none was attached).
-- **Play Console: everything is saved in Publishing overview, not yet submitted.** 13 changes: production release
-  10500 (1.5.0), 100% rollout to all targeted countries, English and Hindi release notes; and 12 listing changes (title,
-  short and full description, phone, 7- and 10-inch screenshots, in en-US and hi-IN). The release preview showed one
-  advisory warning (no native debug symbols) and no errors; no supported devices are lost. All 36 screenshots are
-  labelled **created or edited using AI** (they show the AI-generated art credited on the About screen).
+- **Published.** Verified on 30 December at 11:15 IST: Play Console shows Production active with latest release 10500
+  (1.5.0) in 8 countries and nothing pending; the public page shows the new title, short description and 1.5.0 notes in
+  English and Hindi. The 13 changes were the release (100% rollout) and the en-US/hi-IN title, descriptions and phone,
+  7- and 10-inch screenshots. All 36 screenshots are labelled **created or edited using AI** (they show the AI-generated
+  art credited on the About screen).
 
-Still to do (Computer Use stopped because the PC locked, so unlock first):
-1. Publishing overview → check the quick checks passed → **Submit 13 changes for review**. Managed publishing is off,
-   so approved changes go live by themselves.
-2. After release, watch visitors, installs and conversion per locale (see research below).
+Next: watch visitors, installs and conversion per locale (see research below), and crashes/ANRs once data arrives.
 
 Practical notes: C: had only ~1.7 GB free and the Android emulator refuses to boot below ~2 GB (about 86 GB of year-old
 `sc.*.etl` trace logs in `%TEMP%` are locked by a security agent and can't be deleted). The old 1.4.0 listing text on Play
@@ -63,42 +60,7 @@ kundli, kundli in hindi, kundli matching, panchang, hindi horoscope, astrology; 
   milan,horoscope,hindi,rahu kaal,vrat,muhurat,tithi,gun milan,manglik,2027,jyotish`. On the App Store "aaj ka rashifal"
   returns only 6 weak apps, so an iOS app could rank first quickly. Owner chose Android only for now.
 
-## Next Play Console session: release 1.5.0 and update the listing
-
-**Nothing was submitted to Play from the 1.5.0 development session.** Use the logged-in Play Console session and select
-the **existing** app `app.nakshatra.jyotish`, currently listed as “Nakshatra: Aaj Ka Rashifal”. Do not create a new app
-or change the package name or signing key. The launcher can continue to say “Nakshatra”.
-
-| Field | Existing default English listing | हिन्दी (hi-IN) |
-|---|---|---|
-| App name | Rashifal & Kundli by Nakshatra | राशिफल और कुंडली: नक्षत्र |
-| Short description | Aaj ka rashifal and kundli in Hindi & English. No sign-up needed. | आज का राशिफल और जन्म कुंडली। रजिस्ट्रेशन की ज़रूरत नहीं। |
-
-1. Pull the 1.5.0 source. Deploy its web build with the Azure commands below before releasing Android: the old website
-   doesn't read the shared sign/date parameters. Confirm a fresh browser opens `/#/rashifal?sign=11&date=2026-12-29`
-   to Meena for that date without asking for birth details. On the machine with the existing Play upload key, use the
-   Android build commands below with the production URLs. `npm run android:aab` must produce a **signed**
-   `Nakshatra-1.5.0.aab` (10500) and stage it,
-   listing text, icon, feature graphic and screenshots in `Downloads\Nakshatra Play Store`. An old 1.4.0 bundle or a
-   debug APK is not a release deliverable. This checkout does not have the upload key; do not generate a replacement.
-2. Before production, smoke-test the signed build on Android: guest first open, save a rashi, add a city, tap a
-   vrat/Rahu Kaal reminder and remove it, add the widget and tap back into the app, share a link to the same sign/date,
-   and scrub Live Sky and use Next Full Moon. Check both languages, an offline return, a low/mid-range phone, and that
-   Ask still never shows ads.
-3. In **Grow users → Store presence → Main store listing**, replace both localized titles, short descriptions and
-   full descriptions using [store/listing.md](store/listing.md). Replace the screenshots in each locale/device set
-   with the numbered assets: **Rashifal → Kundli → Ask → Today → Match → Vrats & festivals**. Keep the existing icon
-   and feature graphic unless you reviewed new ones. The install badge was 10+ on 29 December; use familiar search
-   words in the title without claiming a rename by itself will grow traffic.
-4. Create the production release with the 1.5.0 AAB and localized 1.5.0 release notes from the listing. Keep Ads = Yes,
-   the existing age targeting and existing data safety answers after reviewing them. The new reminders and widget use
-   on-device data, no Firebase or new network destination, and no new permissions. Submit the listing and the new
-   build together so the live screenshots match the app.
-5. After release, watch listing visitors, first-time installs and conversion by locale and traffic source. If visitors
-   are low, work on discovery. If visits don't convert, test the opening screenshots first; Play listing experiments
-   can test graphics/descriptions, not the title.
-
-### What changed in 1.5.0
+## What changed in 1.5.0
 
 - Android starts on Rashifal before birth details. Guests can save a Moon sign and choose a city; existing profiles
   still open personalized Today. The full intro is still available in Settings; Android no longer forces it on launch.
@@ -111,11 +73,6 @@ or change the package name or signing key. The launcher can continue to say “N
   flow is opt-in. The widget and reminder additions don't require Firebase.
 - Today/Tomorrow has a moving pill, and Live Sky previews the thumb immediately, updates the wheel in short batches,
   and settles on the exact date. Now and Next Full Moon are quick actions. Reduced motion is still respected.
-
-Verification on 29 December: typecheck, lint, production web build, 223 unit tests, and all 72 Playwright cases across
-the full run and the targeted contrast/layout rerun. The Android debug APK built as 1.5.0 (10500); SDK tooling verified
-the widget receiver in the packaged manifest. All 36 Play screenshots were regenerated and checked for order and dimensions.
-No Android device was attached, so the signed, on-device smoke test and production upload are still pending.
 
 ## Goal (the owner's words, tidied)
 
@@ -141,17 +98,17 @@ No Android device was attached, so the signed, on-device smoke test and producti
 
 | Item | State |
 |---|---|
-| Website | Live (1.3.0, with a Google Play badge since 26 December): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
+| Website | Live (1.5.0, deployed 29 December 2026): https://yellow-tree-02f89cc0f.6.azurestaticapps.net |
 | Code | https://github.com/RichardHenryJames/nakshatra (public) |
-| Android | **1.4.0 (10400, with ads) is live on Play since 28 December 2026.** `release/Nakshatra-1.4.0.aab`, signed with the upload key in `keystore/` (not in git). 1.4.0 was smoke-tested as a debug build with Google's test ads on an Android 16 emulator (banner, Ask without ad, interstitial, dialog), and the shipped release bundle was run on the emulator with the live ad IDs (consent passed; banner and interstitial showed as test ads). Earlier: 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
+| Android | **1.5.0 (10500) is live on Play since 30 December 2026.** `release/Nakshatra-1.5.0.aab`, signed with the upload key in `keystore/` (not in git). Smoke-tested on an Android 16 emulator, not on a physical phone (see "The 1.5.0 release"). Earlier: 1.4.0 added ads (debug build and shipped bundle run on the emulator with test ads); 1.3.0 release APK smoke test (first-visit chat to a live AI answer; 1.2.3: welcome → rashifal → Back, birth form; 1.2.0: kundli PDF share, festival calendar; 1.1.0: 60 reminders, card sharing, data kept after restart) |
 | Ads | AdMob app **Nakshatra: Aaj Ka Rashifal** (`ca-app-pub-2225161543339119~1103924870`, same publisher as IRL and Plax); units: Banner `…/4263394500`, Interstitial `…/6115532222`. Android only; the website has none. See "Ads" below |
 | AI answers | Live: English on Groq (1–4 s), Hindi/Hinglish on Cloudflare Gemma (8–10 s) |
-| Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10400 / 1.4.0; 8 countries; en-US and hi-IN listings; target age 18+). On 28 December, submissions 6 and 7 published the ads release, Ads = Yes, Advertising ID = Yes (advertising, analytics, fraud prevention), the new Data safety form (install ID, approximate location, app interactions, crash logs and diagnostics shared for ads) and listing text without "No ads". Upload files: `Downloads\Nakshatra Play Store` |
+| Play Store | **Live since 26 December 2026:** https://play.google.com/store/apps/details?id=app.nakshatra.jyotish (Production, 10500 / 1.5.0; 8 countries; en-US and hi-IN listings titled "Rashifal & Kundli by Nakshatra" / "राशिफल और कुंडली: नक्षत्र"; target age 18+). Ads = Yes, Advertising ID = Yes (advertising, analytics, fraud prevention), Data safety covers what the ads SDK shares (since 28 December). Upload files: `Downloads\Nakshatra Play Store` |
 | Domain | Not bought; on hold (see below) |
 | Push alerts | Code ready; needs the owner's Firebase file (see below) |
 
-Tests: 214 unit tests (`npm test`, 7 of them for the ad rules) and 68 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
-(`npm run test:e2e`) passed on 28 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
+Tests: 223 unit tests (`npm test`) and 72 Playwright phone/desktop-browser/layout/contrast/sharpness/backup/Ask tests
+(`npm run test:e2e`) passed on 29 December 2026. With four workers this PC can time out a few; `--workers=2` passes.
 
 ## What is built
 
@@ -275,7 +232,8 @@ rashifal 2027 and vivah muhurat 2027. Hindi/Hinglish phrasing does well. Pages l
 
 ## Name, domain and app-first launch
 
-- **Name (owner decided, 25 December 2026): "Nakshatra: Aaj Ka Rashifal"**, Hindi "नक्षत्र कुंडली: आज का राशिफल", package
+- **Name:** the Play title since 30 December 2026 is "Rashifal & Kundli by Nakshatra", Hindi "राशिफल और कुंडली: नक्षत्र"
+  (it was "Nakshatra: Aaj Ka Rashifal" from 25 December; the AdMob app keeps the old name). Package
   `app.nakshatra.jyotish` (fixed at the first upload). The app has an in-app 12-rashi rashifal screen so the title is true.
 - The owner is leaning to **app only** (Google Play), no website push. The Azure site must stay up anyway: the backup API
   runs on it, Play needs its privacy-policy URL, and invite links and share cards point to it. It costs nothing to keep.
@@ -359,6 +317,11 @@ needs Real-ESRGAN weights.
   (Play Store image, `-port 5600`) is slow for several minutes after first boot while Play Services updates; wait.
 
 ## Open items
+
+- Play Console recommends three things on 1.5.0 (seen 30 December; none block anything; not fixed, awaiting the owner's
+  OK): edge-to-edge may not display for all users, deprecated edge-to-edge APIs are used, and R8 optimisation could
+  reduce memory use. The upload also warned that native debug symbols are missing.
+- Smoke-test 1.5.0 from Play on a physical low or mid-range phone.
 
 - **Ads need a published AdMob consent message for every app.** Without one the consent check (UMP) fails with
   "Publisher misconfiguration", `canRequestAds` stays false, and no ad is requested anywhere in the world. Debug builds
